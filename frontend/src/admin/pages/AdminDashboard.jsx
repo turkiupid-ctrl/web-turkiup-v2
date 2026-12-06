@@ -61,8 +61,7 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-programs-page">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">Katalog akademik</p><h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Jurusan</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-slate2">Kelola jurusan yang ditampilkan calon mahasiswa, termasuk universitas, jenjang, fakultas, dan bahasa pengantar.</p></div>
+      <div className="flex justify-end">
         <button className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-sm font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-program"><GraduationCap size={16} /> Tambah jurusan</button>
       </div>
       <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-6" data-testid="admin-program-list">
@@ -81,8 +80,7 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-universities-page">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">Database kampus</p><h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Universitas</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-slate2">Kelola daftar universitas Turki, jumlah jurusan, dan status publikasi yang tampil di landing page.</p></div>
+      <div className="flex justify-end">
         <button className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-sm font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-university"><Building2 size={16} /> Tambah universitas</button>
       </div>
       <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-6" data-testid="admin-university-list">
@@ -104,6 +102,19 @@ export default function AdminDashboard() {
     `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
     (universityType === "Semua" || university.type === universityType),
   );
+  const headerCopy = {
+    Dashboard: { eyebrow: "Admin workspace", title: "Selamat datang, Sara" },
+    Universitas: { eyebrow: "Database kampus", title: "Universitas" },
+    Jurusan: { eyebrow: "Katalog akademik", title: "Jurusan" },
+    "Jadwal Pendaftaran": { eyebrow: "Manajemen pendaftaran", title: "Jadwal pendaftaran" },
+    Berita: { eyebrow: "Manajemen konten", title: "Berita" },
+    "Layanan & Harga": { eyebrow: "Manajemen layanan", title: "Layanan & harga" },
+    Testimoni: { eyebrow: "Manajemen konten", title: "Testimoni" },
+    "Peta Kampus": { eyebrow: "Database kampus", title: "Peta kampus" },
+    User: { eyebrow: "Manajemen akses", title: "User" },
+    Staff: { eyebrow: "Manajemen akses", title: "Staff" },
+  };
+  const currentHeader = headerCopy[active] || { eyebrow: "Admin workspace", title: active };
 
   return (
     <div className="min-h-screen bg-[#F1F2EB] font-body text-navy" data-testid="admin-dashboard">
@@ -143,7 +154,7 @@ export default function AdminDashboard() {
           <div className="flex h-[76px] items-center justify-between px-5 lg:px-8">
             <div className="flex items-center gap-3">
               <button onClick={() => setSidebarOpen(true)} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white lg:hidden" aria-label="Buka menu"><Menu size={18} /></button>
-              <div><p className="font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">Admin workspace</p><h1 className="font-display text-2xl font-bold leading-none sm:text-3xl">Selamat datang, Sara</h1></div>
+              <div><p className="font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">{currentHeader.eyebrow}</p><h1 className="font-display text-2xl font-bold leading-none sm:text-3xl">{currentHeader.title}</h1></div>
             </div>
             <div className="flex items-center gap-2 sm:gap-4">
               <div className="hidden items-center gap-2 rounded-full border border-line bg-white px-3 py-2 text-sm text-slate2 md:flex"><Search size={15} /><span>Cari apa saja...</span><kbd className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">⌘ K</kbd></div>
