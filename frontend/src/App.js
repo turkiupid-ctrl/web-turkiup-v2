@@ -16,6 +16,7 @@ import Instructor from "./components/landing/Instructor";
 import Footer from "./components/landing/Footer";
 import LatestNews from "./components/landing/LatestNews";
 import TurkeyMap from "./components/landing/TurkeyMap";
+import FloatingCta from "./components/landing/FloatingCta";
 import NewsList from "./lib/NewsList";
 import NewsDetail from "./lib/NewsDetail";
 import AdminDashboard from "./admin/pages/AdminDashboard";
@@ -71,6 +72,7 @@ function AppShell() {
         <Route path="*" element={<Home />} />
       </Routes>
       {!isAdmin && <Footer />}
+      {!isAdmin && <FloatingCta />}
     </div>
   );
 }
