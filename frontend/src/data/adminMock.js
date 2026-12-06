@@ -28,4 +28,6 @@ export const ADMIN_NAV = [
   { label: "Layanan & Harga", icon: "Tags" },
   { label: "Testimoni", icon: "MessageSquareQuote" },
   { label: "Peta Kampus", icon: "Map" },
+  { label: "User", icon: "Users", count: "1.284" },
+  { label: "Staff", icon: "ShieldCheck", count: "8" },
 ];

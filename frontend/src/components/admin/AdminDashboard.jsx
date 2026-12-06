@@ -14,6 +14,7 @@ import {
   MessageSquareQuote,
   Search,
   Settings,
+  ShieldCheck,
   Tags,
   UserPlus,
   Users,
@@ -30,8 +31,10 @@ const ICONS = {
   LayoutDashboard,
   Map,
   MessageSquareQuote,
+  ShieldCheck,
   Tags,
   UserPlus,
+  Users,
 };
 
 const toneClasses = {
