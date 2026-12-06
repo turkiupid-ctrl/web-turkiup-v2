@@ -19,6 +19,15 @@ export const ADMIN_ACTIVITY = [
   { title: "Jadwal ditambahkan", detail: "Sakarya University", time: "Kemarin", icon: "CalendarDays" },
 ];
 
+export const ADMIN_UNIVERSITIES = [
+  { name: "Ankara University", city: "Ankara", type: "Negeri", programs: 184, status: "Aktif", logo: "/logo%20univ/logo-Ankara%20University.webp" },
+  { name: "Bilkent University", city: "Ankara", type: "Swasta", programs: 126, status: "Aktif", logo: "/logo%20univ/logo-Bilkent%20University.webp" },
+  { name: "Boğaziçi University", city: "İstanbul", type: "Negeri", programs: 98, status: "Aktif", logo: "/logo%20univ/logo-Bo%C4%9Fazi%C3%A7i%20University.webp" },
+  { name: "Hacettepe University", city: "Ankara", type: "Negeri", programs: 212, status: "Aktif", logo: "/logo%20univ/logo-Hacettepe-University.webp" },
+  { name: "Istanbul Technical University", city: "İstanbul", type: "Negeri", programs: 156, status: "Draft", logo: "/logo%20univ/logo-Istanbul_Technical_University.webp" },
+  { name: "Koç University", city: "İstanbul", type: "Swasta", programs: 76, status: "Aktif", logo: "/logo%20univ/logo-Ko%C3%A7_University.webp" },
+];
+
 export const ADMIN_NAV = [
   { label: "Dashboard", icon: "LayoutDashboard" },
   { label: "Universitas", icon: "Building2", count: "81" },

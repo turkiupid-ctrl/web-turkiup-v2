@@ -18,7 +18,7 @@ import LatestNews from "./components/landing/LatestNews";
 import TurkeyMap from "./components/landing/TurkeyMap";
 import NewsList from "./lib/NewsList";
 import NewsDetail from "./lib/NewsDetail";
-import AdminDashboard from "./components/admin/AdminDashboard";
+import AdminDashboard from "./admin/pages/AdminDashboard";
 
 let lenis;
 

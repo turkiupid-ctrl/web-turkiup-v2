@@ -20,7 +20,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { ADMIN_ACTIVITY, ADMIN_NAV, ADMIN_SCHEDULES, ADMIN_STATS } from "../../data/adminMock";
+import { ADMIN_ACTIVITY, ADMIN_NAV, ADMIN_SCHEDULES, ADMIN_STATS, ADMIN_UNIVERSITIES } from "../data/adminMock";
 
 const ICONS = {
   Activity,
@@ -45,9 +45,35 @@ const toneClasses = {
   slate: "bg-slate-100 text-slate2",
 };
 
+function UniversitiesPage({ search, setSearch, type, setType }) {
+  const filtered = ADMIN_UNIVERSITIES.filter((university) =>
+    `${university.name} ${university.city}`.toLowerCase().includes(search.toLowerCase()) &&
+    (type === "Semua" || university.type === type),
+  );
+
+  return (
+    <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-universities-page">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div><p className="font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">Database kampus</p><h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Universitas</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-slate2">Kelola daftar universitas Turki, jumlah jurusan, dan status publikasi yang tampil di landing page.</p></div>
+        <button className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-sm font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-university"><Building2 size={16} /> Tambah universitas</button>
+      </div>
+      <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-6" data-testid="admin-university-list">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-2 rounded-full border border-line bg-[#F8F8F3] px-4 py-2.5 md:w-80"><Search size={16} className="text-slate2" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari universitas..." className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate2" data-testid="admin-university-search" /></div><div className="flex gap-2">{["Semua", "Negeri", "Swasta"].map((option) => <button key={option} onClick={() => setType(option)} className={`rounded-full px-4 py-2 text-xs font-bold transition-colors duration-300 ${type === option ? "bg-navy text-lime" : "border border-line text-navy hover:border-navy"}`} data-testid={`admin-university-filter-${option.toLowerCase()}`}>{option}</button>)}</div></div>
+        <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[700px] text-left"><thead><tr className="border-b border-line text-[10px] font-bold uppercase tracking-[0.14em] text-slate2"><th className="pb-3">Universitas</th><th className="pb-3">Kota</th><th className="pb-3">Tipe</th><th className="pb-3">Jurusan</th><th className="pb-3">Status</th><th className="pb-3 text-right">Aksi</th></tr></thead><tbody className="divide-y divide-line">{filtered.map((university) => <tr key={university.name} className="group"><td className="py-4"><div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-paper p-1"><img src={university.logo} alt={university.name} className="h-full w-full object-contain" /></span><span className="font-bold">{university.name}</span></div></td><td className="py-4 text-sm text-slate2">{university.city}</td><td className="py-4 text-sm text-slate2">{university.type}</td><td className="py-4 text-sm font-bold">{university.programs}</td><td className="py-4"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${university.status === "Aktif" ? "bg-lime text-navy" : "bg-orange/10 text-orange"}`}>{university.status}</span></td><td className="py-4 text-right"><button className="rounded-full border border-line px-3 py-1.5 text-xs font-bold text-slate2 transition-colors duration-300 hover:border-navy hover:text-navy" data-testid={`admin-edit-university-${university.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>Edit</button></td></tr>)} </tbody></table>{filtered.length === 0 && <p className="py-12 text-center text-sm text-slate2">Universitas tidak ditemukan.</p>}</div>
+      </section>
+    </main>
+  );
+}
+
 export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [active, setActive] = useState("Dashboard");
+  const [universitySearch, setUniversitySearch] = useState("");
+  const [universityType, setUniversityType] = useState("Semua");
+  const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
+    `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
+    (universityType === "Semua" || university.type === universityType),
+  );
 
   return (
     <div className="min-h-screen bg-[#F1F2EB] font-body text-navy" data-testid="admin-dashboard">
@@ -97,7 +123,10 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-main-content">
+        {active === "Universitas" ? (
+          <UniversitiesPage search={universitySearch} setSearch={setUniversitySearch} type={universityType} setType={setUniversityType} />
+        ) : (
+          <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-main-content">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="font-body text-sm text-slate2">Ringkasan aktivitas platform hari ini.</p></div><button className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-navy px-5 py-3 text-sm font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5"><Activity size={16} /> Lihat laporan</button></div>
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="admin-stats">
             {ADMIN_STATS.map((stat) => <article key={stat.label} className="rounded-[22px] border border-line bg-white p-5 shadow-[0_16px_35px_-28px_rgba(11,13,26,0.45)]"><div className="flex items-start justify-between gap-3"><p className="max-w-[150px] text-sm font-medium text-slate2">{stat.label}</p><span className={`grid h-9 w-9 place-items-center rounded-xl ${toneClasses[stat.tone]}`}><Users size={16} /></span></div><p className="mt-6 font-display text-3xl font-bold tracking-tight">{stat.value}</p><p className="mt-1 text-xs font-bold text-orange">{stat.change}</p></article>)}
@@ -110,7 +139,8 @@ export default function AdminDashboard() {
             <section className="rounded-[24px] border border-line bg-white p-5 sm:p-6" data-testid="admin-schedules"><div className="flex items-center justify-between"><div><p className="font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">Pendaftaran</p><h2 className="mt-1 font-display text-xl font-bold">Jadwal terbaru</h2></div><button className="text-xs font-bold text-orange">Lihat semua</button></div><div className="mt-5 divide-y divide-line">{ADMIN_SCHEDULES.map((item) => <div key={item.university} className="flex items-center gap-3 py-3"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[10px] font-bold ${toneClasses[item.tone]}`}>{item.university.split(" ").map((word) => word[0]).slice(0, 2).join("")}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{item.university}</p><p className="text-xs text-slate2">{item.city} · {item.date}</p></div><span className={`hidden rounded-full px-2.5 py-1 text-[10px] font-bold sm:block ${toneClasses[item.tone]}`}>{item.status}</span></div>)}</div></section>
             <section className="rounded-[24px] border border-line bg-white p-5 sm:p-6" data-testid="admin-activity"><div className="flex items-center justify-between"><div><p className="font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">Aktivitas</p><h2 className="mt-1 font-display text-xl font-bold">Terbaru di TurkiUp</h2></div><button className="grid h-9 w-9 place-items-center rounded-full border border-line" aria-label="Pengaturan aktivitas"><Settings size={15} /></button></div><div className="mt-5 space-y-4">{ADMIN_ACTIVITY.map((item) => { const Icon = ICONS[item.icon]; return <div key={item.title} className="flex gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-mint text-navy"><Icon size={16} /></span><div className="min-w-0"><p className="text-sm font-bold">{item.title}</p><p className="truncate text-xs text-slate2">{item.detail}</p><p className="mt-1 text-[10px] text-slate2">{item.time}</p></div></div>; })}</div></section>
           </div>
-        </main>
+          </main>
+        )}
       </div>
     </div>
   );
