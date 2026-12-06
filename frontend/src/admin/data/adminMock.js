@@ -29,12 +29,12 @@ export const ADMIN_UNIVERSITIES = [
 ];
 
 export const ADMIN_PROGRAMS = [
-  { name: "Computer Engineering", university: "METU", level: "S1", faculty: "Engineering", language: "English", status: "Aktif" },
-  { name: "International Relations", university: "Ankara University", level: "S1", faculty: "Political Sciences", language: "Turkish", status: "Aktif" },
-  { name: "Architecture", university: "Istanbul Technical University", level: "S1", faculty: "Architecture", language: "English", status: "Aktif" },
-  { name: "Medicine", university: "Hacettepe University", level: "S1", faculty: "Medicine", language: "Turkish", status: "Aktif" },
-  { name: "Business Administration", university: "Bilkent University", level: "S1", faculty: "Business", language: "English", status: "Draft" },
-  { name: "Data Science", university: "Koç University", level: "S2", faculty: "Graduate School", language: "English", status: "Aktif" },
+  { name: "Computer Engineering", university: "METU", level: "S1", faculty: "Engineering", language: "English", tuitionSemester: 3200, status: "Aktif" },
+  { name: "International Relations", university: "Ankara University", level: "S1", faculty: "Political Sciences", language: "Turkish", tuitionSemester: 1800, status: "Aktif" },
+  { name: "Architecture", university: "Istanbul Technical University", level: "S1", faculty: "Architecture", language: "English", tuitionSemester: 2800, status: "Aktif" },
+  { name: "Medicine", university: "Hacettepe University", level: "S1", faculty: "Medicine", language: "Turkish", tuitionSemester: 4500, status: "Aktif" },
+  { name: "Business Administration", university: "Bilkent University", level: "S1", faculty: "Business", language: "English", tuitionSemester: 5200, status: "Draft" },
+  { name: "Data Science", university: "Koç University", level: "S2", faculty: "Graduate School", language: "English", tuitionSemester: 6000, status: "Aktif" },
 ];
 
 export const ADMIN_NAV = [
