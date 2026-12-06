@@ -1,0 +1,424 @@
+{
+  "project_name": "The Social Media Manager Insider - Volume One Studios Clone",
+  "app_type": "landing_page",
+  "design_philosophy": {
+    "concept": "Warm Editorial Studio & High-Converting Creator Course",
+    "fusion": [
+      "Swiss editorial typography & clean asymmetric layouts",
+      "Tactile warm-paper aesthetic with modern electric lime CTA energy",
+      "Playful floating interactive widgets with animated micro-delights"
+    ],
+    "target_audience": "Aspiring social media managers, freelancers, and agency founders seeking high-ticket clients",
+    "theme_mode": "Light warm editorial theme (#F6F6F0 base) with contrast Navy (#0B0D1A) surfaces"
+  },
+  "colors": {
+    "main_background": "#F6F6F0",
+    "section_alternate_bg": "#F7FEE7",
+    "hero_navy_bg": "#0B0D1A",
+    "text_headings_navy": "#0B0D1A",
+    "text_hero_cream": "#F6F6F0",
+    "text_supporting_slate": "#64748B",
+    "primary_accent_lime": "#CDF500",
+    "primary_accent_lime_hover": "#B8DC00",
+    "secondary_accent_orange": "#FF6B35",
+    "border_cards_lines": "#E2E8F0",
+    "border_dark_subtle": "#1E2238",
+    "blue_circle_blob": "#2563EB",
+    "card_white": "#FFFFFF"
+  },
+  "typography": {
+    "heading_font": "Outfit, Clash Display, -apple-system, sans-serif",
+    "body_font": "DM Sans, Inter, -apple-system, sans-serif",
+    "mono_or_accent": "JetBrains Mono, monospace",
+    "scale": {
+      "hero_h1": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight",
+      "section_h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight",
+      "card_h3": "text-xl sm:text-2xl font-bold",
+      "eyebrow_badge": "text-xs uppercase font-bold tracking-[0.2em]",
+      "body_base": "text-base text-[#64748B] leading-relaxed",
+      "price_tag": "text-3xl sm:text-4xl font-extrabold tracking-tight"
+    }
+  },
+  "layout_and_sections": [
+    {
+      "section_id": "navbar",
+      "name": "Floating Studio Navbar",
+      "surface": "Crystal glass (backdrop-blur-xl bg-[#F6F6F0]/85 border-b border-[#E2E8F0])",
+      "elements": [
+        "Volume One Studios brand logo (original geometric SVG mark + clean wordmark)",
+        "Desktop Links: Home, Course, What's Inside, About, Testimonials, FAQ",
+        "Pill CTA button in Electric Lime (#CDF500 with Navy text #0B0D1A): 'Enroll Now – $297'",
+        "Mobile hamburger toggle with full-screen animated drawer"
+      ]
+    },
+    {
+      "section_id": "hero",
+      "name": "Hero - The Social Media Manager Insider",
+      "layout": "2-column asymmetric hero on #F6F6F0 with navy accents",
+      "left_column": {
+        "eyebrow": "Badge in Orange #FF6B35 text with soft pill background: 'THE ULTIMATE BEGINNER-FRIENDLY COURSE'",
+        "h1": "The Social Media Manager Insider 😊",
+        "lead_paragraph": "Master high-ticket client acquisition, content strategy, viral reels production, and pricing packages with Sara's step-by-step agency playbook.",
+        "cta_cluster": [
+          "Electric Lime Pill Button: 'Daftar Sekarang – $297' or 'Enroll Now – $297'",
+          "Secondary 'Watch Promo (2 min)' button with play icon and subtle border"
+        ],
+        "proof_stack": {
+          "avatar_stack": "3 rounded avatars of real enrolled students",
+          "stars": "5 gold stars",
+          "label": "Join 2,000+ students & 98% career transition rate"
+        }
+      },
+      "right_column": {
+        "visual": "Smiling female instructor holding laptop with warm styling set inside an electric blue/indigo organic circular blob (#2563EB)",
+        "floating_card_1": "Top-right: 'Monthly income $8,750' with animated mini bar chart & growth pill '+142%'",
+        "floating_card_2": "Bottom-left: 'Build a business that gives you freedom' with check icon",
+        "floating_card_3": "Bottom-right: Verified review quote by Jenna B. 'Signed 3 retainer clients in month 1!'",
+        "decorative_accents": "Playful confetti shapes, orange asterisk spark SVG, and lime dot accents"
+      }
+    },
+    {
+      "section_id": "trusted_by",
+      "name": "Platform & Tools Editorial Marquee",
+      "surface": "Solid #F6F6F0 with subtle top/bottom borders",
+      "platforms": [
+        "Instagram",
+        "TikTok",
+        "Shopify",
+        "Pinterest",
+        "Canva",
+        "Meta Business",
+        "Klaviyo"
+      ],
+      "marquee_style": "Editorial slow-drift ribbon with high-fidelity SVG logos, hover-pause, and grayscale-to-color transition"
+    },
+    {
+      "section_id": "whats_inside",
+      "name": "What You'll Learn – 6-Pillar Curriculum Grid",
+      "heading": "What You'll Learn",
+      "subheading": "Everything you need to build a high-income, sustainable social media management business from scratch.",
+      "grid": "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8",
+      "items": [
+        {
+          "icon": "Sparkles",
+          "accent": "#FF6B35",
+          "title": "Client Acquisition & Pitching",
+          "desc": "Cold outreach templates, discovery call scripts, and proposals that close $2k-$5k retainers."
+        },
+        {
+          "icon": "TrendingUp",
+          "accent": "#CDF500",
+          "title": "Viral Video Strategy & Reels",
+          "desc": "Hook formulas, pacing tactics, and editing frameworks that drive millions of organic views."
+        },
+        {
+          "icon": "Palette",
+          "accent": "#2563EB",
+          "title": "Aesthetic Brand Direction",
+          "desc": "Curate high-end feeds, typography guidelines, and moodboards luxury clients gladly pay for."
+        },
+        {
+          "icon": "BarChart3",
+          "accent": "#FF6B35",
+          "title": "Analytics & ROI Reporting",
+          "desc": "Monthly reporting dashboards that prove client value and guarantee contract renewals."
+        },
+        {
+          "icon": "Layers",
+          "accent": "#CDF500",
+          "title": "Systems & Notion Workspace",
+          "desc": "Complete plug-and-play workflow: client onboarding, content calendar, and asset storage."
+        },
+        {
+          "icon": "ShieldCheck",
+          "accent": "#2563EB",
+          "title": "Contracts & Legal Setup",
+          "desc": "Attorney-drafted client agreements, invoice templates, and payment milestone rules."
+        }
+      ]
+    },
+    {
+      "section_id": "selected_work",
+      "name": "Selected Work – Portfolio Showcase",
+      "heading": "Selected Work",
+      "subheading": "A few recent favorites crafted by Sara & alumni students for cult-favorite brands.",
+      "items": [
+        {
+          "title": "Bloom & Wild Botanical",
+          "category": "Organic Skincare Brand",
+          "stat": "+340% IG Engagement",
+          "image": "https://images.unsplash.com/photo-1648656433394-6f488f55c561?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "tags": ["Full Brand Identity", "Reels Production", "KOL Seeding"]
+        },
+        {
+          "title": "Northland Studio",
+          "category": "Architectural Design Firm",
+          "stat": "14 High-Ticket Inquiries",
+          "image": "https://images.unsplash.com/photo-1544560212-77289e5ea6cd?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "tags": ["Minimal Grid", "LinkedIn Thought Leadership", "Copywriting"]
+        },
+        {
+          "title": "Pure Balance Goods",
+          "category": "Wellness & Adaptogens",
+          "stat": "$42k Launch Week GMV",
+          "image": "https://images.unsplash.com/photo-1613579992511-9e60cbb5b814?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "tags": ["TikTok UGC Strategy", "Email Design", "Paid Ads Creatives"]
+        }
+      ]
+    },
+    {
+      "section_id": "pricing",
+      "name": "Services & Packages – Simple Packages. Big Impact.",
+      "heading": "Services & Packages",
+      "subheading": "Simple Packages. Big Impact. Choose self-paced mastery or 1-on-1 agency incubator mentorship.",
+      "tiers": [
+        {
+          "name": "Starter",
+          "price": "$750",
+          "cadence": "one-time payment",
+          "badge": null,
+          "isPopular": false,
+          "features": [
+            "Lifetime access to 8 core modules",
+            "Notion client management templates",
+            "50+ plug-and-play caption prompts",
+            "Community Slack access (3 months)",
+            "Certificate of completion"
+          ],
+          "cta": "Choose Starter",
+          "buttonStyle": "bg-white text-[#0B0D1A] border-2 border-[#0B0D1A] hover:bg-[#0B0D1A] hover:text-white"
+        },
+        {
+          "name": "Growth (Most Popular)",
+          "price": "$1,350",
+          "cadence": "or 3 payments of $490",
+          "badge": "MOST POPULAR",
+          "isPopular": true,
+          "features": [
+            "Everything in Starter package",
+            "Weekly live coaching calls with Sara",
+            "Portfolio & proposal 1-on-1 audit",
+            "Client Contract Pack (Attorney approved)",
+            "Private agency job board referrals",
+            "Lifetime Community VIP Lounge"
+          ],
+          "cta": "Join Growth Incubator",
+          "buttonStyle": "bg-[#CDF500] text-[#0B0D1A] font-bold shadow-lg hover:bg-[#B8DC00]"
+        },
+        {
+          "name": "Premium Mentorship",
+          "price": "$2,200",
+          "cadence": "limited to 8 students/cohort",
+          "badge": "VIP ACCESS",
+          "isPopular": false,
+          "features": [
+            "Everything in Growth package",
+            "Two 60-min 1-on-1 private strategy sessions",
+            "Direct Slack voice notes with Sara",
+            "Live client pitch shadow session",
+            "Custom agency contract & invoice onboarding"
+          ],
+          "cta": "Apply for VIP",
+          "buttonStyle": "bg-white text-[#0B0D1A] border-2 border-[#0B0D1A] hover:bg-[#0B0D1A] hover:text-white"
+        }
+      ]
+    },
+    {
+      "section_id": "client_strip",
+      "name": "Client Logo Row",
+      "clients": [
+        "oceanic",
+        "paperplane",
+        "leaf & co.",
+        "northern",
+        "sundaze",
+        "hive digital"
+      ]
+    },
+    {
+      "section_id": "testimonials",
+      "name": "Happy Clients. Real Results.",
+      "heading": "Happy Clients. Real Results.",
+      "subheading": "Real students who left their 9-to-5s and built location-independent freelance freedom.",
+      "items": [
+        {
+          "quote": "The proposal templates alone paid for the course ten times over. I signed my first $3,200/month beauty client within two weeks of launching my new portfolio!",
+          "name": "Jessica Miller",
+          "role": "Founder, Velvet Studio",
+          "avatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "metric": "$8,200/mo revenue"
+        },
+        {
+          "quote": "Sara breaks down reels production and analytics so clearly that clients now view me as a strategic partner, not just someone posting graphics.",
+          "name": "Maya Patel",
+          "role": "Social Strategist",
+          "avatar": "https://images.unsplash.com/photo-1662850886700-4ec19bd30d11?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "metric": "4 Retainers Closed"
+        },
+        {
+          "quote": "I transitioned from teaching to full-time social media management in under 4 months. Best investment in my independence ever.",
+          "name": "Jenna Barnes",
+          "role": "Freelance SMM",
+          "avatar": "https://images.unsplash.com/photo-1506863530036-1efeddceb993?crop=entropy&cs=srgb&fm=jpg&q=85",
+          "metric": "$6,500/mo in Month 3"
+        }
+      ]
+    },
+    {
+      "section_id": "meet_instructor",
+      "name": "Meet Your Instructor – Hi, I'm Sara!",
+      "surface": "Rounded royal blue / deep indigo container (#2563EB or #1D4ED8) with white & cream text",
+      "instructor_photo": "https://images.unsplash.com/photo-1584213447511-c0666b0d6950?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "greeting": "Hi, I'm Sara! 👋",
+      "bio": "Over the past 7 years, I built a 6-figure social media management agency from my kitchen table. Now, I distill every strategy, template, and mistake into a practical blueprint so you can skip the trial-and-error.",
+      "stats": [
+        { "value": "$1.4M+", "label": "Client Revenue Generated" },
+        { "value": "2,400+", "label": "Students Graduated" },
+        { "value": "120M+", "label": "Organic Video Views" },
+        { "value": "98%", "label": "Student Satisfaction" }
+      ],
+      "cta_button": "Book Free Strategy Chat / Konsultasi Gratis"
+    },
+    {
+      "section_id": "footer",
+      "name": "Dark Navy Studio Footer",
+      "surface": "Deep Navy (#0B0D1A) with #F6F6F0 text & lime/orange accents",
+      "columns": [
+        {
+          "title": "Explore",
+          "links": [
+            "Curriculum",
+            "Student Showcase",
+            "Free Masterclass",
+            "Pricing Plans",
+            "Agency Portal"
+          ]
+        },
+        {
+          "title": "Resources",
+          "links": [
+            "Hook Generator",
+            "Rate Calculator",
+            "Contract Checklist",
+            "Case Studies",
+            "Blog"
+          ]
+        },
+        {
+          "title": "Let's Connect",
+          "links": [
+            "hello@volumeonestudios.com",
+            "+1 (555) 019-2834",
+            "Instagram",
+            "TikTok",
+            "LinkedIn",
+            "YouTube"
+          ]
+        }
+      ],
+      "rotating_badge": {
+        "text": "DESIGN WITH HEART • BUILT TO INSPIRE • VOLUME ONE • ",
+        "icon": "Star or Heart",
+        "effect": "Infinite smooth CSS spin animation (360deg over 20s)"
+      },
+      "bottom_row": {
+        "copyright": "© 2026 Volume One Studios. All rights reserved. The Social Media Manager Insider.",
+        "legal": ["Privacy Policy", "Terms of Service", "Student Agreement"]
+      }
+    }
+  ],
+  "image_urls": [
+    {
+      "category": "hero_instructor",
+      "url": "https://images.unsplash.com/photo-1584213447511-c0666b0d6950?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Smiling instructor with iPad/laptop representing Sara with friendly warmth"
+    },
+    {
+      "category": "instructor_banner",
+      "url": "https://images.unsplash.com/photo-1616769364512-1e50e8266907?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Professional studio portrait of Sara smiling in front of desk"
+    },
+    {
+      "category": "portfolio_1",
+      "url": "https://images.unsplash.com/photo-1648656433394-6f488f55c561?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Bloom & Wild botanical branding & layout showcase"
+    },
+    {
+      "category": "portfolio_2",
+      "url": "https://images.unsplash.com/photo-1544560212-77289e5ea6cd?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Northland Studio notebook and architectural creative layout"
+    },
+    {
+      "category": "portfolio_3",
+      "url": "https://images.unsplash.com/photo-1613579992511-9e60cbb5b814?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Pure Balance brand book and lifestyle product mockup"
+    },
+    {
+      "category": "testimonial_avatar_1",
+      "url": "https://images.unsplash.com/photo-1580489944761-15a19d654956?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Student avatar Jessica Miller"
+    },
+    {
+      "category": "testimonial_avatar_2",
+      "url": "https://images.unsplash.com/photo-1662850886700-4ec19bd30d11?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Student avatar Maya Patel"
+    },
+    {
+      "category": "testimonial_avatar_3",
+      "url": "https://images.unsplash.com/photo-1506863530036-1efeddceb993?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Student avatar Jenna Barnes"
+    }
+  ],
+  "motion_and_interactions": {
+    "framer_motion": {
+      "fade_up": "Initial opacity 0, y 24 -> animate opacity 1, y 0 with transition duration 0.6s easeOut",
+      "stagger_children": "Stagger children by 0.12s on feature cards and portfolio grid",
+      "floating_elements": "Continuous subtle y-drift on hero cards (y: [0, -8, 0] duration 4s repeat infinity easeInOut)"
+    },
+    "smooth_scroll": "Lenis-like or native smooth scrolling behavior for navbar anchor jumps",
+    "rotating_badge": "CSS spin animation linear infinite 24s",
+    "interactive_modals": "Enrollment modal triggered by all primary CTA buttons with complete testids"
+  },
+  "testing_attributes": {
+    "rule": "Every button, link, interactive card, and toggle MUST have data-testid matching role-based naming.",
+    "sample_testids": [
+      "navbar-brand-logo",
+      "nav-link-home",
+      "nav-link-course",
+      "nav-link-whats-inside",
+      "nav-link-about",
+      "nav-link-testimonials",
+      "nav-link-faq",
+      "navbar-cta-button",
+      "hero-headline",
+      "hero-primary-cta-button",
+      "hero-watch-promo-button",
+      "hero-stat-income-card",
+      "hero-freedom-card",
+      "hero-testimonial-bubble",
+      "features-grid",
+      "feature-card-0",
+      "portfolio-card-0",
+      "pricing-card-starter",
+      "pricing-card-growth",
+      "pricing-card-premium",
+      "pricing-cta-growth",
+      "testimonial-next-btn",
+      "testimonial-prev-btn",
+      "instructor-cta-button",
+      "footer-rotating-badge",
+      "footer-contact-link",
+      "enroll-dialog-submit-button"
+    ]
+  },
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Follow 60-30-10 color allocation: ~60% Warm Sand/Off-white #F6F6F0, ~30% Navy #0B0D1A, ~10% Electric Lime #CDF500 with Orange #FF6B35 micro-accents.",
+    "Never use generic centered layouts for the hero; use strong 2-column asymmetric balance with floating cards.",
+    "Ensure all buttons are styled with pill-shape (rounded-full) or crisp border contrast.",
+    "Do NOT use complete transparent backgrounds for header or overlays. Always use backdrop blur and high opacity (#F6F6F0/90).",
+    "Provide responsive drawer menu for mobile viewports (<768px) and ensure image heights are capped under 80vh.",
+    "Use only provided Unsplash URLs or high-precision SVG vector illustrations. NEVER use placeholder URLs like via.placeholder.com.",
+    "Make pricing cards interactive with currency/payment frequency toggles or instant checkout preview modal.",
+    "Add testids to all interactive elements without exception."
+  ]
+}
