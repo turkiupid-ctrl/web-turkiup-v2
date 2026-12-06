@@ -6,10 +6,11 @@ export const ADMIN_STATS = [
 ];
 
 export const ADMIN_SCHEDULES = [
-  { university: "Ankara University", city: "Ankara", status: "Segera dibuka", date: "10 Jan 2027", tone: "orange" },
-  { university: "METU", city: "Ankara", status: "Jadwal menyusul", date: "-", tone: "slate" },
-  { university: "Sakarya University", city: "Sakarya", status: "Sedang buka", date: "28 Des 2026", tone: "lime" },
-  { university: "İstanbul Üniversitesi", city: "İstanbul", status: "Ditutup", date: "12 Des 2026", tone: "slate" },
+  { id: "ankara-fall-2027", university: "Ankara University", city: "Ankara", intake: "Fall Intake", startDate: "01 Sep 2027", endDate: "10 Jan 2028", documents: ["Ijazah", "SAT", "TRYOS"], status: "Segera dibuka", tone: "orange" },
+  { id: "ankara-spring-2028", university: "Ankara University", city: "Ankara", intake: "Spring Intake", startDate: "15 Jan 2028", endDate: "30 Jun 2028", documents: ["Ijazah", "ACT", "TRYOS"], status: "Jadwal menyusul", tone: "slate" },
+  { id: "metu-general-2027", university: "METU", city: "Ankara", intake: "Pendaftaran utama", startDate: "-", endDate: "-", documents: ["Ijazah", "SAT", "ACT"], status: "Jadwal menyusul", tone: "slate" },
+  { id: "sakarya-spring-2026", university: "Sakarya University", city: "Sakarya", intake: "Spring Intake", startDate: "01 Sep 2026", endDate: "28 Des 2026", documents: ["Ijazah", "TRYOS"], status: "Sedang buka", tone: "lime" },
+  { id: "istanbul-fall-2026", university: "İstanbul Üniversitesi", city: "İstanbul", intake: "Fall Intake", startDate: "01 Jun 2026", endDate: "12 Des 2026", documents: ["Ijazah", "SAT", "ACT", "Paspor"], status: "Ditutup", tone: "slate" },
 ];
 
 export const ADMIN_ACTIVITY = [
