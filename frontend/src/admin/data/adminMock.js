@@ -28,6 +28,15 @@ export const ADMIN_UNIVERSITIES = [
   { name: "Koç University", city: "İstanbul", type: "Swasta", programs: 76, status: "Aktif", logo: "/logo%20univ/logo-Ko%C3%A7_University.webp" },
 ];
 
+export const ADMIN_PROGRAMS = [
+  { name: "Computer Engineering", university: "METU", level: "S1", faculty: "Engineering", language: "English", status: "Aktif" },
+  { name: "International Relations", university: "Ankara University", level: "S1", faculty: "Political Sciences", language: "Turkish", status: "Aktif" },
+  { name: "Architecture", university: "Istanbul Technical University", level: "S1", faculty: "Architecture", language: "English", status: "Aktif" },
+  { name: "Medicine", university: "Hacettepe University", level: "S1", faculty: "Medicine", language: "Turkish", status: "Aktif" },
+  { name: "Business Administration", university: "Bilkent University", level: "S1", faculty: "Business", language: "English", status: "Draft" },
+  { name: "Data Science", university: "Koç University", level: "S2", faculty: "Graduate School", language: "English", status: "Aktif" },
+];
+
 export const ADMIN_NAV = [
   { label: "Dashboard", icon: "LayoutDashboard" },
   { label: "Universitas", icon: "Building2", count: "81" },

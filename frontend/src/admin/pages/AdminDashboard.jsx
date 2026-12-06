@@ -20,7 +20,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { ADMIN_ACTIVITY, ADMIN_NAV, ADMIN_SCHEDULES, ADMIN_STATS, ADMIN_UNIVERSITIES } from "../data/adminMock";
+import { ADMIN_ACTIVITY, ADMIN_NAV, ADMIN_PROGRAMS, ADMIN_SCHEDULES, ADMIN_STATS, ADMIN_UNIVERSITIES } from "../data/adminMock";
 
 const ICONS = {
   Activity,
@@ -44,6 +44,26 @@ const toneClasses = {
   paper: "bg-paper text-navy",
   slate: "bg-slate-100 text-slate2",
 };
+
+function ProgramsPage({ search, setSearch, level, setLevel }) {
+  const filtered = ADMIN_PROGRAMS.filter((program) =>
+    `${program.name} ${program.university} ${program.faculty}`.toLowerCase().includes(search.toLowerCase()) &&
+    (level === "Semua" || program.level === level),
+  );
+
+  return (
+    <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-programs-page">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div><p className="font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">Katalog akademik</p><h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Jurusan</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-slate2">Kelola jurusan yang ditampilkan calon mahasiswa, termasuk universitas, jenjang, fakultas, dan bahasa pengantar.</p></div>
+        <button className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-sm font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-program"><GraduationCap size={16} /> Tambah jurusan</button>
+      </div>
+      <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-6" data-testid="admin-program-list">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-2 rounded-full border border-line bg-[#F8F8F3] px-4 py-2.5 md:w-80"><Search size={16} className="text-slate2" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari jurusan..." className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate2" data-testid="admin-program-search" /></div><div className="flex gap-2">{["Semua", "S1", "S2"].map((option) => <button key={option} onClick={() => setLevel(option)} className={`rounded-full px-4 py-2 text-xs font-bold transition-colors duration-300 ${level === option ? "bg-navy text-lime" : "border border-line text-navy hover:border-navy"}`} data-testid={`admin-program-filter-${option.toLowerCase()}`}>{option}</button>)}</div></div>
+        <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[800px] text-left"><thead><tr className="border-b border-line text-[10px] font-bold uppercase tracking-[0.14em] text-slate2"><th className="pb-3">Jurusan</th><th className="pb-3">Universitas</th><th className="pb-3">Fakultas</th><th className="pb-3">Jenjang</th><th className="pb-3">Bahasa</th><th className="pb-3">Status</th><th className="pb-3 text-right">Aksi</th></tr></thead><tbody className="divide-y divide-line">{filtered.map((program) => <tr key={`${program.university}-${program.name}`}><td className="py-4 font-bold">{program.name}</td><td className="py-4 text-sm text-slate2">{program.university}</td><td className="py-4 text-sm text-slate2">{program.faculty}</td><td className="py-4"><span className="rounded-full bg-mint px-2.5 py-1 text-[10px] font-bold">{program.level}</span></td><td className="py-4 text-sm text-slate2">{program.language}</td><td className="py-4"><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${program.status === "Aktif" ? "bg-lime text-navy" : "bg-orange/10 text-orange"}`}>{program.status}</span></td><td className="py-4 text-right"><button className="rounded-full border border-line px-3 py-1.5 text-xs font-bold text-slate2 transition-colors duration-300 hover:border-navy hover:text-navy" data-testid={`admin-edit-program-${program.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>Edit</button></td></tr>)}</tbody></table>{filtered.length === 0 && <p className="py-12 text-center text-sm text-slate2">Jurusan tidak ditemukan.</p>}</div>
+      </section>
+    </main>
+  );
+}
 
 function UniversitiesPage({ search, setSearch, type, setType }) {
   const filtered = ADMIN_UNIVERSITIES.filter((university) =>
@@ -70,6 +90,8 @@ export default function AdminDashboard() {
   const [active, setActive] = useState("Dashboard");
   const [universitySearch, setUniversitySearch] = useState("");
   const [universityType, setUniversityType] = useState("Semua");
+  const [programSearch, setProgramSearch] = useState("");
+  const [programLevel, setProgramLevel] = useState("Semua");
   const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
     `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
     (universityType === "Semua" || university.type === universityType),
@@ -125,6 +147,8 @@ export default function AdminDashboard() {
 
         {active === "Universitas" ? (
           <UniversitiesPage search={universitySearch} setSearch={setUniversitySearch} type={universityType} setType={setUniversityType} />
+        ) : active === "Jurusan" ? (
+          <ProgramsPage search={programSearch} setSearch={setProgramSearch} level={programLevel} setLevel={setProgramLevel} />
         ) : (
           <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-main-content">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="font-body text-sm text-slate2">Ringkasan aktivitas platform hari ini.</p></div><button className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-navy px-5 py-3 text-sm font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5"><Activity size={16} /> Lihat laporan</button></div>
