@@ -1,15 +1,18 @@
-import { useEffect } from "react";
+﻿import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  ArrowUpRight,
   BrainCircuit,
   CheckCircle2,
   Clock,
   Compass,
   GraduationCap,
   ShieldAlert,
-  Sparkles,
 } from "lucide-react";
+import { TesMinatBrand } from "../components/TesMinatBrand";
+import { Eyebrow, Reveal } from "../../components/landing/Reveal";
+import { Squiggle } from "../../components/landing/Learn";
 
 export default function TesMinatLandingPage() {
   useEffect(() => {
@@ -17,164 +20,231 @@ export default function TesMinatLandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/70 via-white to-slate-50 font-body text-slate-900">
-      {/* Navbar */}
-      <header className="border-b border-indigo-100/80 bg-white/80 backdrop-blur-md sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <span className="font-bold text-lg tracking-tight text-slate-900">
-              ArahKuliah <span className="text-indigo-600">AI</span>
-            </span>
-          </div>
+    <div
+      className="min-h-screen flex flex-col bg-paper font-body text-navy"
+      data-testid="tes-minat-landing-page"
+    >
+      <header className="sticky top-0 z-20 h-[72px] border-b border-line bg-paper/90 backdrop-blur-md">
+        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 lg:px-8">
+          <TesMinatBrand />
           <Link
             to="/tes-minat-bakat/test"
-            className="inline-flex items-center gap-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 transition-colors shadow-sm"
+            data-testid="tes-minat-nav-cta"
+            className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 font-body text-xs font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"
           >
             Mulai Tes
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight size={15} />
           </Link>
         </div>
       </header>
 
-      {/* Hero Section */}
       <main className="flex-1">
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-16 sm:pt-20 sm:pb-24 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 border border-indigo-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-indigo-700 mb-6">
-            <Sparkles className="w-4 h-4 text-indigo-600" />
-            RIASEC Holland Code + Analisis Kontekstual AI Agent
-          </div>
+        <section
+          className="bg-paper py-16 sm:py-24"
+          data-testid="tes-minat-hero-section"
+        >
+          <div className="mx-auto max-w-[1200px] px-5 lg:px-8">
+            <Reveal className="max-w-3xl">
+              <Eyebrow>RIASEC Holland Code + AI Agent</Eyebrow>
+              <h1 className="mt-4 font-display text-[44px] font-bold leading-[1.02] tracking-tight text-navy sm:text-6xl lg:text-[68px]">
+                Temukan jurusan kuliah yang tepat.
+              </h1>
+              <p className="-mt-1 font-script text-[44px] font-bold leading-none text-navy sm:text-[52px]">
+                Tanpa salah jurusan.
+              </p>
+              <Squiggle className="mt-3 h-3.5 w-24" color="#FF6B35" />
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight max-w-3xl mx-auto">
-            Temukan Jurusan Kuliah yang{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
-              Benar-Benar Cocok
-            </span>{" "}
-            dengan Dirimu
-          </h1>
-
-          <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Bukan sekadar kuis biasa. Kami menggabungkan tes psikometri{" "}
-            <strong className="text-slate-800 font-semibold">RIASEC Holland Code</strong>{" "}
-            dengan <strong className="text-slate-800 font-semibold">AI Agent</strong> yang
-            memahami minat, mata kuliah yang kamu hindari, serta realita perkuliahan.
-          </p>
-
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              to="/tes-minat-bakat/test"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-7 py-4 text-base shadow-lg shadow-indigo-200 transition-all hover:-translate-y-0.5"
-            >
-              Mulai Tes Sekarang
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-            <div className="inline-flex items-center gap-2 text-sm text-slate-500">
-              <Clock className="w-4 h-4 text-indigo-500" />
-              Estimasi 5–7 menit • Terhubung dengan Portal Siswa
-            </div>
-          </div>
-        </section>
-
-        {/* Metode Tes */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-              Bagaimana Cara Kerjanya?
-            </h2>
-            <p className="mt-2 text-slate-600 max-w-xl mx-auto">
-              Dua tahap terpadu untuk menghindari risiko salah jurusan sejak awal.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl border border-indigo-100 p-6 sm:p-8 shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5">
-                <Compass className="w-6 h-6" />
-              </div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-                Tahap 1 • Psikometri Terstandar
-              </span>
-              <h3 className="text-xl font-bold text-slate-900 mt-1.5">
-                30 Pertanyaan RIASEC Holland Code
-              </h3>
-              <p className="mt-2.5 text-slate-600 text-sm sm:text-base leading-relaxed">
-                Mengukur kecenderunganmu pada 6 dimensi kepribadian karier:{" "}
-                <strong className="text-slate-800">
-                  Realistic, Investigative, Artistic, Social, Enterprising,
+              <p className="mt-6 max-w-2xl font-body text-sm leading-relaxed text-slate2 sm:text-base">
+                Kami menggabungkan tes psikometri{" "}
+                <strong className="font-semibold text-navy">
+                  RIASEC Holland Code
                 </strong>{" "}
-                dan <strong className="text-slate-800">Conventional</strong>. Dibagi menjadi 6
-                halaman ringkas agar nyaman diisi.
+                dengan{" "}
+                <strong className="font-semibold text-navy">AI Agent</strong> yang
+                memahami minat, mata kuliah yang kamu hindari, serta realita
+                perkuliahan sebelum kamu memilih jurusan.
               </p>
-            </div>
 
-            <div className="bg-white rounded-2xl border border-indigo-100 p-6 sm:p-8 shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5">
-                <BrainCircuit className="w-6 h-6" />
+              <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                <Link
+                  to="/tes-minat-bakat/test"
+                  data-testid="tes-minat-start-btn"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-lime px-7 py-3.5 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"
+                >
+                  Mulai Tes Sekarang
+                  <ArrowRight size={16} />
+                </Link>
+                <div className="inline-flex items-center gap-2 font-body text-xs text-slate2">
+                  <Clock size={15} className="text-orange" />
+                  Estimasi 5–7 menit • Terintegrasi dengan Portal TurkiUp
+                </div>
               </div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-                Tahap 2 • Analisis Kontekstual AI Agent
-              </span>
-              <h3 className="text-xl font-bold text-slate-900 mt-1.5">
-                Refleksi Terbuka &amp; Red Flag Filter
-              </h3>
-              <p className="mt-2.5 text-slate-600 text-sm sm:text-base leading-relaxed">
-                Kamu menuliskan pelajaran favorit, tugas yang paling kamu hindari, dan
-                lingkungan kerja impianmu. AI Agent kemudian mencocokkan profilmu dengan
-                database jurusan dan menyaring jurusan yang berpotensi membuatmu tertekan.
+            </Reveal>
+          </div>
+        </section>
+
+        <section
+          className="bg-mint py-16 sm:py-20"
+          data-testid="tes-minat-method-section"
+        >
+          <div className="mx-auto grid max-w-[1200px] gap-10 px-5 lg:grid-cols-[230px_1fr] lg:px-8">
+            <Reveal>
+              <Eyebrow>Metode Tes</Eyebrow>
+              <h2 className="mt-3 font-display text-[28px] font-bold leading-tight text-navy sm:text-[30px]">
+                Dua tahap
+                <br />
+                terpadu
+              </h2>
+              <p className="-mt-1 font-script text-[44px] font-bold leading-none text-navy">
+                Akurat.
               </p>
+              <Squiggle className="mt-2 h-3 w-16" color="#FF6B35" />
+              <p className="mt-5 max-w-[210px] font-body text-sm leading-relaxed text-slate2">
+                Mengukur kecenderungan minat sekaligus menyaring hal yang paling kamu
+                hindari.
+              </p>
+            </Reveal>
+
+            <div className="grid gap-5 md:grid-cols-2">
+              <Reveal delay={0.05} className="h-full">
+                <div
+                  className="group flex h-full flex-col justify-between rounded-[24px] border border-line bg-white p-6 transition-shadow duration-300 hover:shadow-[0_20px_40px_-28px_rgba(11,13,26,0.45)]"
+                  data-testid="tes-minat-stage-1-card"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="rounded-full bg-lime px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.12em] text-navy">
+                        Tahap 1 • Psikometri
+                      </span>
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-lime text-navy transition-transform duration-300 group-hover:rotate-45">
+                        <ArrowUpRight size={14} />
+                      </span>
+                    </div>
+                    <div className="mt-5 grid h-11 w-11 place-items-center rounded-full bg-navy text-lime">
+                      <Compass size={22} strokeWidth={1.7} />
+                    </div>
+                    <h3 className="mt-4 font-display text-xl font-bold text-navy">
+                      30 Pertanyaan RIASEC Holland Code
+                    </h3>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-slate2">
+                      Mengukur kecenderunganmu pada 6 dimensi kepribadian karier:{" "}
+                      <strong className="text-navy">
+                        Realistic, Investigative, Artistic, Social, Enterprising,
+                      </strong>{" "}
+                      dan <strong className="text-navy">Conventional</strong>. Dibagi
+                      menjadi 6 halaman ringkas agar nyaman diisi.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+
+              <Reveal delay={0.13} className="h-full">
+                <div
+                  className="group flex h-full flex-col justify-between rounded-[24px] border border-line bg-white p-6 transition-shadow duration-300 hover:shadow-[0_20px_40px_-28px_rgba(11,13,26,0.45)]"
+                  data-testid="tes-minat-stage-2-card"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="rounded-full bg-orange px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.12em] text-white">
+                        Tahap 2 • AI Agent
+                      </span>
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-lime text-navy transition-transform duration-300 group-hover:rotate-45">
+                        <ArrowUpRight size={14} />
+                      </span>
+                    </div>
+                    <div className="mt-5 grid h-11 w-11 place-items-center rounded-full bg-navy text-lime">
+                      <BrainCircuit size={22} strokeWidth={1.7} />
+                    </div>
+                    <h3 className="mt-4 font-display text-xl font-bold text-navy">
+                      Refleksi Terbuka &amp; Red Flag Filter
+                    </h3>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-slate2">
+                      Kamu menuliskan pelajaran favorit, tugas yang paling dihindari,
+                      dan lingkungan kerja impianmu. AI Agent mencocokkan profilmu
+                      dengan database jurusan serta menyaring jurusan yang berisiko
+                      membuatmu tertekan.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
             </div>
           </div>
         </section>
 
-        {/* Apa yang Didapatkan */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-8 sm:p-10 text-white shadow-xl shadow-indigo-200/70">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl sm:text-3xl font-bold">
-                Hasil Lengkap yang Akan Kamu Dapatkan
-              </h2>
-              <p className="mt-2 text-blue-100 text-sm sm:text-base">
-                Semua hasil dapat langsung dicetak atau disimpan sebagai PDF untuk diskusi
-                bersama orang tua maupun mentor.
-              </p>
-            </div>
+        <section
+          className="bg-paper py-16 sm:py-20"
+          data-testid="tes-minat-output-section"
+        >
+          <div className="mx-auto max-w-[1200px] px-5 lg:px-8">
+            <Reveal>
+              <div className="rounded-[28px] bg-navy p-7 sm:p-10">
+                <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                  <div className="max-w-2xl">
+                    <Eyebrow>Laporan Lengkap</Eyebrow>
+                    <h2 className="mt-3 font-display text-[28px] font-bold leading-tight text-paper sm:text-[32px]">
+                      Hasil Lengkap yang Akan Kamu Dapatkan
+                    </h2>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-zinc-300">
+                      Semua hasil dapat langsung dicetak atau disimpan sebagai PDF
+                      untuk diskusi bersama orang tua maupun mentor TurkiUp.
+                    </p>
+                  </div>
+                  <Link
+                    to="/tes-minat-bakat/test"
+                    data-testid="tes-minat-bottom-cta"
+                    className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-lime px-6 py-3 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5 lg:self-auto"
+                  >
+                    Coba Tes Sekarang
+                    <ArrowRight size={16} />
+                  </Link>
+                </div>
 
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/15">
-                <CheckCircle2 className="w-6 h-6 text-blue-200 mb-3" />
-                <h3 className="font-semibold text-base">Profil &amp; Grafik RIASEC</h3>
-                <p className="mt-1.5 text-sm text-blue-100 leading-relaxed">
-                  Kode Holland 3 huruf tertinggi beserta visualisasi skor 6 dimensi dan
-                  analisis gaya belajarmu.
-                </p>
-              </div>
+                <div className="mt-8 grid gap-5 md:grid-cols-3">
+                  <div className="rounded-2xl border border-white/15 bg-white/5 p-6">
+                    <CheckCircle2 size={24} strokeWidth={1.7} className="text-lime" />
+                    <h3 className="mt-4 font-display text-[17px] font-bold text-paper">
+                      Profil &amp; Grafik RIASEC
+                    </h3>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-zinc-300">
+                      Kode Holland 3 huruf tertinggi beserta visualisasi skor 6 dimensi
+                      dan analisis gaya belajarmu.
+                    </p>
+                  </div>
 
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/15">
-                <GraduationCap className="w-6 h-6 text-blue-200 mb-3" />
-                <h3 className="font-semibold text-base">3 Jurusan Terbaik + Realita Kuliah</h3>
-                <p className="mt-1.5 text-sm text-blue-100 leading-relaxed">
-                  Persentase kecocokan, alasan personal, prospek karier, hingga peringatan
-                  mata kuliah tersulit.
-                </p>
-              </div>
+                  <div className="rounded-2xl border border-white/15 bg-white/5 p-6">
+                    <GraduationCap
+                      size={24}
+                      strokeWidth={1.7}
+                      className="text-lime"
+                    />
+                    <h3 className="mt-4 font-display text-[17px] font-bold text-paper">
+                      3 Jurusan Terbaik + Realita Kuliah
+                    </h3>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-zinc-300">
+                      Persentase kecocokan, alasan personal, prospek karier, hingga
+                      peringatan mata kuliah tersulit.
+                    </p>
+                  </div>
 
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/15">
-                <ShieldAlert className="w-6 h-6 text-blue-200 mb-3" />
-                <h3 className="font-semibold text-base">Red Flag &amp; Rencana Aksi</h3>
-                <p className="mt-1.5 text-sm text-blue-100 leading-relaxed">
-                  Daftar jurusan yang sebaiknya dihindari dan 3 langkah konkret sebelum
-                  memutuskan pilihan.
-                </p>
+                  <div className="rounded-2xl border border-white/15 bg-white/5 p-6">
+                    <ShieldAlert size={24} strokeWidth={1.7} className="text-orange" />
+                    <h3 className="mt-4 font-display text-[17px] font-bold text-paper">
+                      Red Flag &amp; Rencana Aksi
+                    </h3>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-zinc-300">
+                      Daftar jurusan yang sebaiknya dihindari dan 3 langkah konkret
+                      sebelum memutuskan pilihan.
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs sm:text-sm text-slate-500">
-        ArahKuliah AI • Tes Minat Bakat RIASEC &amp; Rekomendasi Jurusan Berbasis AI Agent
+      <footer className="border-t border-line bg-navy py-6 text-center font-body text-xs text-zinc-300">
+        TurkiUp • ArahKuliah AI — Tes Minat Bakat RIASEC &amp; Rekomendasi Jurusan
       </footer>
     </div>
   );

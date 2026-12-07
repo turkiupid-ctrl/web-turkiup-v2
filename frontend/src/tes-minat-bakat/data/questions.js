@@ -5,8 +5,8 @@ export const RIASEC_META = {
     label: "Praktis & Teknis",
     description:
       "Menyukai aktivitas fisik, alat, mesin, teknologi terapan, dan hasil kerja yang nyata.",
-    colorClass: "bg-sky-100 text-sky-800 border-sky-200",
-    barClass: "bg-sky-600",
+    colorClass: "bg-navy text-lime border-navy",
+    barClass: "bg-navy",
   },
   I: {
     code: "I",
@@ -14,8 +14,8 @@ export const RIASEC_META = {
     label: "Analitis & Riset",
     description:
       "Menyukai observasi, pemecahan masalah logis, eksperimen, sains, dan analisis data.",
-    colorClass: "bg-indigo-100 text-indigo-800 border-indigo-200",
-    barClass: "bg-indigo-600",
+    colorClass: "bg-lime text-navy border-lime",
+    barClass: "bg-navy",
   },
   A: {
     code: "A",
@@ -23,8 +23,8 @@ export const RIASEC_META = {
     label: "Kreatif & Ekspresif",
     description:
       "Menyukai seni, desain, penulisan, ide orisinal, dan kebebasan berekspresi.",
-    colorClass: "bg-violet-100 text-violet-800 border-violet-200",
-    barClass: "bg-violet-600",
+    colorClass: "bg-orange text-white border-orange",
+    barClass: "bg-orange",
   },
   S: {
     code: "S",
@@ -32,8 +32,8 @@ export const RIASEC_META = {
     label: "Sosial & Empatik",
     description:
       "Menyukai kegiatan membantu, mengajar, membimbing, mendengarkan, dan bekerja dengan orang.",
-    colorClass: "bg-blue-100 text-blue-800 border-blue-200",
-    barClass: "bg-blue-600",
+    colorClass: "bg-mint text-navy border-line",
+    barClass: "bg-navy",
   },
   E: {
     code: "E",
@@ -41,8 +41,8 @@ export const RIASEC_META = {
     label: "Kepemimpinan & Bisnis",
     description:
       "Menyukai memimpin tim, meyakinkan orang lain, berwirausaha, dan mengambil inisiatif.",
-    colorClass: "bg-cyan-100 text-cyan-800 border-cyan-200",
-    barClass: "bg-cyan-600",
+    colorClass: "bg-orange/15 text-navy border-orange/30",
+    barClass: "bg-orange",
   },
   C: {
     code: "C",
@@ -50,8 +50,8 @@ export const RIASEC_META = {
     label: "Terstruktur & Terorganisir",
     description:
       "Menyukai keteraturan, ketelitian, pengolahan angka/data, dan sistem kerja yang jelas.",
-    colorClass: "bg-slate-100 text-slate-800 border-slate-200",
-    barClass: "bg-slate-600",
+    colorClass: "bg-[#EFEFE6] text-navy border-line",
+    barClass: "bg-slate2",
   },
 };
 

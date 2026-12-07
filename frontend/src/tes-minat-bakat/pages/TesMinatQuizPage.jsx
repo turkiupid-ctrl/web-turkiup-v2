@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  GraduationCap,
   Loader2,
   Sparkles,
 } from "lucide-react";
+import { TesMinatBrand } from "../components/TesMinatBrand";
+import { Eyebrow } from "../../components/landing/Reveal";
+import { Squiggle } from "../../components/landing/Learn";
 import { LIKERT_OPTIONS, RIASEC_QUESTIONS } from "../data/questions";
 
 const QUESTIONS_PER_PAGE = 5;
@@ -63,7 +65,7 @@ export default function TesMinatQuizPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    document.title = "Kuesioner RIASEC & Refleksi | ArahKuliah AI";
+    document.title = "Kuesioner RIASEC & Refleksi | TurkiUp";
   }, []);
 
   const pageQuestions = useMemo(() => {
@@ -203,42 +205,52 @@ export default function TesMinatQuizPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-50/60 via-slate-50 to-white font-body text-slate-900">
+    <div
+      className="min-h-screen bg-paper font-body text-navy"
+      data-testid="tes-minat-quiz-page"
+    >
       {/* Header + Progress Bar */}
-      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-indigo-100">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3.5">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-md">
+        <div className="mx-auto max-w-[1200px] px-5 py-3.5 lg:px-8">
           <div className="flex items-center justify-between gap-4">
-            <Link
-              to="/tes-minat-bakat"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 hover:text-indigo-600 transition-colors"
-            >
-              <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
-                <GraduationCap className="w-4 h-4" />
-              </div>
-              <span>ArahKuliah AI</span>
-            </Link>
+            <TesMinatBrand />
 
-            <div className="text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
-              {stage === "riasec"
-                ? `Tahap 1 • Halaman ${currentPage + 1} dari ${TOTAL_PAGES}`
-                : "Tahap 2 • Refleksi Terbuka"}
+            <div
+              className="shrink-0 rounded-full bg-navy px-3 py-1 font-body text-[11px] font-bold text-lime sm:px-4 sm:py-1.5 sm:text-xs"
+              data-testid="quiz-stage-badge"
+            >
+              {stage === "riasec" ? (
+                <>
+                  <span className="hidden sm:inline">Tahap 1 • Halaman </span>
+                  <span className="sm:hidden">Hal </span>
+                  {currentPage + 1}/{TOTAL_PAGES}
+                </>
+              ) : (
+                <>
+                  <span className="hidden sm:inline">Tahap 2 • </span>
+                  Refleksi
+                </>
+              )}
             </div>
           </div>
 
           <div className="mt-3">
-            <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+            <div className="mb-1.5 flex items-center justify-between text-xs text-slate2">
               <span>
                 {stage === "riasec"
                   ? `${answeredCount} dari ${RIASEC_QUESTIONS.length} pertanyaan terjawab`
                   : "3 pertanyaan refleksi akhir"}
               </span>
-              <span className="font-semibold text-indigo-600">
+              <span
+                className="font-display text-sm font-bold text-navy"
+                data-testid="quiz-progress-percent"
+              >
                 {progressPercentage}%
               </span>
             </div>
-            <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EFEFE6]">
               <div
-                className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-300"
+                className="h-full rounded-full bg-navy transition-[width] duration-300"
                 style={{ width: `${progressPercentage}%` }}
               />
             </div>
@@ -246,21 +258,26 @@ export default function TesMinatQuizPage() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <main className="mx-auto max-w-3xl px-5 py-10 sm:py-12">
         {validationError && (
-          <div className="mb-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-            <p>{validationError}</p>
+          <div
+            className="mb-6 flex items-start gap-3 rounded-2xl border-l-4 border-orange bg-orange/10 p-5 text-sm text-navy"
+            data-testid="quiz-validation-error"
+          >
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-orange" />
+            <p className="font-body leading-relaxed">{validationError}</p>
           </div>
         )}
 
         {stage === "riasec" ? (
           <div>
-            <div className="mb-6">
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+            <div className="mb-7">
+              <Eyebrow>Tahap 1 • Kuesioner RIASEC</Eyebrow>
+              <h1 className="mt-2 font-display text-[28px] font-bold leading-tight text-navy sm:text-[32px]">
                 Seberapa sesuai pernyataan berikut dengan dirimu?
               </h1>
-              <p className="mt-1 text-sm text-slate-600">
+              <Squiggle className="mt-2 h-3 w-16" color="#FF6B35" />
+              <p className="mt-3 font-body text-sm leading-relaxed text-slate2">
                 Pilih skala 1 (Sangat Tidak Setuju) sampai 5 (Sangat Setuju) sesuai
                 kebiasaan dan minat aslimu.
               </p>
@@ -274,13 +291,14 @@ export default function TesMinatQuizPage() {
                 return (
                   <div
                     key={question.id}
-                    className="bg-white rounded-2xl border border-indigo-100/90 p-5 sm:p-6 shadow-sm"
+                    className="rounded-[24px] border border-line bg-white p-5 sm:p-6 transition-shadow duration-300 hover:shadow-[0_20px_40px_-28px_rgba(11,13,26,0.45)]"
+                    data-testid={`quiz-question-${question.id}`}
                   >
-                    <div className="flex items-start gap-3 mb-4">
-                      <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs shrink-0 mt-0.5">
+                    <div className="mb-4 flex items-start gap-3">
+                      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-navy font-display text-xs font-bold text-lime">
                         {questionNumber}
                       </span>
-                      <p className="text-slate-800 font-medium text-sm sm:text-base leading-relaxed">
+                      <p className="font-body text-sm font-medium leading-relaxed text-navy sm:text-base">
                         {question.text}
                       </p>
                     </div>
@@ -295,18 +313,19 @@ export default function TesMinatQuizPage() {
                             onClick={() =>
                               handleSelectAnswer(question.id, option.value)
                             }
-                            className={`flex flex-col items-center justify-center rounded-xl border py-2.5 px-1.5 text-center transition-all ${
+                            data-testid={`quiz-q${question.id}-opt${option.value}`}
+                            className={`flex flex-col items-center justify-center rounded-2xl border px-1.5 py-3 text-center transition-colors duration-300 ${
                               isSelected
-                                ? "border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-200"
-                                : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50"
+                                ? "border-navy bg-navy text-lime"
+                                : "border-line bg-paper/60 text-navy hover:border-navy"
                             }`}
                           >
-                            <span className="text-base sm:text-lg font-bold">
+                            <span className="font-display text-base font-bold sm:text-lg">
                               {option.value}
                             </span>
                             <span
-                              className={`text-[10px] sm:text-[11px] leading-tight mt-1 ${
-                                isSelected ? "text-indigo-100" : "text-slate-500"
+                              className={`mt-1 font-body text-[11px] leading-tight ${
+                                isSelected ? "text-paper" : "text-slate2"
                               }`}
                             >
                               {option.label}
@@ -325,54 +344,60 @@ export default function TesMinatQuizPage() {
                 type="button"
                 onClick={handlePrevPage}
                 disabled={currentPage === 0}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                data-testid="quiz-prev-btn"
+                className="group inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft
+                  size={15}
+                  className="transition-transform duration-300 group-hover:-translate-x-0.5"
+                />
                 Sebelumnya
               </button>
 
               <button
                 type="button"
                 onClick={handleNextPage}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 text-sm font-semibold shadow-sm shadow-indigo-200 transition-colors"
+                data-testid="quiz-next-btn"
+                className="inline-flex items-center gap-2 rounded-full bg-lime px-7 py-3 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"
               >
                 {currentPage === TOTAL_PAGES - 1
                   ? "Lanjut ke Refleksi"
                   : "Selanjutnya"}
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight size={16} />
               </button>
             </div>
           </div>
         ) : (
           <form onSubmit={handleAnalyzeSubmit} className="space-y-6">
-            <div className="bg-indigo-600 text-white rounded-2xl p-6 shadow-md shadow-indigo-200/60">
-              <div className="flex items-center gap-2 text-indigo-100 text-xs font-semibold uppercase tracking-wider">
-                <CheckCircle2 className="w-4 h-4" />
+            <div className="rounded-[24px] bg-navy p-6 sm:p-8">
+              <div className="inline-flex items-center gap-2 rounded-full bg-lime px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.12em] text-navy">
+                <CheckCircle2 size={14} />
                 30 Soal RIASEC Selesai
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold mt-1.5">
+              <h1 className="mt-4 font-display text-[28px] font-bold leading-tight text-paper sm:text-[32px]">
                 Tahap 2: Ceritakan Preferensimu
               </h1>
-              <p className="mt-1.5 text-sm text-indigo-100 leading-relaxed">
+              <p className="mt-2 font-body text-sm leading-relaxed text-zinc-300">
                 Jawabanmu di bawah ini membantu AI Agent memahami konteks unikmu dan
                 menyaring jurusan yang berisiko membuatmu tidak nyaman.
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl border border-indigo-100 p-5 sm:p-6 shadow-sm space-y-5">
+            <div className="space-y-5 rounded-[24px] border border-line bg-white p-6 sm:p-8">
               <div>
                 <label
                   htmlFor="favorites"
-                  className="block text-sm font-semibold text-slate-900 mb-1.5"
+                  className="mb-1.5 block font-display text-[15px] font-semibold text-navy"
                 >
                   1. Mata pelajaran favorit &amp; aktivitas waktu luang
                 </label>
-                <p className="text-xs text-slate-500 mb-2">
+                <p className="mb-2.5 font-body text-xs text-slate2">
                   Contoh: Saya suka Biologi dan Bahasa Inggris. Di waktu luang saya
                   senang membuat poster digital dan membaca artikel kesehatan.
                 </p>
                 <textarea
                   id="favorites"
+                  data-testid="reflection-favorites"
                   required
                   rows={3}
                   value={reflections.favorites}
@@ -383,23 +408,25 @@ export default function TesMinatQuizPage() {
                     }))
                   }
                   placeholder="Tuliskan mata pelajaran yang kamu sukai dan kegiatan yang membuatmu lupa waktu..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-2xl border border-line bg-paper/50 px-4 py-3 font-body text-sm text-navy placeholder:text-slate2/70 outline-none transition-colors duration-300 focus:border-navy focus:bg-white focus:ring-2 focus:ring-lime"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="avoided"
-                  className="block text-sm font-semibold text-slate-900 mb-1.5"
+                  className="mb-1.5 block font-display text-[15px] font-semibold text-navy"
                 >
-                  2. Aktivitas, pelajaran, atau jenis tugas yang paling dihindari/dibenci
+                  2. Aktivitas, pelajaran, atau jenis tugas yang paling
+                  dihindari/dibenci
                 </label>
-                <p className="text-xs text-slate-500 mb-2">
+                <p className="mb-2.5 font-body text-xs text-slate2">
                   Contoh: Saya paling menghindari hafalan pasal hukum yang panjang atau
                   menghitung rumus fisika mekanika berjam-jam.
                 </p>
                 <textarea
                   id="avoided"
+                  data-testid="reflection-avoided"
                   required
                   rows={3}
                   value={reflections.avoided}
@@ -410,23 +437,24 @@ export default function TesMinatQuizPage() {
                     }))
                   }
                   placeholder="Tuliskan hal-hal yang paling membuatmu stres atau cepat bosan..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-2xl border border-line bg-paper/50 px-4 py-3 font-body text-sm text-navy placeholder:text-slate2/70 outline-none transition-colors duration-300 focus:border-navy focus:bg-white focus:ring-2 focus:ring-lime"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="workEnvironment"
-                  className="block text-sm font-semibold text-slate-900 mb-1.5"
+                  className="mb-1.5 block font-display text-[15px] font-semibold text-navy"
                 >
                   3. Gambaran lingkungan kerja yang diinginkan 5 tahun setelah lulus
                 </label>
-                <p className="text-xs text-slate-500 mb-2">
-                  Contoh: Bekerja di tim kreatif yang fleksibel, banyak berdiskusi dengan
-                  orang, atau bekerja di laboratorium/riset yang tenang.
+                <p className="mb-2.5 font-body text-xs text-slate2">
+                  Contoh: Bekerja di tim kreatif yang fleksibel, banyak berdiskusi
+                  dengan orang, atau bekerja di laboratorium/riset yang tenang.
                 </p>
                 <textarea
                   id="workEnvironment"
+                  data-testid="reflection-work-env"
                   required
                   rows={3}
                   value={reflections.workEnvironment}
@@ -437,35 +465,37 @@ export default function TesMinatQuizPage() {
                     }))
                   }
                   placeholder="Bayangkan keseharian kerja yang membuatmu bersemangat 5 tahun lagi..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-2xl border border-line bg-paper/50 px-4 py-3 font-body text-sm text-navy placeholder:text-slate2/70 outline-none transition-colors duration-300 focus:border-navy focus:bg-white focus:ring-2 focus:ring-lime"
                 />
               </div>
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div className="flex flex-col-reverse items-stretch justify-between gap-4 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={handlePrevPage}
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors"
+                data-testid="quiz-back-questions-btn"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-3 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime disabled:opacity-40"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft size={15} />
                 Kembali ke Soal
               </button>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-7 py-3.5 text-sm sm:text-base font-semibold shadow-lg shadow-indigo-200 disabled:opacity-70 disabled:cursor-not-allowed transition-all"
+                data-testid="quiz-submit-analyze-btn"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-lime px-8 py-3.5 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 size={17} className="animate-spin" />
                     AI Agent Sedang Menganalisis...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5" />
+                    <Sparkles size={17} />
                     Analisis Hasil Saya
                   </>
                 )}
