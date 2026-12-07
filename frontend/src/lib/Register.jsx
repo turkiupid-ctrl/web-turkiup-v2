@@ -423,6 +423,19 @@ function PhoneField({ value, onChange }) {
   const [code, setCode] = useState("62");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!containerRef.current?.contains(event.target)) {
+        setOpen(false);
+        setQuery("");
+      }
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [open]);
   const digits = value.replace(/\D/g, "");
   const matches = PHONE_COUNTRIES.filter(([country, dialCode]) =>
     `${country} ${dialCode}`.toLowerCase().includes(query.toLowerCase()),
@@ -434,7 +447,7 @@ function PhoneField({ value, onChange }) {
         No. WhatsApp
       </span>
       <div className="mt-2 flex gap-2">
-        <div className="relative w-[112px] shrink-0">
+        <div ref={containerRef} className="relative w-[112px] shrink-0">
           <button
             type="button"
             onClick={() => setOpen((current) => !current)}
