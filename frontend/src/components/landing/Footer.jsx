@@ -18,7 +18,7 @@ const SOCIALS = [
     href: "https://chat.whatsapp.com/Fia4WiCjNVBL295siirlHs",
     label: "Gabung Circle",
   },
-  { Icon: Mail, href: "mailto:rakaalbantani23@gmail.com", label: "Email" },
+  { Icon: Mail, href: "mailto:turkiup.id@gmail.com", label: "Email" },
   { Icon: Globe, href: SITE, label: "Website" },
 ];
 
@@ -123,11 +123,11 @@ export default function Footer() {
           <ul className="mt-5 space-y-3 font-body text-sm text-zinc-300">
             <li>
               <a
-                href="mailto:rakaalbantani23@gmail.com"
+                href="mailto:turkiup.id@gmail.com"
                 className="flex items-center gap-2.5 break-all hover:text-lime"
               >
                 <Mail size={15} className="shrink-0 text-orange" />
-                rakaalbantani23@gmail.com
+                turkiup.id@gmail.com
               </a>
             </li>
             <li className="flex items-start gap-2.5">

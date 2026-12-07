@@ -244,7 +244,7 @@ export const PACKAGES = [
     note: "Untuk semua calon mahasiswa Indonesia",
     icon: "Star",
     popular: true,
-    cta: "Daftar Sekarang",
+    cta: "Buat Sekarang",
     href: `${SITE}/register`,
     features: [
       "Cari universitas & jurusan",
