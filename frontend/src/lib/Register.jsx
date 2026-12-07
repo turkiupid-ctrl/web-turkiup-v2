@@ -30,6 +30,21 @@ const INITIAL_FORM = {
 const inputClass =
   "mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 font-body text-sm text-navy outline-none transition-colors focus:border-navy focus:ring-2 focus:ring-lime";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const titleCaseFields = new Set([
+  "name",
+  "address",
+  "village",
+  "school",
+  "schoolCity",
+  "sourceOther",
+]);
+
+function toTitleCase(value) {
+  return value.toLocaleLowerCase("id-ID").replace(/(^|[\s'-])([^\s'-])/g, (_, separator, character) =>
+    `${separator}${character.toLocaleUpperCase("id-ID")}`,
+  );
+}
+
 const requiredFields = [
   "name",
   "phone",
@@ -722,9 +737,10 @@ export default function Register() {
   const [regionError, setRegionError] = useState("");
   const update = (event) => {
     const { name, value, type, checked } = event.target;
+    const nextValue = type === "checkbox" ? checked : value;
     setForm((current) => ({
       ...current,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === "checkbox" ? checked : titleCaseFields.has(name) ? toTitleCase(nextValue) : nextValue,
     }));
   };
 
@@ -771,7 +787,8 @@ export default function Register() {
   };
 
   const updateVillage = (event) => {
-    setForm((current) => ({ ...current, village: event.target.value }));
+    const value = toTitleCase(event.target.value);
+    setForm((current) => ({ ...current, village: value }));
   };
 
   const submit = (event) => {
