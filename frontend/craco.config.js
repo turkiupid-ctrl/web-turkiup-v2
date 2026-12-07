@@ -147,12 +147,10 @@ webpackConfig.devServer = (devServerConfig) => {
     const originalSetupMiddlewares = devServerConfig.setupMiddlewares;
 
     devServerConfig.setupMiddlewares = (middlewares, devServer) => {
-      // Call original setup if exists
       if (originalSetupMiddlewares) {
         middlewares = originalSetupMiddlewares(middlewares, devServer);
       }
 
-      // Setup health endpoints
       setupHealthEndpoints(devServer, healthPluginInstance);
 
       return middlewares;
@@ -230,7 +228,85 @@ if (emergentOverlay) {
 }
 
 const configureDevServer = webpackConfig.devServer;
-webpackConfig.devServer = (devServerConfig) =>
-  makeDevServerV5Compatible(configureDevServer(devServerConfig));
+webpackConfig.devServer = (devServerConfig) => {
+  const configured = makeDevServerV5Compatible(
+    configureDevServer(devServerConfig)
+  );
+  const previousSetupMiddlewares = configured.setupMiddlewares;
+
+  configured.setupMiddlewares = (middlewares, devServer) => {
+    if (previousSetupMiddlewares) {
+      middlewares = previousSetupMiddlewares(middlewares, devServer);
+    }
+
+    // Registered after visual-edits and overlay so it is never dropped
+    middlewares.unshift({
+      name: "tes-minat-analyze-api",
+      path: "/api/analyze",
+      middleware: (req, res, next) => {
+        if (req.method === "OPTIONS") {
+          res.statusCode = 204;
+          res.end();
+          return;
+        }
+        if (req.method !== "POST") {
+          next();
+          return;
+        }
+
+        const envPath = path.resolve(
+          __dirname,
+          "src/tes-minat-bakat/.env.local"
+        );
+        require("dotenv").config({ path: envPath, override: true });
+
+        const sendJson = (statusCode, payload) => {
+          res.statusCode = statusCode;
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.end(JSON.stringify(payload));
+        };
+
+        const handleBody = async (rawBody) => {
+          try {
+            const parsedBody =
+              typeof rawBody === "string"
+                ? JSON.parse(rawBody || "{}")
+                : rawBody;
+            const {
+              analyzeRiasecProfile,
+            } = require("./src/tes-minat-bakat/api/analyzeHandler");
+            const result = await analyzeRiasecProfile(parsedBody);
+            sendJson(200, result);
+          } catch (err) {
+            console.error("[/api/analyze] Error:", err);
+            sendJson(500, {
+              error:
+                err instanceof Error
+                  ? err.message
+                  : "Terjadi kesalahan saat menganalisis hasil tes.",
+            });
+          }
+        };
+
+        if (req.body && typeof req.body === "object") {
+          handleBody(req.body);
+          return;
+        }
+
+        let bodyData = "";
+        req.on("data", (chunk) => {
+          bodyData += chunk.toString();
+        });
+        req.on("end", () => {
+          handleBody(bodyData);
+        });
+      },
+    });
+
+    return middlewares;
+  };
+
+  return configured;
+};
 
 module.exports = webpackConfig;

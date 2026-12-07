@@ -22,6 +22,9 @@ import NewsDetail from "./lib/NewsDetail";
 import Register from "./lib/Register";
 import Services from "./lib/Services";
 import AdminDashboard from "./admin/pages/AdminDashboard";
+import TesMinatLandingPage from "./tes-minat-bakat/pages/TesMinatLandingPage";
+import TesMinatQuizPage from "./tes-minat-bakat/pages/TesMinatQuizPage";
+import TesMinatResultPage from "./tes-minat-bakat/pages/TesMinatResultPage";
 
 let lenis;
 
@@ -62,12 +65,14 @@ const Home = () => {
 function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
+  const isTesMinat = pathname.startsWith("/tes-minat-bakat");
   const isRegister = pathname === "/register";
   const isServices = pathname === "/layanan";
+  const hideChrome = isAdmin || isTesMinat || isRegister;
 
   return (
     <div className="grain overflow-x-clip bg-paper">
-      {!isAdmin && !isRegister && <Navbar />}
+      {!hideChrome && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/berita" element={<NewsList />} />
@@ -75,10 +80,13 @@ function AppShell() {
         <Route path="/register" element={<Register />} />
         <Route path="/layanan" element={<Services />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/tes-minat-bakat" element={<TesMinatLandingPage />} />
+        <Route path="/tes-minat-bakat/test" element={<TesMinatQuizPage />} />
+        <Route path="/tes-minat-bakat/result" element={<TesMinatResultPage />} />
         <Route path="*" element={<Home />} />
       </Routes>
-      {!isAdmin && !isRegister && <Footer />}
-      {!isAdmin && !isRegister && <FloatingCta />}
+      {!hideChrome && <Footer />}
+      {!hideChrome && <FloatingCta />}
     </div>
   );
 }
