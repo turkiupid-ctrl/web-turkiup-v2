@@ -833,6 +833,7 @@ export default function Register() {
                   name="name"
                   value={form.name}
                   onChange={update}
+                  placeholder="Nama lengkap"
                 />
                 <PhoneField value={form.phone} onChange={update} />
                 <Field
@@ -841,6 +842,7 @@ export default function Register() {
                   value={form.email}
                   onChange={update}
                   type="email"
+                  placeholder="nama@email.com"
                 />
                 <CountryField value={form.country} onChange={update} />
                 <div className="sm:col-span-2">
@@ -849,6 +851,7 @@ export default function Register() {
                     name="address"
                     value={form.address}
                     onChange={update}
+                    placeholder="Jalan, nomor rumah, RT/RW"
                   />
                 </div>
                 <RegionField
@@ -895,6 +898,7 @@ export default function Register() {
                   value={form.rt}
                   onChange={update}
                   optional
+                  placeholder="Contoh: 001"
                 />
                 <Field
                   label="RW"
@@ -902,6 +906,7 @@ export default function Register() {
                   value={form.rw}
                   onChange={update}
                   optional
+                  placeholder="Contoh: 002"
                 />
                 <Field
                   label="Kode Pos"
@@ -909,6 +914,7 @@ export default function Register() {
                   value={form.postalCode}
                   onChange={update}
                   optional
+                  placeholder="Contoh: 40123"
                 />
               </div>
             </section>
@@ -926,6 +932,7 @@ export default function Register() {
                     name="school"
                     value={form.school}
                     onChange={update}
+                    placeholder="Nama sekolah atau universitas"
                   />
                 </div>
                 <Field
@@ -933,6 +940,7 @@ export default function Register() {
                   name="schoolCity"
                   value={form.schoolCity}
                   onChange={update}
+                  placeholder="Contoh: Bandung"
                 />
                 <SelectField
                   label="Status Pendidikan"
