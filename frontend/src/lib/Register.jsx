@@ -33,6 +33,9 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const titleCaseFields = new Set([
   "name",
   "address",
+  "province",
+  "city",
+  "district",
   "village",
   "school",
   "schoolCity",
