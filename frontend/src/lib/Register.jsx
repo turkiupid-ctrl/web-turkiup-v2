@@ -735,6 +735,7 @@ export default function Register() {
   const [regions, setRegions] = useState({ provinces: [], cities: [], districts: [], villages: [] });
   const [regionLoading, setRegionLoading] = useState("");
   const [regionError, setRegionError] = useState("");
+  const regionRequestRef = useRef(0);
   const update = (event) => {
     const { name, value, type, checked } = event.target;
     const nextValue = type === "checkbox" ? checked : value;
@@ -745,6 +746,8 @@ export default function Register() {
   };
 
   const fetchRegions = async (path, key, showError = true) => {
+    const requestId = regionRequestRef.current + 1;
+    regionRequestRef.current = requestId;
     setRegionLoading(key);
     setRegionError("");
     try {
@@ -753,11 +756,15 @@ export default function Register() {
       });
       if (!response.ok) throw new Error(`Regional API error (${response.status})`);
       const payload = await response.json();
-      setRegions((current) => ({ ...current, [key]: toOptions(payload) }));
+      if (requestId === regionRequestRef.current) {
+        setRegions((current) => ({ ...current, [key]: toOptions(payload) }));
+      }
     } catch (error) {
-      if (showError) setRegionError("Data wilayah belum dapat dimuat. Silakan coba lagi.");
+      if (showError && requestId === regionRequestRef.current) {
+        setRegionError("Data wilayah belum dapat dimuat. Silakan coba lagi.");
+      }
     } finally {
-      setRegionLoading("");
+      if (requestId === regionRequestRef.current) setRegionLoading("");
     }
   };
 
@@ -765,6 +772,7 @@ export default function Register() {
     if (form.country === "Indonesia") {
       fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces", false);
     } else {
+      regionRequestRef.current += 1;
       setRegions({ provinces: [], cities: [], districts: [], villages: [] });
       setRegionError("");
       setRegionLoading("");
