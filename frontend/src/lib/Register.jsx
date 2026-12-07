@@ -894,38 +894,65 @@ export default function Register() {
                     placeholder="Jalan, nomor rumah, RT/RW"
                   />
                 </div>
-                <RegionField
-                  label="Provinsi"
-                  name="province"
-                  value={form.province}
-                  options={regions.provinces}
-                  onChange={updateRegion}
-                  onOpen={() => {
-                    if (!regions.provinces.length && !regionLoading) {
-                      fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces");
-                    }
-                  }}
-                  loading={regionLoading === "provinces"}
-                  disabled={form.country !== "Indonesia"}
-                />
-                <RegionField
-                  label="Kota/Kabupaten"
-                  name="city"
-                  value={form.city}
-                  options={regions.cities}
-                  onChange={updateRegion}
-                  disabled={!form.province}
-                  loading={regionLoading === "cities"}
-                />
-                <RegionField
-                  label="Kecamatan"
-                  name="district"
-                  value={form.district}
-                  options={regions.districts}
-                  onChange={updateRegion}
-                  disabled={!form.city}
-                  loading={regionLoading === "districts"}
-                />
+                {form.country === "Indonesia" ? (
+                  <>
+                    <RegionField
+                      label="Provinsi"
+                      name="province"
+                      value={form.province}
+                      options={regions.provinces}
+                      onChange={updateRegion}
+                      onOpen={() => {
+                        if (!regions.provinces.length && !regionLoading) {
+                          fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces");
+                        }
+                      }}
+                      loading={regionLoading === "provinces"}
+                    />
+                    <RegionField
+                      label="Kota/Kabupaten"
+                      name="city"
+                      value={form.city}
+                      options={regions.cities}
+                      onChange={updateRegion}
+                      disabled={!form.province}
+                      loading={regionLoading === "cities"}
+                    />
+                    <RegionField
+                      label="Kecamatan"
+                      name="district"
+                      value={form.district}
+                      options={regions.districts}
+                      onChange={updateRegion}
+                      disabled={!form.city}
+                      loading={regionLoading === "districts"}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Field
+                      label="Provinsi"
+                      name="province"
+                      value={form.province}
+                      onChange={update}
+                      placeholder="Masukkan provinsi"
+                    />
+                    <Field
+                      label="Kota/Kabupaten"
+                      name="city"
+                      value={form.city}
+                      onChange={update}
+                      placeholder="Masukkan kota/kabupaten"
+                    />
+                    <Field
+                      label="Kecamatan"
+                      name="district"
+                      value={form.district}
+                      onChange={update}
+                      placeholder="Masukkan kecamatan"
+                    />
+                  </>
+                )}
                 <Field
                   label="Kelurahan/Desa"
                   name="village"
