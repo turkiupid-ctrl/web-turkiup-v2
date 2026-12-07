@@ -823,14 +823,55 @@ export default function Register() {
     form.country === "Indonesia"
       ? Boolean(form.province && form.city && form.district)
       : Boolean(form.province && form.city && form.district);
+  const missingFields = requiredFields.filter(
+    (field) => !String(form[field] || "").trim(),
+  );
+  const hasValidEmail = emailPattern.test(form.email.trim());
   const formReady =
-    requiredFields.every((field) => String(form[field] || "").trim()) &&
+    missingFields.length === 0 &&
     locationFieldsReady &&
     form.phone.length >= 7 &&
     form.personalData &&
     form.marketing &&
-    emailPattern.test(form.email.trim()) &&
+    hasValidEmail &&
     (form.source !== "Lainnya" || form.sourceOther.trim());
+  const validationMessages = [
+    ...missingFields.map((field) => ({
+      name: field,
+      message: `${{
+        name: "Nama",
+        phone: "No. WhatsApp",
+        email: "Email",
+        country: "Negara",
+        address: "Alamat Lengkap",
+        province: "Provinsi",
+        city: "Kota/Kabupaten",
+        district: "Kecamatan",
+        village: "Kelurahan/Desa",
+        school: "Nama Sekolah/Universitas",
+        schoolCity: "Kota Sekolah/Universitas",
+        educationStatus: "Status Pendidikan",
+        intake: "Target Intake",
+        level: "Jenjang",
+        source: "Sumber informasi",
+      }[field] || field} wajib diisi.`,
+    })),
+    ...(form.phone && form.phone.length < 7
+      ? [{ name: "phone", message: "No. WhatsApp minimal 7 digit." }]
+      : []),
+    ...(form.email && !hasValidEmail
+      ? [{ name: "email", message: "Format email belum valid." }]
+      : []),
+    ...(!form.personalData
+      ? [{ name: "personalData", message: "Persetujuan data pribadi wajib dicentang." }]
+      : []),
+    ...(!form.marketing
+      ? [{ name: "marketing", message: "Persetujuan informasi/promosi wajib dicentang." }]
+      : []),
+    ...(form.source === "Lainnya" && !form.sourceOther.trim()
+      ? [{ name: "sourceOther", message: "Sumber lainnya wajib diisi." }]
+      : []),
+  ];
 
   return (
     <main className="min-h-screen bg-paper px-5 py-8 text-navy sm:px-8 lg:px-12">
@@ -1122,6 +1163,16 @@ export default function Register() {
                 ))}
               </div>
             </section>
+            {!formReady && (
+              <div className="mt-6 rounded-xl bg-orange/10 px-4 py-3 text-sm text-navy">
+                <p className="font-bold">Lengkapi data berikut sebelum membuat akun:</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {validationMessages.map((item) => (
+                    <li key={item.name}>{item.message}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <button
               type="submit"
               disabled={!formReady}
