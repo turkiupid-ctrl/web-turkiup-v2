@@ -108,12 +108,25 @@ export default function Navbar() {
             );
           })}
         </nav>
-        <CtaButton
-          testid="nav-enroll-btn"
-          className="hidden !py-2.5 lg:inline-flex"
-        >
-          Daftar Gratis
-        </CtaButton>
+        <div className="hidden items-center gap-2 lg:flex">
+          <Link
+            to="/login"
+            data-testid="nav-login-btn"
+            className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
+          >
+            Masuk
+          </Link>
+          <Link
+            to="/register"
+            data-testid="nav-enroll-btn"
+            className="group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-lime px-7 py-3 font-body text-sm font-bold text-navy shadow-[0_10px_30px_-10px_rgba(205,245,0,0.9)] transition-transform duration-300 hover:-translate-y-0.5 !py-2.5"
+          >
+            <span className="absolute inset-0 -translate-x-full bg-navy transition-transform duration-500 ease-out group-hover:translate-x-0" />
+            <span className="relative transition-colors duration-500 group-hover:text-lime">
+              Daftar Gratis
+            </span>
+          </Link>
+        </div>
         <button
           data-testid="mobile-menu-toggle"
           onClick={() => setOpen(!open)}
@@ -156,9 +169,24 @@ export default function Navbar() {
                   )}
                 </div>
               ))}
-              <CtaButton testid="mobile-enroll-btn" className="mt-3">
-                Daftar Gratis
-              </CtaButton>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Link
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                  data-testid="mobile-login-btn"
+                  className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-3 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setOpen(false)}
+                  data-testid="mobile-enroll-btn"
+                  className="inline-flex items-center justify-center rounded-full bg-lime px-5 py-3 font-body text-xs font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"
+                >
+                  Daftar Gratis
+                </Link>
+              </div>
             </div>
           </motion.nav>
         )}
