@@ -786,12 +786,16 @@ export default function Register() {
   }, [form.country]);
 
   useEffect(() => {
-    if (form.province) fetchRegions(`/api/v1/wilayah/provinsi/${form.province}/kota?per_page=100`, "cities");
-  }, [form.province]);
+    if (form.country === "Indonesia" && form.province) {
+      fetchRegions(`/api/v1/wilayah/provinsi/${form.province}/kota?per_page=100`, "cities");
+    }
+  }, [form.country, form.province]);
 
   useEffect(() => {
-    if (form.city) fetchRegions(`/api/v1/wilayah/kota/${form.city}/kecamatan?per_page=100`, "districts");
-  }, [form.city]);
+    if (form.country === "Indonesia" && form.city) {
+      fetchRegions(`/api/v1/wilayah/kota/${form.city}/kecamatan?per_page=100`, "districts");
+    }
+  }, [form.country, form.city]);
 
   const updateRegion = (event) => {
     const { name, value } = event.target;
@@ -815,8 +819,13 @@ export default function Register() {
     event.preventDefault();
     setSubmitted(true);
   };
+  const locationFieldsReady =
+    form.country === "Indonesia"
+      ? Boolean(form.province && form.city && form.district)
+      : Boolean(form.province && form.city && form.district);
   const formReady =
     requiredFields.every((field) => String(form[field] || "").trim()) &&
+    locationFieldsReady &&
     form.phone.length >= 7 &&
     form.personalData &&
     form.marketing &&
