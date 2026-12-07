@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronDown, Search, UserPlus } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -583,6 +583,7 @@ function SelectField({
   onOpen,
 }) {
   const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
   const selectedOption = options.find((option) =>
     typeof option === "string" ? option === value : option.value === value,
   );
@@ -592,6 +593,15 @@ function SelectField({
       : selectedOption.label
     : value || placeholder;
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!containerRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [open]);
+
   const choose = (option) => {
     const optionValue = typeof option === "string" ? option : option.value;
     onChange({ target: { name, value: optionValue } });
@@ -599,7 +609,7 @@ function SelectField({
   };
 
   return (
-    <label className="relative block">
+    <label ref={containerRef} className="relative block">
       <span className="font-body text-sm font-bold text-navy">{label}</span>
       <span className="relative mt-2 block">
         <button
