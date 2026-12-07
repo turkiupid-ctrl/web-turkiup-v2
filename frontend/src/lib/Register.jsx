@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Check, ChevronDown, Search, UserPlus } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -578,12 +578,22 @@ function SelectField({
   onChange,
   options,
   placeholder = "Pilih...",
+  disabled = false,
+  loading = false,
 }) {
   const [open, setOpen] = useState(false);
-  const selectedLabel = value || placeholder;
+  const selectedOption = options.find((option) =>
+    typeof option === "string" ? option === value : option.value === value,
+  );
+  const selectedLabel = selectedOption
+    ? typeof selectedOption === "string"
+      ? selectedOption
+      : selectedOption.label
+    : value || placeholder;
 
   const choose = (option) => {
-    onChange({ target: { name, value: option } });
+    const optionValue = typeof option === "string" ? option : option.value;
+    onChange({ target: { name, value: optionValue } });
     setOpen(false);
   };
 
@@ -595,17 +605,18 @@ function SelectField({
           type="button"
           aria-haspopup="listbox"
           aria-expanded={open}
-          onClick={() => setOpen((current) => !current)}
-          className={`${inputClass} !mt-0 flex min-h-[50px] cursor-pointer items-center justify-between gap-3 text-left pr-12`}
+          onClick={() => !disabled && setOpen((current) => !current)}
+          disabled={disabled}
+          className={`${inputClass} !mt-0 flex min-h-[50px] items-center justify-between gap-3 text-left pr-12 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
         >
           <span className={value ? "text-navy" : "text-slate2"}>
-            {selectedLabel}
+            {loading ? "Memuat..." : selectedLabel}
           </span>
         </button>
         <span className="pointer-events-none absolute right-4 top-1/2 z-10 flex h-5 w-7 -translate-y-1/2 items-center justify-center text-slate2">
           <ChevronDown size={16} />
         </span>
-        {open && (
+        {open && !disabled && (
           <div
             role="listbox"
             className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg"
@@ -624,11 +635,11 @@ function SelectField({
                 key={option}
                 type="button"
                 role="option"
-                aria-selected={value === option}
+                aria-selected={value === (typeof option === "string" ? option : option.value)}
                 onClick={() => choose(option)}
                 className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-mint"
               >
-                {option}
+                {typeof option === "string" ? option : option.label}
               </button>
             ))}
           </div>
@@ -638,9 +649,37 @@ function SelectField({
   );
 }
 
+const REGIONAL_API_BASE = "https://api-services.sumopod.com";
+const REGIONAL_API_KEY = process.env.REACT_APP_REGIONAL_API_KEY || "";
+
+function toOptions(payload) {
+  const items = Array.isArray(payload) ? payload : payload?.data;
+  return Array.isArray(items)
+    ? items.map((item) => ({ label: item.nama, value: item.kode })).filter((item) => item.label && item.value)
+    : [];
+}
+
+function RegionField({ label, name, value, options, onChange, disabled, loading }) {
+  return (
+    <SelectField
+      label={label}
+      name={name}
+      value={value}
+      onChange={onChange}
+      options={options}
+      placeholder={disabled ? "Pilih wilayah sebelumnya" : "Pilih..."}
+      disabled={disabled}
+      loading={loading}
+    />
+  );
+}
+
 export default function Register() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [submitted, setSubmitted] = useState(false);
+  const [regions, setRegions] = useState({ provinces: [], cities: [], districts: [], villages: [] });
+  const [regionLoading, setRegionLoading] = useState("");
+  const [regionError, setRegionError] = useState("");
   const update = (event) => {
     const { name, value, type, checked } = event.target;
     setForm((current) => ({
@@ -648,6 +687,53 @@ export default function Register() {
       [name]: type === "checkbox" ? checked : value,
     }));
   };
+
+  const fetchRegions = async (path, key) => {
+    setRegionLoading(key);
+    setRegionError("");
+    try {
+      const response = await fetch(`${REGIONAL_API_BASE}${path}`, {
+        headers: { Authorization: `Bearer ${REGIONAL_API_KEY}` },
+      });
+      if (!response.ok) throw new Error(`Regional API error (${response.status})`);
+      const payload = await response.json();
+      setRegions((current) => ({ ...current, [key]: toOptions(payload) }));
+    } catch (error) {
+      setRegionError("Data wilayah belum dapat dimuat. Silakan coba lagi.");
+    } finally {
+      setRegionLoading("");
+    }
+  };
+
+  useEffect(() => {
+    fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces");
+  }, []);
+
+  useEffect(() => {
+    if (form.province) fetchRegions(`/api/v1/wilayah/provinsi/${form.province}/kota?per_page=100`, "cities");
+  }, [form.province]);
+
+  useEffect(() => {
+    if (form.city) fetchRegions(`/api/v1/wilayah/kota/${form.city}/kecamatan?per_page=100`, "districts");
+  }, [form.city]);
+
+  useEffect(() => {
+    if (form.district) fetchRegions(`/api/v1/wilayah/kecamatan/${form.district}/kelurahan?per_page=100`, "villages");
+  }, [form.district]);
+
+  const updateRegion = (event) => {
+    const { name, value } = event.target;
+    const resets = {
+      province: { city: "", district: "", village: "" },
+      city: { district: "", village: "" },
+      district: { village: "" },
+    };
+    setForm((current) => ({ ...current, [name]: value, ...(resets[name] || {}) }));
+    if (name === "province") setRegions((current) => ({ ...current, cities: [], districts: [], villages: [] }));
+    if (name === "city") setRegions((current) => ({ ...current, districts: [], villages: [] }));
+    if (name === "district") setRegions((current) => ({ ...current, villages: [] }));
+  };
+
   const submit = (event) => {
     event.preventDefault();
     setSubmitted(true);
@@ -708,6 +794,11 @@ export default function Register() {
                 Informasi kontak dan alamat tempat tinggal.
               </p>
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                {regionError && (
+                  <p className="sm:col-span-2 rounded-xl bg-orange/10 px-4 py-3 text-sm text-navy">
+                    {regionError}
+                  </p>
+                )}
                 <Field
                   label="Nama"
                   name="name"
@@ -731,29 +822,40 @@ export default function Register() {
                     onChange={update}
                   />
                 </div>
-                <Field
+                <RegionField
                   label="Provinsi"
                   name="province"
                   value={form.province}
-                  onChange={update}
+                  options={regions.provinces}
+                  onChange={updateRegion}
+                  loading={regionLoading === "provinces"}
                 />
-                <Field
+                <RegionField
                   label="Kota/Kabupaten"
                   name="city"
                   value={form.city}
-                  onChange={update}
+                  options={regions.cities}
+                  onChange={updateRegion}
+                  disabled={!form.province}
+                  loading={regionLoading === "cities"}
                 />
-                <Field
+                <RegionField
                   label="Kecamatan"
                   name="district"
                   value={form.district}
-                  onChange={update}
+                  options={regions.districts}
+                  onChange={updateRegion}
+                  disabled={!form.city}
+                  loading={regionLoading === "districts"}
                 />
-                <Field
+                <RegionField
                   label="Kelurahan/Desa"
                   name="village"
                   value={form.village}
-                  onChange={update}
+                  options={regions.villages}
+                  onChange={updateRegion}
+                  disabled={!form.district}
+                  loading={regionLoading === "villages"}
                 />
                 <Field
                   label="RT"
