@@ -580,6 +580,7 @@ function SelectField({
   placeholder = "Pilih...",
   disabled = false,
   loading = false,
+  onOpen,
 }) {
   const [open, setOpen] = useState(false);
   const selectedOption = options.find((option) =>
@@ -605,7 +606,12 @@ function SelectField({
           type="button"
           aria-haspopup="listbox"
           aria-expanded={open}
-          onClick={() => !disabled && setOpen((current) => !current)}
+          onClick={() => {
+            if (!disabled) {
+              onOpen?.();
+              setOpen((current) => !current);
+            }
+          }}
           disabled={disabled}
           className={`${inputClass} !mt-0 flex min-h-[50px] items-center justify-between gap-3 text-left pr-12 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
         >
@@ -688,7 +694,7 @@ export default function Register() {
     }));
   };
 
-  const fetchRegions = async (path, key) => {
+  const fetchRegions = async (path, key, showError = true) => {
     setRegionLoading(key);
     setRegionError("");
     try {
@@ -699,14 +705,14 @@ export default function Register() {
       const payload = await response.json();
       setRegions((current) => ({ ...current, [key]: toOptions(payload) }));
     } catch (error) {
-      setRegionError("Data wilayah belum dapat dimuat. Silakan coba lagi.");
+      if (showError) setRegionError("Data wilayah belum dapat dimuat. Silakan coba lagi.");
     } finally {
       setRegionLoading("");
     }
   };
 
   useEffect(() => {
-    fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces");
+    fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces", false);
   }, []);
 
   useEffect(() => {
@@ -828,6 +834,11 @@ export default function Register() {
                   value={form.province}
                   options={regions.provinces}
                   onChange={updateRegion}
+                  onOpen={() => {
+                    if (!regions.provinces.length && !regionLoading) {
+                      fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces");
+                    }
+                  }}
                   loading={regionLoading === "provinces"}
                 />
                 <RegionField
