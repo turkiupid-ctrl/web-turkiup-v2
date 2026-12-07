@@ -762,8 +762,20 @@ export default function Register() {
   };
 
   useEffect(() => {
-    fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces", false);
-  }, []);
+    if (form.country === "Indonesia") {
+      fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces", false);
+    } else {
+      setRegions({ provinces: [], cities: [], districts: [], villages: [] });
+      setRegionError("");
+      setRegionLoading("");
+      setForm((current) => ({
+        ...current,
+        province: "",
+        city: "",
+        district: "",
+      }));
+    }
+  }, [form.country]);
 
   useEffect(() => {
     if (form.province) fetchRegions(`/api/v1/wilayah/provinsi/${form.province}/kota?per_page=100`, "cities");
@@ -894,6 +906,7 @@ export default function Register() {
                     }
                   }}
                   loading={regionLoading === "provinces"}
+                  disabled={form.country !== "Indonesia"}
                 />
                 <RegionField
                   label="Kota/Kabupaten"
