@@ -693,7 +693,7 @@ export default function Register() {
     setRegionError("");
     try {
       const response = await fetch(`${REGIONAL_API_BASE}${path}`, {
-        headers: { Authorization: `Bearer ${REGIONAL_API_KEY}` },
+        headers: { "x-api-key": REGIONAL_API_KEY },
       });
       if (!response.ok) throw new Error(`Regional API error (${response.status})`);
       const payload = await response.json();
