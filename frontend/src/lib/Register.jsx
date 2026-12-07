@@ -717,10 +717,6 @@ export default function Register() {
     if (form.city) fetchRegions(`/api/v1/wilayah/kota/${form.city}/kecamatan?per_page=100`, "districts");
   }, [form.city]);
 
-  useEffect(() => {
-    if (form.district) fetchRegions(`/api/v1/wilayah/kecamatan/${form.district}/kelurahan?per_page=100`, "villages");
-  }, [form.district]);
-
   const updateRegion = (event) => {
     const { name, value } = event.target;
     const resets = {
@@ -732,6 +728,10 @@ export default function Register() {
     if (name === "province") setRegions((current) => ({ ...current, cities: [], districts: [], villages: [] }));
     if (name === "city") setRegions((current) => ({ ...current, districts: [], villages: [] }));
     if (name === "district") setRegions((current) => ({ ...current, villages: [] }));
+  };
+
+  const updateVillage = (event) => {
+    setForm((current) => ({ ...current, village: event.target.value }));
   };
 
   const submit = (event) => {
@@ -848,14 +848,12 @@ export default function Register() {
                   disabled={!form.city}
                   loading={regionLoading === "districts"}
                 />
-                <RegionField
+                <Field
                   label="Kelurahan/Desa"
                   name="village"
                   value={form.village}
-                  options={regions.villages}
-                  onChange={updateRegion}
-                  disabled={!form.district}
-                  loading={regionLoading === "villages"}
+                  onChange={updateVillage}
+                  placeholder="Masukkan kelurahan/desa"
                 />
                 <Field
                   label="RT"
