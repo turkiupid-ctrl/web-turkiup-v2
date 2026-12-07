@@ -21,6 +21,7 @@ import NewsList from "./lib/NewsList";
 import NewsDetail from "./lib/NewsDetail";
 import Register from "./lib/Register";
 import Services from "./lib/Services";
+import LoginPage from "./pages/LoginPage";
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import TesMinatLandingPage from "./tes-minat-bakat/pages/TesMinatLandingPage";
 import TesMinatQuizPage from "./tes-minat-bakat/pages/TesMinatQuizPage";
@@ -67,8 +68,9 @@ function AppShell() {
   const isAdmin = pathname.startsWith("/admin");
   const isTesMinat = pathname.startsWith("/tes-minat-bakat");
   const isRegister = pathname === "/register";
+  const isLogin = pathname === "/login";
   const isServices = pathname === "/layanan";
-  const hideChrome = isAdmin || isTesMinat || isRegister;
+  const hideChrome = isAdmin || isTesMinat || isRegister || isLogin;
 
   return (
     <div className="grain overflow-x-clip bg-paper">
@@ -78,6 +80,7 @@ function AppShell() {
         <Route path="/berita" element={<NewsList />} />
         <Route path="/berita/:slug" element={<NewsDetail />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/layanan" element={<Services />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/tes-minat-bakat" element={<TesMinatLandingPage />} />
