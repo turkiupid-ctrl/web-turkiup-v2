@@ -111,8 +111,7 @@ export default function Schedule() {
       (a, b) => STATUS[a.st.key].rank - STATUS[b.st.key].rank,
     );
   }, []);
-  const shown =
-    filter === "all" ? rows : rows.filter((r) => r.st.key === filter);
+  const shown = (filter === "all" ? rows : rows.filter((r) => r.st.key === filter)).slice(0, 5);
   const count = (k) => rows.filter((r) => r.st.key === k).length;
 
   return (
@@ -149,19 +148,6 @@ export default function Schedule() {
           </a>
         </Reveal>
         <Reveal className="min-w-0">
-          <div className="flex flex-wrap gap-2" data-testid="schedule-filters">
-            {FILTERS.map((f) => (
-              <button
-                key={f.key}
-                onClick={() => setFilter(f.key)}
-                data-testid={`schedule-filter-${f.key}`}
-                className={`rounded-full px-4 py-2 font-body text-xs font-bold transition-colors duration-300 ${filter === f.key ? "bg-navy text-lime" : "border border-line bg-white text-navy hover:border-navy"}`}
-              >
-                {f.label}
-                {f.key !== "all" && ` (${count(f.key)})`}
-              </button>
-            ))}
-          </div>
           <div className="mt-5 space-y-3" data-testid="schedule-list">
             {shown.map(({ s, st }, i) => (
               <Row key={s.uni} s={s} st={st} i={i} />

@@ -1,0 +1,914 @@
+import { useState } from "react";
+import { ArrowLeft, Check, ChevronDown, Search, UserPlus } from "lucide-react";
+import { Link } from "react-router-dom";
+
+const INITIAL_FORM = {
+  name: "",
+  phone: "",
+  email: "",
+  address: "",
+  country: "Indonesia",
+  province: "",
+  city: "",
+  district: "",
+  village: "",
+  rt: "",
+  rw: "",
+  postalCode: "",
+  school: "",
+  schoolCity: "",
+  educationStatus: "",
+  intake: "",
+  level: "",
+  source: "",
+  sourceOther: "",
+  personalData: false,
+  whatsappReminder: false,
+  marketing: false,
+};
+
+const inputClass =
+  "mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 font-body text-sm text-navy outline-none transition-colors focus:border-navy focus:ring-2 focus:ring-lime";
+const requiredFields = [
+  "name",
+  "phone",
+  "email",
+  "country",
+  "address",
+  "province",
+  "city",
+  "district",
+  "village",
+  "school",
+  "schoolCity",
+  "educationStatus",
+  "intake",
+  "level",
+  "source",
+];
+
+const COUNTRIES = [
+  "Afghanistan",
+  "Albania",
+  "Aljazair",
+  "Andorra",
+  "Angola",
+  "Antigua dan Barbuda",
+  "Arab Saudi",
+  "Argentina",
+  "Armenia",
+  "Australia",
+  "Austria",
+  "Azerbaijan",
+  "Bahama",
+  "Bahrain",
+  "Bangladesh",
+  "Barbados",
+  "Belanda",
+  "Belarus",
+  "Belgia",
+  "Belize",
+  "Benin",
+  "Bhutan",
+  "Bolivia",
+  "Bosnia dan Herzegovina",
+  "Botswana",
+  "Brasil",
+  "Brunei",
+  "Bulgaria",
+  "Burkina Faso",
+  "Burundi",
+  "Ceko",
+  "Chad",
+  "Chile",
+  "China",
+  "Denmark",
+  "Djibouti",
+  "Dominika",
+  "Ekuador",
+  "El Salvador",
+  "Eritrea",
+  "Estonia",
+  "Eswatini",
+  "Etiopia",
+  "Fiji",
+  "Filipina",
+  "Finlandia",
+  "Gabon",
+  "Gambia",
+  "Georgia",
+  "Ghana",
+  "Grenada",
+  "Guatemala",
+  "Guinea",
+  "Guinea-Bissau",
+  "Guyana",
+  "Haiti",
+  "Honduras",
+  "Hongaria",
+  "India",
+  "Indonesia",
+  "Inggris",
+  "Irak",
+  "Iran",
+  "Irlandia",
+  "Islandia",
+  "Israel",
+  "Italia",
+  "Jamaika",
+  "Jepang",
+  "Jerman",
+  "Kamboja",
+  "Kamerun",
+  "Kanada",
+  "Kazakhstan",
+  "Kenya",
+  "Kirgizstan",
+  "Kiribati",
+  "Kolombia",
+  "Komoro",
+  "Kongo",
+  "Korea Selatan",
+  "Korea Utara",
+  "Kosta Rika",
+  "Kroasia",
+  "Kuba",
+  "Kuwait",
+  "Laos",
+  "Latvia",
+  "Lebanon",
+  "Lesotho",
+  "Liberia",
+  "Libya",
+  "Liechtenstein",
+  "Lituania",
+  "Luksemburg",
+  "Madagaskar",
+  "Maladewa",
+  "Malawi",
+  "Malaysia",
+  "Mali",
+  "Malta",
+  "Maroko",
+  "Mauritania",
+  "Mauritius",
+  "Meksiko",
+  "Mesir",
+  "Mikronesia",
+  "Moldova",
+  "Monako",
+  "Mongolia",
+  "Montenegro",
+  "Mozambik",
+  "Myanmar",
+  "Namibia",
+  "Nauru",
+  "Nepal",
+  "Nikaragua",
+  "Niger",
+  "Nigeria",
+  "Norwegia",
+  "Oman",
+  "Pakistan",
+  "Palau",
+  "Panama",
+  "Pantai Gading",
+  "Papua Nugini",
+  "Paraguay",
+  "Perancis",
+  "Peru",
+  "Polandia",
+  "Portugal",
+  "Qatar",
+  "Republik Afrika Tengah",
+  "Republik Dominika",
+  "Rumania",
+  "Rusia",
+  "Rwanda",
+  "Saint Kitts dan Nevis",
+  "Saint Lucia",
+  "Saint Vincent dan Grenadines",
+  "Samoa",
+  "San Marino",
+  "Sao Tome dan Principe",
+  "Selandia Baru",
+  "Senegal",
+  "Serbia",
+  "Seychelles",
+  "Sierra Leone",
+  "Singapura",
+  "Siprus",
+  "Slovakia",
+  "Slovenia",
+  "Somalia",
+  "Spanyol",
+  "Sri Lanka",
+  "Sudan",
+  "Sudan Selatan",
+  "Suriah",
+  "Swedia",
+  "Swiss",
+  "Tajikistan",
+  "Tanzania",
+  "Thailand",
+  "Timor-Leste",
+  "Togo",
+  "Tonga",
+  "Trinidad dan Tobago",
+  "Tunisia",
+  "Turki",
+  "Turkmenistan",
+  "Tuvalu",
+  "Uganda",
+  "Ukraina",
+  "Uni Emirat Arab",
+  "Uruguay",
+  "Uzbekistan",
+  "Vanuatu",
+  "Vatikan",
+  "Venezuela",
+  "Vietnam",
+  "Yaman",
+  "Yordania",
+  "Yunani",
+  "Zambia",
+  "Zimbabwe",
+];
+
+const COUNTRY_CODES = {
+  Indonesia: "id",
+  Turki: "tr",
+  Malaysia: "my",
+  Singapura: "sg",
+  Jepang: "jp",
+  Australia: "au",
+  Amerika: "us",
+  Inggris: "gb",
+  China: "cn",
+  India: "in",
+  Afghanistan: "af",
+  Albania: "al",
+  Aljazair: "dz",
+  Andorra: "ad",
+  Angola: "ao",
+  Argentina: "ar",
+  Armenia: "am",
+  Austria: "at",
+  Bahrain: "bh",
+  Bangladesh: "bd",
+  Belgia: "be",
+  Brasil: "br",
+  Bulgaria: "bg",
+  Kanada: "ca",
+  Ceko: "cz",
+  Chile: "cl",
+  Denmark: "dk",
+  Ekuador: "ec",
+  Finlandia: "fi",
+  Perancis: "fr",
+  Filipina: "ph",
+  Georgia: "ge",
+  Jerman: "de",
+  Ghana: "gh",
+  Yunani: "gr",
+  Hongaria: "hu",
+  Irak: "iq",
+  Iran: "ir",
+  Irlandia: "ie",
+  Islandia: "is",
+  Israel: "il",
+  Italia: "it",
+  Kamboja: "kh",
+  Kazakhstan: "kz",
+  Kenya: "ke",
+  Kolombia: "co",
+  Kroasia: "hr",
+  Kuwait: "kw",
+  Laos: "la",
+  Latvia: "lv",
+  Lebanon: "lb",
+  Libya: "ly",
+  Lituania: "lt",
+  Luksemburg: "lu",
+  Madagaskar: "mg",
+  Maladewa: "mv",
+  Malawi: "mw",
+  Malta: "mt",
+  Maroko: "ma",
+  Meksiko: "mx",
+  Mesir: "eg",
+  Moldova: "md",
+  Monako: "mc",
+  Mongolia: "mn",
+  Montenegro: "me",
+  Myanmar: "mm",
+  Namibia: "na",
+  Nepal: "np",
+  Belanda: "nl",
+  "Selandia Baru": "nz",
+  Nigeria: "ng",
+  Norwegia: "no",
+  Oman: "om",
+  Pakistan: "pk",
+  Panama: "pa",
+  Peru: "pe",
+  Polandia: "pl",
+  Portugal: "pt",
+  Qatar: "qa",
+  Rumania: "ro",
+  Rusia: "ru",
+  Rwanda: "rw",
+  Serbia: "rs",
+  Seychelles: "sc",
+  "Sierra Leone": "sl",
+  Slovakia: "sk",
+  Slovenia: "si",
+  Somalia: "so",
+  Spanyol: "es",
+  "Sri Lanka": "lk",
+  Sudan: "sd",
+  Swedia: "se",
+  Swiss: "ch",
+  Thailand: "th",
+  Ukraina: "ua",
+  Uruguay: "uy",
+  Uzbekistan: "uz",
+  Venezuela: "ve",
+  Vietnam: "vn",
+  Yaman: "ye",
+  Yordania: "jo",
+  Zambia: "zm",
+  Zimbabwe: "zw",
+};
+
+const getFlag = (country) => COUNTRY_CODES[country] || "";
+const PHONE_COUNTRIES = [
+  ["Indonesia", "62"],
+  ["Turki", "90"],
+  ["Malaysia", "60"],
+  ["Singapura", "65"],
+  ["Jepang", "81"],
+  ["Australia", "61"],
+  ["Amerika Serikat", "1"],
+  ["Inggris", "44"],
+  ["China", "86"],
+  ["India", "91"],
+  ["Arab Saudi", "966"],
+  ["Jerman", "49"],
+  ["Perancis", "33"],
+  ["Belanda", "31"],
+  ["Italia", "39"],
+  ["Spanyol", "34"],
+  ["Kanada", "1"],
+  ["Korea Selatan", "82"],
+  ["Thailand", "66"],
+  ["Filipina", "63"],
+  ["Vietnam", "84"],
+  ["Brunei", "673"],
+  ["Selandia Baru", "64"],
+  ["Pakistan", "92"],
+  ["Bangladesh", "880"],
+  ["Uni Emirat Arab", "971"],
+  ["Qatar", "974"],
+  ["Rusia", "7"],
+  ["Brasil", "55"],
+  ["Afrika Selatan", "27"],
+];
+
+function CountryIcon({ country }) {
+  const code = getFlag(country);
+  return code ? (
+    <img
+      src={`https://flagcdn.com/w40/${code}.png`}
+      alt=""
+      className="h-5 w-7 rounded object-cover"
+    />
+  ) : (
+    <span aria-hidden="true">🌐</span>
+  );
+}
+
+function Field({
+  label,
+  name,
+  value,
+  onChange,
+  optional,
+  required,
+  type = "text",
+  placeholder,
+}) {
+  return (
+    <label className="block">
+      <span className="font-body text-sm font-bold text-navy">
+        {label}{" "}
+        {optional && (
+          <em className="font-normal not-italic text-slate2">(opsional)</em>
+        )}
+      </span>
+      <input
+        name={name}
+        value={value}
+        onChange={onChange}
+        type={type}
+        placeholder={placeholder}
+        required={required}
+        className={inputClass}
+      />
+    </label>
+  );
+}
+
+function PhoneField({ value, onChange }) {
+  const [code, setCode] = useState("62");
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const digits = value.replace(/\D/g, "");
+  const matches = PHONE_COUNTRIES.filter(([country, dialCode]) =>
+    `${country} ${dialCode}`.toLowerCase().includes(query.toLowerCase()),
+  );
+
+  return (
+    <label className="block">
+      <span className="font-body text-sm font-bold text-navy">
+        No. WhatsApp
+      </span>
+      <div className="mt-2 flex gap-2">
+        <div className="relative w-[112px] shrink-0">
+          <button
+            type="button"
+            onClick={() => setOpen((current) => !current)}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            className="flex h-[46px] w-full items-center justify-between rounded-xl border border-line bg-white px-3 font-body text-sm text-navy outline-none transition-colors focus:border-navy focus:ring-2 focus:ring-lime"
+          >
+            <span>{code}</span>
+            <ChevronDown size={15} className="text-slate2" />
+          </button>
+          {open && (
+            <div className="absolute left-0 top-full z-30 mt-1 w-64 rounded-xl border border-line bg-white p-1 shadow-lg">
+              <div className="relative p-1">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate2"
+                />
+                <input
+                  autoFocus
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Cari negara atau kode..."
+                  className="w-full rounded-lg border border-line bg-white py-2 pl-9 pr-2 text-sm text-navy outline-none focus:border-navy"
+                />
+              </div>
+              <div role="listbox" className="max-h-52 overflow-y-auto">
+                {matches.map(([country, dialCode]) => (
+                  <button
+                    key={`${country}-${dialCode}`}
+                    type="button"
+                    role="option"
+                    aria-selected={code === dialCode}
+                    onClick={() => {
+                      setCode(dialCode);
+                      setOpen(false);
+                      setQuery("");
+                    }}
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-mint"
+                  >
+                    <span>{country}</span>
+                    <span className="text-slate2">{dialCode}</span>
+                  </button>
+                ))}
+                {matches.length === 0 && (
+                  <p className="px-3 py-3 text-sm text-slate2">
+                    Negara tidak ditemukan.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+        <input
+          name="phone"
+          value={digits}
+          onChange={(event) =>
+            onChange({
+              target: {
+                name: "phone",
+                value: event.target.value.replace(/\D/g, ""),
+              },
+            })
+          }
+          type="tel"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          placeholder="81234567890"
+          aria-label="Nomor HP"
+          className={`${inputClass} !mt-0 min-w-0`}
+        />
+      </div>
+    </label>
+  );
+}
+
+function CountryField({ value, onChange }) {
+  const [query, setQuery] = useState("");
+  const matches = COUNTRIES.filter((country) =>
+    country.toLowerCase().includes(query.toLowerCase()),
+  );
+
+  return (
+    <label className="relative block">
+      <span className="font-body text-sm font-bold text-navy">Negara</span>
+      <div className="relative mt-2">
+        <Search
+          size={16}
+          className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-slate2"
+        />
+        <input
+          value={value}
+          onChange={(event) => {
+            onChange({
+              target: { name: "country", value: event.target.value },
+            });
+            setQuery(event.target.value);
+          }}
+          onFocus={() => setQuery(value)}
+          placeholder="Cari negara..."
+          className={`${inputClass} !mt-0 pl-11 pr-12`}
+          role="combobox"
+          aria-label="Pilih negara"
+          autoComplete="off"
+        />
+        <span className="pointer-events-none absolute right-4 top-1/2 z-10 flex h-5 w-7 -translate-y-1/2 items-center justify-center">
+          <CountryIcon country={value} />
+        </span>
+      </div>
+      {query && (
+        <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg">
+          {matches.map((country) => (
+            <button
+              type="button"
+              key={country}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                onChange({ target: { name: "country", value: country } });
+                setQuery("");
+              }}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-mint"
+            >
+              <CountryIcon country={country} />
+              {country}
+            </button>
+          ))}
+          {matches.length === 0 && (
+            <p className="px-3 py-3 text-sm text-slate2">
+              Negara tidak ditemukan.
+            </p>
+          )}
+        </div>
+      )}
+    </label>
+  );
+}
+
+function SelectField({
+  label,
+  name,
+  value,
+  onChange,
+  options,
+  placeholder = "Pilih...",
+}) {
+  const [open, setOpen] = useState(false);
+  const selectedLabel = value || placeholder;
+
+  const choose = (option) => {
+    onChange({ target: { name, value: option } });
+    setOpen(false);
+  };
+
+  return (
+    <label className="relative block">
+      <span className="font-body text-sm font-bold text-navy">{label}</span>
+      <span className="relative mt-2 block">
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          onClick={() => setOpen((current) => !current)}
+          className={`${inputClass} !mt-0 flex min-h-[50px] cursor-pointer items-center justify-between gap-3 text-left pr-12`}
+        >
+          <span className={value ? "text-navy" : "text-slate2"}>
+            {selectedLabel}
+          </span>
+        </button>
+        <span className="pointer-events-none absolute right-4 top-1/2 z-10 flex h-5 w-7 -translate-y-1/2 items-center justify-center text-slate2">
+          <ChevronDown size={16} />
+        </span>
+        {open && (
+          <div
+            role="listbox"
+            className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg"
+          >
+            <button
+              type="button"
+              role="option"
+              aria-selected={!value}
+              onClick={() => choose("")}
+              className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-mint"
+            >
+              {placeholder}
+            </button>
+            {options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="option"
+                aria-selected={value === option}
+                onClick={() => choose(option)}
+                className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-mint"
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        )}
+      </span>
+    </label>
+  );
+}
+
+export default function Register() {
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [submitted, setSubmitted] = useState(false);
+  const update = (event) => {
+    const { name, value, type, checked } = event.target;
+    setForm((current) => ({
+      ...current,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+  const submit = (event) => {
+    event.preventDefault();
+    setSubmitted(true);
+  };
+  const formReady =
+    requiredFields.every((field) => String(form[field] || "").trim()) &&
+    form.phone.length >= 7 &&
+    form.personalData &&
+    form.marketing &&
+    (form.source !== "Lainnya" || form.sourceOther.trim());
+
+  return (
+    <main className="min-h-screen bg-paper px-5 py-8 text-navy sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1100px]">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 font-body text-sm font-bold text-slate2 transition-colors hover:text-navy"
+        >
+          <ArrowLeft size={16} /> Kembali ke beranda
+        </Link>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-14">
+          <div className="lg:sticky lg:top-8 lg:self-start">
+            <div className="inline-flex rounded-2xl bg-navy p-3 text-lime">
+              <UserPlus size={22} />
+            </div>
+            <p className="mt-6 font-body text-xs font-bold uppercase tracking-[0.16em] text-orange">
+              Buat akun TurkiUp
+            </p>
+            <h1 className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+              Mulai perjalanan kuliahmu.
+            </h1>
+            <p className="mt-5 max-w-md font-body text-base leading-relaxed text-slate2">
+              Lengkapi data berikut agar kami dapat membantu menemukan kampus,
+              jurusan, dan jadwal pendaftaran yang sesuai.
+            </p>
+            <div className="mt-8 space-y-3 font-body text-sm text-slate2">
+              <p className="flex items-center gap-3">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-lime text-navy">
+                  <Check size={14} />
+                </span>
+                Data tersimpan dengan aman
+              </p>
+              <p className="flex items-center gap-3">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-lime text-navy">
+                  <Check size={14} />
+                </span>
+                Reminder pendaftaran yang relevan
+              </p>
+            </div>
+          </div>
+          <form
+            onSubmit={submit}
+            className="rounded-[28px] border border-line bg-white p-5 shadow-[0_20px_60px_-35px_rgba(11,13,26,0.5)] sm:p-8"
+          >
+            <section>
+              <h2 className="font-display text-2xl font-bold">Data utama</h2>
+              <p className="mt-1 text-sm text-slate2">
+                Informasi kontak dan alamat tempat tinggal.
+              </p>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <Field
+                  label="Nama"
+                  name="name"
+                  value={form.name}
+                  onChange={update}
+                />
+                <PhoneField value={form.phone} onChange={update} />
+                <Field
+                  label="Email"
+                  name="email"
+                  value={form.email}
+                  onChange={update}
+                  type="email"
+                />
+                <CountryField value={form.country} onChange={update} />
+                <div className="sm:col-span-2">
+                  <Field
+                    label="Alamat Lengkap"
+                    name="address"
+                    value={form.address}
+                    onChange={update}
+                  />
+                </div>
+                <Field
+                  label="Provinsi"
+                  name="province"
+                  value={form.province}
+                  onChange={update}
+                />
+                <Field
+                  label="Kota/Kabupaten"
+                  name="city"
+                  value={form.city}
+                  onChange={update}
+                />
+                <Field
+                  label="Kecamatan"
+                  name="district"
+                  value={form.district}
+                  onChange={update}
+                />
+                <Field
+                  label="Kelurahan/Desa"
+                  name="village"
+                  value={form.village}
+                  onChange={update}
+                />
+                <Field
+                  label="RT"
+                  name="rt"
+                  value={form.rt}
+                  onChange={update}
+                  optional
+                />
+                <Field
+                  label="RW"
+                  name="rw"
+                  value={form.rw}
+                  onChange={update}
+                  optional
+                />
+                <Field
+                  label="Kode Pos"
+                  name="postalCode"
+                  value={form.postalCode}
+                  onChange={update}
+                  optional
+                />
+              </div>
+            </section>
+            <section className="mt-10 border-t border-line pt-8">
+              <h2 className="font-display text-2xl font-bold">
+                Latar belakang pendidikan
+              </h2>
+              <p className="mt-1 text-sm text-slate2">
+                Bantu kami memahami rencana studimu.
+              </p>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <Field
+                    label="Nama Sekolah/Universitas"
+                    name="school"
+                    value={form.school}
+                    onChange={update}
+                  />
+                </div>
+                <Field
+                  label="Kota Sekolah/Universitas"
+                  name="schoolCity"
+                  value={form.schoolCity}
+                  onChange={update}
+                />
+                <SelectField
+                  label="Status Pendidikan"
+                  name="educationStatus"
+                  value={form.educationStatus}
+                  onChange={update}
+                  options={[
+                    "Siswa SMA/MA",
+                    "Lulusan SMA/MA",
+                    "Mahasiswa",
+                    "Lulusan S1",
+                    "Lainnya",
+                  ]}
+                />
+                <SelectField
+                  label="Target Intake"
+                  name="intake"
+                  value={form.intake}
+                  onChange={update}
+                  options={[
+                    "Fall 2026",
+                    "Spring 2027",
+                    "Fall 2027",
+                    "Belum menentukan",
+                  ]}
+                />
+                <SelectField
+                  label="Jenjang"
+                  name="level"
+                  value={form.level}
+                  onChange={update}
+                  options={["S1", "S2", "S3", "Program bahasa"]}
+                />
+              </div>
+            </section>
+            <section className="mt-10 border-t border-line pt-8">
+              <h2 className="font-display text-2xl font-bold">Tentang kamu</h2>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <SelectField
+                  label="Tau TurkiUp dari mana?"
+                  name="source"
+                  value={form.source}
+                  onChange={update}
+                  options={[
+                    "Instagram",
+                    "TikTok",
+                    "Website",
+                    "Teman",
+                    "YouTube",
+                    "Pencarian Google",
+                    "Lainnya",
+                  ]}
+                />
+                {form.source === "Lainnya" && (
+                  <Field
+                    label="Sumber lainnya"
+                    name="sourceOther"
+                    value={form.sourceOther}
+                    onChange={update}
+                    required
+                    placeholder="Tuliskan sumber lainnya"
+                  />
+                )}
+              </div>
+            </section>
+            <section className="mt-10 border-t border-line pt-8">
+              <h2 className="font-display text-2xl font-bold">Persetujuan</h2>
+              <div className="mt-5 space-y-4">
+                {[
+                  [
+                    "personalData",
+                    "Saya menyetujui pemrosesan data pribadi saya untuk pembuatan dan pengelolaan akun TurkiUp.",
+                  ],
+                  [
+                    "marketing",
+                    "Saya bersedia menerima informasi, promo, berita, dan penawaran TurkiUp melalui WhatsApp/email.",
+                  ],
+                ].map(([name, text]) => (
+                  <label
+                    key={name}
+                    className="flex cursor-pointer gap-3 text-sm leading-relaxed text-slate2"
+                  >
+                    <input
+                      type="checkbox"
+                      name={name}
+                      checked={form[name]}
+                      onChange={update}
+                      className="mt-1 h-4 w-4 shrink-0 accent-navy"
+                      required
+                    />{" "}
+                    <span>{text}</span>
+                  </label>
+                ))}
+              </div>
+            </section>
+            <button
+              type="submit"
+              disabled={!formReady}
+              className="mt-8 w-full rounded-full bg-navy px-6 py-4 font-body text-sm font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Buat Akun TurkiUp
+            </button>
+            {submitted && (
+              <p className="mt-4 rounded-xl bg-mint p-4 text-center text-sm font-bold text-navy">
+                Data berhasil dikirim. Tim TurkiUp akan menghubungi kamu segera.
+              </p>
+            )}
+          </form>
+        </div>
+      </div>
+    </main>
+  );
+}

@@ -19,6 +19,7 @@ import TurkeyMap from "./components/landing/TurkeyMap";
 import FloatingCta from "./components/landing/FloatingCta";
 import NewsList from "./lib/NewsList";
 import NewsDetail from "./lib/NewsDetail";
+import Register from "./lib/Register";
 import AdminDashboard from "./admin/pages/AdminDashboard";
 
 let lenis;
@@ -60,19 +61,21 @@ const Home = () => {
 function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
+  const isRegister = pathname === "/register";
 
   return (
     <div className="grain overflow-x-clip bg-paper">
-      {!isAdmin && <Navbar />}
+      {!isAdmin && !isRegister && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/berita" element={<NewsList />} />
         <Route path="/berita/:slug" element={<NewsDetail />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="*" element={<Home />} />
       </Routes>
-      {!isAdmin && <Footer />}
-      {!isAdmin && <FloatingCta />}
+      {!isAdmin && !isRegister && <Footer />}
+      {!isAdmin && !isRegister && <FloatingCta />}
     </div>
   );
 }
