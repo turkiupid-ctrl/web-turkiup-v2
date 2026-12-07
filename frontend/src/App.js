@@ -20,6 +20,7 @@ import FloatingCta from "./components/landing/FloatingCta";
 import NewsList from "./lib/NewsList";
 import NewsDetail from "./lib/NewsDetail";
 import Register from "./lib/Register";
+import Services from "./lib/Services";
 import AdminDashboard from "./admin/pages/AdminDashboard";
 
 let lenis;
@@ -62,6 +63,7 @@ function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
   const isRegister = pathname === "/register";
+  const isServices = pathname === "/layanan";
 
   return (
     <div className="grain overflow-x-clip bg-paper">
@@ -71,6 +73,7 @@ function AppShell() {
         <Route path="/berita" element={<NewsList />} />
         <Route path="/berita/:slug" element={<NewsDetail />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/layanan" element={<Services />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="*" element={<Home />} />
       </Routes>

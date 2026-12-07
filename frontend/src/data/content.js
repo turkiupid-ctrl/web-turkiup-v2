@@ -14,7 +14,7 @@ export const NAV = [
     ],
   },
   { label: "Berita", href: "/berita" },
-  { label: "Layanan", href: "#packages" },
+  { label: "Layanan", href: "/layanan" },
   { label: "Testimoni", href: "#testimonials" },
   { label: "Kontak", href: "#footer" },
 ];
