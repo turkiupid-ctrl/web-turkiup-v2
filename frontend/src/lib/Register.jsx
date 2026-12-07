@@ -29,6 +29,7 @@ const INITIAL_FORM = {
 
 const inputClass =
   "mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 font-body text-sm text-navy outline-none transition-colors focus:border-navy focus:ring-2 focus:ring-lime";
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const requiredFields = [
   "name",
   "phone",
@@ -398,6 +399,9 @@ function Field({
   type = "text",
   placeholder,
 }) {
+  const isEmail = name === "email";
+  const emailInvalid = isEmail && value.length > 0 && !emailPattern.test(value);
+
   return (
     <label className="block">
       <span className="font-body text-sm font-bold text-navy">
@@ -413,8 +417,15 @@ function Field({
         type={type}
         placeholder={placeholder}
         required={required}
-        className={inputClass}
+        pattern={isEmail ? emailPattern.source : undefined}
+        aria-invalid={emailInvalid}
+        className={`${inputClass} ${emailInvalid ? "border-orange focus:border-orange focus:ring-orange" : ""}`}
       />
+      {emailInvalid && (
+        <span className="mt-1 block text-xs text-orange">
+          Masukkan email yang valid, contoh: nama@email.com
+        </span>
+      )}
     </label>
   );
 }
