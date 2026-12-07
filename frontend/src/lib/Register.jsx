@@ -820,6 +820,7 @@ export default function Register() {
     form.phone.length >= 7 &&
     form.personalData &&
     form.marketing &&
+    emailPattern.test(form.email.trim()) &&
     (form.source !== "Lainnya" || form.sourceOther.trim());
 
   return (
