@@ -12,11 +12,9 @@ const MAJORS = [
   { name: "Turkish Language and Literature", faculty: "Faculty of Arts and Sciences", university: "Ankara University", cost: "₺32.000 / tahun", costYear: "2026–2027", level: "Sarjana", language: "Turki", description: "Kenali bahasa, sastra, dan budaya Türkiye melalui pengalaman akademik yang mendalam." },
 ];
 
-const FILTERS = ["Semua", "Sarjana", "Magister"];
-
 export default function Majors() {
   const [query, setQuery] = useState("");
-  const [level, setLevel] = useState("Semua");
+  const level = "Semua";
   const filteredMajors = useMemo(() => MAJORS.filter((major) => {
     const matchesQuery = `${major.name} ${major.faculty} ${major.language}`.toLowerCase().includes(query.toLowerCase());
     return matchesQuery && (level === "Semua" || major.level === level);
@@ -37,9 +35,6 @@ export default function Majors() {
               <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate2" />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama jurusan, fakultas, atau bahasa" aria-label="Cari jurusan" className="w-full rounded-2xl border border-line bg-white py-4 pl-11 pr-4 font-body text-sm text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime" />
             </label>
-            <div className="flex flex-wrap gap-2">
-              {FILTERS.map((filter) => <button key={filter} type="button" onClick={() => setLevel(filter)} className={`rounded-full px-4 py-2.5 font-body text-sm font-bold transition-colors ${level === filter ? "bg-navy text-lime" : "bg-white text-navy hover:bg-lime"}`}>{filter}</button>)}
-            </div>
           </div>
         </div>
 
