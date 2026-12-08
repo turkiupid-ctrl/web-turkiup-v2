@@ -10,7 +10,7 @@ export const NAV = [
     children: [
       { label: "Universitas", href: "/universitas" },
       { label: "Jurusan", href: "/jurusan" },
-      { label: "Jadwal", href: "#jadwal" },
+      { label: "Jadwal", href: "/jadwal" },
     ],
   },
   { label: "Berita", href: "/berita" },
