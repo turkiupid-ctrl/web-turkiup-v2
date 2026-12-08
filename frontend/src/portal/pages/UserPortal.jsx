@@ -1,0 +1,215 @@
+import { useEffect, useState } from "react";
+import PortalLayout from "../components/PortalLayout";
+import {
+  AptitudeTestSection,
+  CalendarSection,
+  DashboardSection,
+  ProfileSection,
+} from "../components/PortalOverviewSections";
+import {
+  CampusesMajorsSection,
+  ComparisonSection,
+  OrderServiceSection,
+  ReminderSection,
+  ServiceHistorySection,
+} from "../components/PortalExploreSections";
+import {
+  INITIAL_PROFILE,
+  INITIAL_SERVICE_HISTORY,
+  INITIAL_TEST_HISTORY,
+  PORTAL_CAMPUSES,
+  PORTAL_MAJORS,
+} from "../data/portalMock";
+
+export default function UserPortal() {
+  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [profile, setProfile] = useState(INITIAL_PROFILE);
+  const [testQuota, setTestQuota] = useState(1);
+  const [testHistory, setTestHistory] = useState(INITIAL_TEST_HISTORY);
+  const [reminders, setReminders] = useState(["ankara", "metu"]);
+  const [compareCampusIds, setCompareCampusIds] = useState(["ankara", "metu", "sakarya"]);
+  const [compareMajorIds, setCompareMajorIds] = useState(["ce-metu", "med-ankara", "eng-sakarya"]);
+  const [serviceHistory, setServiceHistory] = useState(INITIAL_SERVICE_HISTORY);
+
+  useEffect(() => {
+    document.title = "Portal Siswa | TurkiUp";
+  }, []);
+
+  const handleToggleReminder = (campusId) => {
+    if (reminders.includes(campusId)) {
+      setReminders((prev) => prev.filter((id) => id !== campusId));
+      return { ok: true };
+    }
+    if (reminders.length >= 5) {
+      return {
+        ok: false,
+        message: "Batas maksimal 5 universitas untuk reminder sudah tercapai. Hapus salah satu untuk menambah kampus baru.",
+      };
+    }
+    setReminders((prev) => [...prev, campusId]);
+    return { ok: true };
+  };
+
+  const handleToggleCompareCampus = (campusId) => {
+    if (compareCampusIds.includes(campusId)) {
+      setCompareCampusIds((prev) => prev.filter((id) => id !== campusId));
+      return { ok: true };
+    }
+    if (compareCampusIds.length >= 3) {
+      return { ok: false, message: "Maksimal 3 kampus dapat dipilih untuk perbandingan." };
+    }
+    setCompareCampusIds((prev) => [...prev, campusId]);
+    return { ok: true };
+  };
+
+  const handleToggleCompareMajor = (majorId) => {
+    if (compareMajorIds.includes(majorId)) {
+      setCompareMajorIds((prev) => prev.filter((id) => id !== majorId));
+      return { ok: true };
+    }
+    if (compareMajorIds.length >= 3) {
+      return { ok: false, message: "Maksimal 3 jurusan dapat dipilih untuk perbandingan." };
+    }
+    setCompareMajorIds((prev) => [...prev, majorId]);
+    return { ok: true };
+  };
+
+  const handleStartVolumeTest = (volume) => {
+    setTestQuota((prev) => Math.max(0, prev - 1));
+    const entry = {
+      id: `TST-2026-${String(testHistory.length + 15).padStart(3, "0")}`,
+      date: "08 Des 2026",
+      volume: volume.volume,
+      title: volume.title,
+      resultCode: "IAS (Investigative • Artistic • Social)",
+      topMajors: ["Computer Engineering", "International Relations"],
+      score: "90% Kecocokan",
+    };
+    setTestHistory((prev) => [entry, ...prev]);
+  };
+
+  const handleOrderQuota = () => {
+    setTestQuota((prev) => prev + 3);
+    const orderId = `ORD-2026-${String(serviceHistory.length + 120)}`;
+    setServiceHistory((prev) => [
+      {
+        id: orderId,
+        serviceName: "Paket Tambahan Kuota Tes Minat (3x)",
+        category: "ArahKuliah AI",
+        date: "08 Des 2026",
+        price: "Rp 49.000",
+        status: "Menunggu Pembayaran",
+        note: "Penambahan instan +3 kuota tes minat bakat",
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleCreateOrder = (service, note) => {
+    const orderId = `ORD-2026-${String(serviceHistory.length + 120)}`;
+    setServiceHistory((prev) => [
+      {
+        id: orderId,
+        serviceName: service.name,
+        category: service.category,
+        date: "08 Des 2026",
+        price: service.price,
+        status: "Menunggu Pembayaran",
+        note: note.trim() || "Order melalui Portal Siswa",
+      },
+      ...prev,
+    ]);
+    if (service.id === "srv-kuota-tes") {
+      setTestQuota((prev) => prev + 3);
+    }
+    return orderId;
+  };
+
+  return (
+    <PortalLayout
+      activeMenu={activeMenu}
+      setActiveMenu={setActiveMenu}
+      profile={profile}
+      reminderCount={reminders.length}
+    >
+      {activeMenu === "dashboard" && (
+        <DashboardSection
+          profile={profile}
+          campuses={PORTAL_CAMPUSES}
+          reminders={reminders}
+          onToggleReminder={handleToggleReminder}
+          testQuota={testQuota}
+          onNavigate={setActiveMenu}
+        />
+      )}
+
+      {activeMenu === "profil" && (
+        <ProfileSection profile={profile} onSaveProfile={setProfile} />
+      )}
+
+      {activeMenu === "tes" && (
+        <AptitudeTestSection
+          testQuota={testQuota}
+          nextResetDate="22 Des 2026"
+          testHistory={testHistory}
+          onStartVolumeTest={handleStartVolumeTest}
+          onOrderQuota={handleOrderQuota}
+        />
+      )}
+
+      {activeMenu === "kalender" && (
+        <CalendarSection
+          campuses={PORTAL_CAMPUSES}
+          reminders={reminders}
+          onToggleReminder={handleToggleReminder}
+        />
+      )}
+
+      {activeMenu === "kampus" && (
+        <CampusesMajorsSection
+          campuses={PORTAL_CAMPUSES}
+          majors={PORTAL_MAJORS}
+          reminders={reminders}
+          onToggleReminder={handleToggleReminder}
+          compareCampusIds={compareCampusIds}
+          onToggleCompareCampus={handleToggleCompareCampus}
+          compareMajorIds={compareMajorIds}
+          onToggleCompareMajor={handleToggleCompareMajor}
+        />
+      )}
+
+      {activeMenu === "bandingkan" && (
+        <ComparisonSection
+          campuses={PORTAL_CAMPUSES}
+          majors={PORTAL_MAJORS}
+          compareCampusIds={compareCampusIds}
+          onToggleCompareCampus={handleToggleCompareCampus}
+          compareMajorIds={compareMajorIds}
+          onToggleCompareMajor={handleToggleCompareMajor}
+        />
+      )}
+
+      {activeMenu === "reminder" && (
+        <ReminderSection
+          campuses={PORTAL_CAMPUSES}
+          reminders={reminders}
+          onToggleReminder={handleToggleReminder}
+        />
+      )}
+
+      {activeMenu === "order" && (
+        <OrderServiceSection
+          onCreateOrder={handleCreateOrder}
+          onGoToHistory={() => setActiveMenu("riwayat")}
+        />
+      )}
+
+      {activeMenu === "riwayat" && (
+        <ServiceHistorySection
+          history={serviceHistory}
+          onGoToOrder={() => setActiveMenu("order")}
+        />
+      )}
+    </PortalLayout>
+  );
+}

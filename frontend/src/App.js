@@ -26,6 +26,7 @@ import SchedulePage from "./lib/SchedulePage";
 import { UniversityList, UniversityDetail } from "./lib/Universities";
 import LoginPage from "./pages/LoginPage";
 import AdminDashboard from "./admin/pages/AdminDashboard";
+import UserPortal from "./portal/pages/UserPortal";
 import TesMinatLandingPage from "./tes-minat-bakat/pages/TesMinatLandingPage";
 import TesMinatQuizPage from "./tes-minat-bakat/pages/TesMinatQuizPage";
 import TesMinatResultPage from "./tes-minat-bakat/pages/TesMinatResultPage";
@@ -69,11 +70,12 @@ const Home = () => {
 function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
+  const isPortal = pathname.startsWith("/portal");
   const isTesMinat = pathname.startsWith("/tes-minat-bakat");
   const isRegister = pathname === "/register";
   const isLogin = pathname === "/login";
   const isServices = pathname === "/layanan";
-  const hideChrome = isAdmin || isTesMinat || isRegister || isLogin;
+  const hideChrome = isAdmin || isPortal || isTesMinat || isRegister || isLogin;
 
   return (
     <div className="grain overflow-x-clip bg-paper">
@@ -90,6 +92,7 @@ function AppShell() {
         <Route path="/universitas" element={<UniversityList />} />
         <Route path="/universitas/:slug" element={<UniversityDetail />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/portal" element={<UserPortal />} />
         <Route path="/tes-minat-bakat" element={<TesMinatLandingPage />} />
         <Route path="/tes-minat-bakat/test" element={<TesMinatQuizPage />} />
         <Route path="/tes-minat-bakat/result" element={<TesMinatResultPage />} />
