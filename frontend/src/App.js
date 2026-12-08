@@ -21,6 +21,7 @@ import NewsList from "./lib/NewsList";
 import NewsDetail from "./lib/NewsDetail";
 import Register from "./lib/Register";
 import Services from "./lib/Services";
+import Majors from "./lib/Majors";
 import { UniversityList, UniversityDetail } from "./lib/Universities";
 import LoginPage from "./pages/LoginPage";
 import AdminDashboard from "./admin/pages/AdminDashboard";
@@ -83,6 +84,7 @@ function AppShell() {
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/layanan" element={<Services />} />
+        <Route path="/jurusan" element={<Majors />} />
         <Route path="/universitas" element={<UniversityList />} />
         <Route path="/universitas/:slug" element={<UniversityDetail />} />
         <Route path="/admin" element={<AdminDashboard />} />
