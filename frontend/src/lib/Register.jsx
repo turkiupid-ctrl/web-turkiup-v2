@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 const INITIAL_FORM = {
   name: "",
+  gender: "",
   phone: "",
   email: "",
   address: "",
@@ -50,6 +51,7 @@ function toTitleCase(value) {
 
 const requiredFields = [
   "name",
+  "gender",
   "phone",
   "email",
   "country",
@@ -843,6 +845,7 @@ export default function Register() {
       name: field,
       message: `${{
         name: "Nama",
+        gender: "Jenis Kelamin",
         phone: "No. WhatsApp",
         email: "Email",
         country: "Negara",
@@ -930,12 +933,21 @@ export default function Register() {
                     {regionError}
                   </p>
                 )}
-                <Field
-                  label="Nama"
-                  name="name"
-                  value={form.name}
+                <div className="sm:col-span-2">
+                  <Field
+                    label="Nama"
+                    name="name"
+                    value={form.name}
+                    onChange={update}
+                    placeholder="Nama lengkap"
+                  />
+                </div>
+                <SelectField
+                  label="Jenis Kelamin"
+                  name="gender"
+                  value={form.gender}
                   onChange={update}
-                  placeholder="Nama lengkap"
+                  options={["Laki-laki", "Perempuan"]}
                 />
                 <PhoneField value={form.phone} onChange={update} />
                 <Field
