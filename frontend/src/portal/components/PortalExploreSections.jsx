@@ -226,6 +226,27 @@ export function CampusesMajorsSection({
   );
 }
 
+function AutoGrowTextarea({ value, onChange, placeholder, maxLength }) {
+  const handleInput = (e) => {
+    e.target.style.height = "auto";
+    e.target.style.height = `${e.target.scrollHeight}px`;
+  };
+
+  return (
+    <textarea
+      rows={1}
+      value={value}
+      maxLength={maxLength}
+      onChange={(e) => {
+        handleInput(e);
+        onChange(e);
+      }}
+      placeholder={placeholder}
+      className="mt-2 w-full resize-none overflow-hidden rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-sm font-medium leading-relaxed text-paper placeholder:text-zinc-400 outline-none focus:border-lime"
+    />
+  );
+}
+
 export function ComparisonSection({
   campuses,
   majors,
@@ -234,10 +255,12 @@ export function ComparisonSection({
   compareMajorIds,
   onToggleCompareMajor,
 }) {
+  const MAX_AI_INPUT = 120;
   const [notice, setNotice] = useState("");
-  const [priority, setPriority] = useState("Biaya terjangkau");
-  const [cityPref, setCityPref] = useState("Kota pelajar yang tenang");
-  const [careerGoal, setCareerGoal] = useState("Karir teknologi & riset global");
+  const [priority, setPriority] = useState("");
+  const [cityPref, setCityPref] = useState("");
+  const [careerGoal, setCareerGoal] = useState("");
+  const [aiError, setAiError] = useState("");
   const [aiResult, setAiResult] = useState(null);
 
   const selectedCampuses = campuses.filter((c) => compareCampusIds.includes(c.id));
@@ -257,23 +280,32 @@ export function ComparisonSection({
 
   const runAiAnalysis = (e) => {
     e.preventDefault();
-    const bestCampus =
-      priority === "Biaya terjangkau"
-        ? [...selectedCampuses].sort((a, b) => a.livingCostMonthly - b.livingCostMonthly)[0]
-        : selectedCampuses[0];
-    const bestMajor =
-      priority === "Biaya terjangkau"
-        ? [...selectedMajors].sort((a, b) => a.tuitionNum - b.tuitionNum)[0]
-        : selectedMajors[0];
+    const cleanPriority = priority.trim().slice(0, MAX_AI_INPUT);
+    const cleanCityPref = cityPref.trim().slice(0, MAX_AI_INPUT);
+    const cleanCareerGoal = careerGoal.trim().slice(0, MAX_AI_INPUT);
+
+    if (!cleanPriority || !cleanCityPref || !cleanCareerGoal) {
+      setAiError("Mohon isi ketiga kolom kuesioner (maksimal 120 karakter per kolom) sebelum menganalisa.");
+      return;
+    }
+
+    setAiError("");
+    const isCostFocused = /biaya|hemat|murah|terjangkau|beasiswa/i.test(cleanPriority);
+    const bestCampus = isCostFocused
+      ? [...selectedCampuses].sort((a, b) => a.livingCostMonthly - b.livingCostMonthly)[0]
+      : selectedCampuses[0];
+    const bestMajor = isCostFocused
+      ? [...selectedMajors].sort((a, b) => a.tuitionNum - b.tuitionNum)[0]
+      : selectedMajors[0];
 
     setAiResult({
       headline: bestCampus && bestMajor
         ? `${bestMajor.name} di ${bestCampus.name} paling selaras dengan profilmu`
         : "Analisa kombinasi pilihanmu selesai",
       reasons: [
-        `Prioritas utama "${priority}" cocok dengan estimasi biaya hidup ${bestCampus ? `₺${bestCampus.livingCostMonthly.toLocaleString("id-ID")}/bulan di ${bestCampus.city}` : "kampus pilihanmu"} serta struktur biaya kuliah ${bestMajor ? bestMajor.tuition : "program yang dipilih"}.`,
-        `Preferensi "${cityPref}" mendukung kenyamanan adaptasi selama masa studi dan ketersediaan asrama/apartemen di sekitar kampus.`,
-        `Fokus "${careerGoal}" selaras dengan kekuatan fakultas dan kurikulum pada ${selectedMajors.map((m) => m.name).join(", ") || "jurusan pilihanmu"}.`,
+        `Prioritas utama "${cleanPriority}" cocok dengan estimasi biaya hidup ${bestCampus ? `₺${bestCampus.livingCostMonthly.toLocaleString("id-ID")}/bulan di ${bestCampus.city}` : "kampus pilihanmu"} serta struktur biaya kuliah ${bestMajor ? bestMajor.tuition : "program yang dipilih"}.`,
+        `Preferensi "${cleanCityPref}" mendukung kenyamanan adaptasi selama masa studi dan ketersediaan asrama/apartemen di sekitar kampus.`,
+        `Fokus "${cleanCareerGoal}" selaras dengan kekuatan fakultas dan kurikulum pada ${selectedMajors.map((m) => m.name).join(", ") || "jurusan pilihanmu"}.`,
       ],
     });
   };
@@ -452,52 +484,62 @@ export function ComparisonSection({
           Isi kuesioner singkat di bawah untuk mendapatkan analisa AI berdasarkan pilihan kampus dan jurusanmu.
         </p>
 
-        <form onSubmit={runAiAnalysis} className="mt-5 grid gap-4 md:grid-cols-3">
+        <form onSubmit={runAiAnalysis} className="mt-5 grid gap-4">
           <label className="block">
-            <span className="text-xs font-bold text-zinc-300">Prioritas Utama</span>
-            <select
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-zinc-300">Prioritas Utama</span>
+              <span className="text-[11px] text-zinc-400">{priority.length}/{MAX_AI_INPUT}</span>
+            </div>
+            <AutoGrowTextarea
               value={priority}
+              maxLength={MAX_AI_INPUT}
               onChange={(e) => setPriority(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-sm font-bold text-paper outline-none"
-            >
-              <option value="Biaya terjangkau" className="text-navy">Biaya terjangkau</option>
-              <option value="Ranking & riset tinggi" className="text-navy">Ranking & riset tinggi</option>
-              <option value="Program bahasa Inggris" className="text-navy">Program bahasa Inggris</option>
-            </select>
+              placeholder="Contoh: Biaya terjangkau & pengantar Inggris"
+            />
           </label>
 
           <label className="block">
-            <span className="text-xs font-bold text-zinc-300">Preferensi Lingkungan Kota</span>
-            <select
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-zinc-300">Preferensi Lingkungan Kota</span>
+              <span className="text-[11px] text-zinc-400">{cityPref.length}/{MAX_AI_INPUT}</span>
+            </div>
+            <AutoGrowTextarea
               value={cityPref}
+              maxLength={MAX_AI_INPUT}
               onChange={(e) => setCityPref(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-sm font-bold text-paper outline-none"
-            >
-              <option value="Kota pelajar yang tenang" className="text-navy">Kota pelajar yang tenang</option>
-              <option value="Kota metropolitan & dinamis" className="text-navy">Kota metropolitan & dinamis</option>
-            </select>
+              placeholder="Contoh: Kota pelajar tenang & biaya hidup hemat"
+            />
           </label>
 
           <label className="block">
-            <span className="text-xs font-bold text-zinc-300">Fokus Karir</span>
-            <select
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-zinc-300">Fokus Karir</span>
+              <span className="text-[11px] text-zinc-400">{careerGoal.length}/{MAX_AI_INPUT}</span>
+            </div>
+            <AutoGrowTextarea
               value={careerGoal}
+              maxLength={MAX_AI_INPUT}
               onChange={(e) => setCareerGoal(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-sm font-bold text-paper outline-none"
-            >
-              <option value="Karir teknologi & riset global" className="text-navy">Karir teknologi & riset global</option>
-              <option value="Bisnis, diplomasi & manajemen" className="text-navy">Bisnis, diplomasi & manajemen</option>
-              <option value="Kesehatan & layanan masyarakat" className="text-navy">Kesehatan & layanan masyarakat</option>
-            </select>
+              placeholder="Contoh: Software engineer & riset global"
+            />
           </label>
 
-          <div className="md:col-span-3">
+          {aiError && (
+            <p className="rounded-xl bg-orange/20 px-4 py-2.5 text-xs font-bold text-lime">
+              {aiError}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
               className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 text-xs font-bold text-navy transition-transform hover:-translate-y-0.5"
             >
               <Sparkles size={15} /> Analisa Pilihan dengan AI
             </button>
+            <span className="text-xs text-zinc-400">
+              Maksimal {MAX_AI_INPUT} karakter per kolom agar request AI tetap ringkas &amp; aman.
+            </span>
           </div>
         </form>
 
