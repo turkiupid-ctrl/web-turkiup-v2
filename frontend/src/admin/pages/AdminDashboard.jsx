@@ -17,12 +17,14 @@ import {
   Menu,
   MessageSquareQuote,
   QrCode,
+  ReceiptText,
   Search,
   Settings,
   ShieldCheck,
   Tags,
   UserPlus,
   Users,
+  WalletCards,
   Wrench,
   X,
 } from "lucide-react";
@@ -42,8 +44,10 @@ const ICONS = {
   Tags,
   UserPlus,
   Users,
+  WalletCards,
   Wrench,
   Link,
+  ReceiptText,
 };
 
 const toneClasses = {
@@ -307,6 +311,38 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
   );
 }
 
+function FinancePage() {
+  const transactions = [
+    { id: "TRX-2026-001", description: "Pembayaran Akun TurkiUp", type: "Pendapatan", amount: "Rp 1.250.000", date: "09 Des 2026", status: "Berhasil" },
+    { id: "TRX-2026-002", description: "Jasa Apostille Reguler", type: "Pendapatan", amount: "Rp 850.000", date: "08 Des 2026", status: "Berhasil" },
+    { id: "TRX-2026-003", description: "Biaya operasional platform", type: "Pengeluaran", amount: "Rp 420.000", date: "07 Des 2026", status: "Diproses" },
+  ];
+
+  return (
+    <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-finance-page">
+      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-[11px] text-slate2">Ringkasan pemasukan dan pengeluaran platform.</p><h2 className="mt-1 font-display text-2xl font-bold">Finance overview</h2></div><button className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime"><Download size={15} /> Export laporan</button></div>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[['Pendapatan bulan ini', 'Rp 18.450.000', '+18,4%', 'bg-lime'], ['Pengeluaran bulan ini', 'Rp 6.240.000', '-4,2%', 'bg-orange'], ['Saldo berjalan', 'Rp 42.680.000', '+12,8%', 'bg-mint'], ['Invoice belum lunas', '12', 'Perlu ditindaklanjuti', 'bg-paper']].map(([label, value, change, tone]) => <article key={label} className="rounded-[22px] border border-line bg-white p-5"><div className="flex items-start justify-between gap-3"><p className="max-w-[150px] text-[11px] text-slate2">{label}</p><span className={`grid h-9 w-9 place-items-center rounded-xl ${tone}`}><WalletCards size={16} /></span></div><p className="mt-6 font-display text-[23px] font-bold tracking-tight">{value}</p><p className="mt-1 text-[9px] font-bold text-orange">{change}</p></article>)}
+      </section>
+      <section className="mt-6 rounded-[24px] border border-line bg-white p-5 sm:p-6"><div className="flex items-center justify-between"><div><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-orange">Aktivitas keuangan</p><h2 className="mt-1 font-display text-[17px] font-bold">Transaksi terbaru</h2></div><button className="text-[9px] font-bold text-orange">Lihat semua</button></div><div className="mt-5 overflow-x-auto"><table className="w-full min-w-[700px] text-left"><thead><tr className="border-b border-line text-[7px] font-bold uppercase tracking-[0.14em] text-slate2"><th className="pb-3">Transaksi</th><th className="pb-3">Tipe</th><th className="pb-3">Nominal</th><th className="pb-3">Tanggal</th><th className="pb-3">Status</th></tr></thead><tbody className="divide-y divide-line">{transactions.map((transaction) => <tr key={transaction.id}><td className="py-4"><p className="text-[11px] font-bold">{transaction.description}</p><p className="mt-1 text-[9px] text-slate2">{transaction.id}</p></td><td className="py-4 text-[10px] text-slate2">{transaction.type}</td><td className="py-4 text-[11px] font-bold">{transaction.amount}</td><td className="py-4 text-[10px] text-slate2">{transaction.date}</td><td className="py-4"><span className={`rounded-full px-2.5 py-1 text-[7px] font-bold ${transaction.status === "Berhasil" ? "bg-lime text-navy" : "bg-orange/10 text-orange"}`}>{transaction.status}</span></td></tr>)}</tbody></table></div></section>
+    </main>
+  );
+}
+
+function InvoicePage() {
+  const [search, setSearch] = useState("");
+  const invoices = [
+    { id: "INV-2026-001", customer: "Ahmad Fauzan", service: "Akun TurkiUp", amount: "Rp 1.250.000", due: "12 Des 2026", status: "Lunas" },
+    { id: "INV-2026-002", customer: "Siti Rahma", service: "Jasa Apostille Reguler", amount: "Rp 850.000", due: "15 Des 2026", status: "Belum lunas" },
+    { id: "INV-2026-003", customer: "Budi Santoso", service: "Cap Notaris", amount: "Rp 50.000", due: "18 Des 2026", status: "Menunggu" },
+  ];
+  const filtered = invoices.filter((invoice) => `${invoice.id} ${invoice.customer} ${invoice.service}`.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-invoice-page"><div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-[11px] text-slate2">Kelola tagihan dan status pembayaran pelanggan.</p><h2 className="mt-1 font-display text-2xl font-bold">Invoice</h2></div><button className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-lime px-5 py-3 text-[11px] font-bold text-navy"><FileText size={15} /> Buat invoice</button></div><section className="rounded-[24px] border border-line bg-white p-5 sm:p-6"><div className="flex items-center gap-2 rounded-full border border-line bg-[#F8F8F3] px-4 py-2.5 md:w-80"><Search size={16} className="text-slate2" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari invoice..." className="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-slate2" data-testid="admin-invoice-search" /></div><div className="mt-6 overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead><tr className="border-b border-line text-[7px] font-bold uppercase tracking-[0.14em] text-slate2"><th className="pb-3">Invoice</th><th className="pb-3">Pelanggan</th><th className="pb-3">Layanan</th><th className="pb-3">Nominal</th><th className="pb-3">Jatuh tempo</th><th className="pb-3">Status</th><th className="pb-3 text-right">Aksi</th></tr></thead><tbody className="divide-y divide-line">{filtered.map((invoice) => <tr key={invoice.id}><td className="py-4 text-[11px] font-bold">{invoice.id}</td><td className="py-4 text-[10px]">{invoice.customer}</td><td className="py-4 text-[10px] text-slate2">{invoice.service}</td><td className="py-4 text-[11px] font-bold">{invoice.amount}</td><td className="py-4 text-[10px] text-slate2">{invoice.due}</td><td className="py-4"><span className={`rounded-full px-2.5 py-1 text-[7px] font-bold ${invoice.status === "Lunas" ? "bg-lime text-navy" : "bg-orange/10 text-orange"}`}>{invoice.status}</span></td><td className="py-4 text-right"><button className="rounded-full border border-line px-3 py-1.5 text-[9px] font-bold text-slate2 hover:border-navy hover:text-navy">Detail</button></td></tr>)}</tbody></table>{filtered.length === 0 && <p className="py-12 text-center text-[11px] text-slate2">Invoice tidak ditemukan.</p>}</div></section></main>
+  );
+}
+
 export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [active, setActive] = useState("Dashboard");
@@ -315,6 +351,7 @@ export default function AdminDashboard() {
   const [programSearch, setProgramSearch] = useState("");
   const [programLevel, setProgramLevel] = useState("Semua");
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [financeOpen, setFinanceOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
     `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
@@ -332,6 +369,8 @@ export default function AdminDashboard() {
     Staff: { eyebrow: "Manajemen akses", title: "Staff" },
     "Shortlink": { eyebrow: "Tools", title: "Shortlink" },
     "QR Code": { eyebrow: "Tools", title: "QR Code" },
+    Finance: { eyebrow: "Keuangan", title: "Finance" },
+    Invoice: { eyebrow: "Keuangan", title: "Invoice" },
   };
   const currentHeader = headerCopy[active] || { eyebrow: "Admin workspace", title: active };
 
@@ -351,10 +390,10 @@ export default function AdminDashboard() {
           {ADMIN_NAV.map((item) => {
             const Icon = ICONS[item.icon];
             const selected = active === item.label;
-            if (item.children) {
+            if (item.children && item.label !== "Finance") {
               return (
                 <div key={item.label}>
-                  <button onClick={() => setToolsOpen((isOpen) => !isOpen)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[11px] transition-colors duration-300 ${selected || item.children.some((child) => active === child.label) ? "bg-lime font-bold text-navy" : "text-zinc-300 hover:bg-white/10 hover:text-paper"}`} data-testid="admin-nav-tools" aria-expanded={toolsOpen}>
+                  <button onClick={() => { setActive(item.label); setToolsOpen((isOpen) => !isOpen); setFinanceOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[11px] transition-colors duration-300 ${selected || item.children.some((child) => active === child.label) ? "bg-lime font-bold text-navy" : "text-zinc-300 hover:bg-white/10 hover:text-paper"}`} data-testid="admin-nav-tools" aria-expanded={toolsOpen}>
                     <Icon size={17} strokeWidth={1.8} />
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
                     <ChevronDown size={14} className={`transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
@@ -366,6 +405,18 @@ export default function AdminDashboard() {
                       return <button key={child.label} onClick={() => { setActive(child.label); setSidebarOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[10px] transition-colors duration-300 ${childSelected ? "font-bold text-lime" : "text-zinc-300 hover:bg-white/10 hover:text-paper"}`} data-testid={`admin-nav-${child.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}><ChildIcon size={15} strokeWidth={1.8} /><span className="truncate">{child.label}</span></button>;
                     })}
                   </div>}
+                </div>
+              );
+            }
+            if (item.label === "Finance") {
+              return (
+                <div key={item.label}>
+                  <button onClick={() => { setActive(item.label); setFinanceOpen((isOpen) => !isOpen); setToolsOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[11px] transition-colors duration-300 ${selected || item.children.some((child) => active === child.label) ? "bg-lime font-bold text-navy" : "text-zinc-300 hover:bg-white/10 hover:text-paper"}`} data-testid="admin-nav-finance" aria-expanded={financeOpen}>
+                    <Icon size={17} strokeWidth={1.8} />
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    <ChevronDown size={14} className={`transition-transform ${financeOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  {financeOpen && <div className="ml-5 space-y-1 border-l border-white/15 pl-3">{item.children.map((child) => { const ChildIcon = ICONS[child.icon]; const childSelected = active === child.label; return <button key={child.label} onClick={() => { setActive(child.label); setSidebarOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[10px] transition-colors duration-300 ${childSelected ? "font-bold text-lime" : "text-zinc-300 hover:bg-white/10 hover:text-paper"}`} data-testid={`admin-nav-${child.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}><ChildIcon size={15} strokeWidth={1.8} /><span className="truncate">{child.label}</span></button>; })}</div>}
                 </div>
               );
             }
@@ -400,7 +451,11 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        {active === "Shortlink" ? (
+        {active === "Finance" ? (
+          <FinancePage />
+        ) : active === "Invoice" ? (
+          <InvoicePage />
+        ) : active === "Shortlink" ? (
           <ShortlinkPage />
         ) : active === "QR Code" ? (
           <QrCodePage />

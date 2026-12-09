@@ -56,4 +56,12 @@ export const ADMIN_NAV = [
       { label: "QR Code", icon: "QrCode" },
     ],
   },
+  {
+    label: "Finance",
+    icon: "WalletCards",
+    children: [
+      { label: "Finance", icon: "WalletCards" },
+      { label: "Invoice", icon: "ReceiptText" },
+    ],
+  },
 ];
