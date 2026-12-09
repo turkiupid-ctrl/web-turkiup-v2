@@ -303,6 +303,69 @@ webpackConfig.devServer = (devServerConfig) => {
       },
     });
 
+    middlewares.unshift({
+      name: "portal-compare-analyze-api",
+      path: "/api/portal-compare-analyze",
+      middleware: (req, res, next) => {
+        if (req.method === "OPTIONS") {
+          res.statusCode = 204;
+          res.end();
+          return;
+        }
+        if (req.method !== "POST") {
+          next();
+          return;
+        }
+
+        const envPath = path.resolve(
+          __dirname,
+          "src/tes-minat-bakat/.env.local"
+        );
+        require("dotenv").config({ path: envPath, override: true });
+
+        const sendJson = (statusCode, payload) => {
+          res.statusCode = statusCode;
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.end(JSON.stringify(payload));
+        };
+
+        const handleBody = async (rawBody) => {
+          try {
+            const parsedBody =
+              typeof rawBody === "string"
+                ? JSON.parse(rawBody || "{}")
+                : rawBody;
+            const {
+              analyzeComparisonChoices,
+            } = require("./src/portal/api/compareAnalyzeHandler");
+            const result = await analyzeComparisonChoices(parsedBody);
+            sendJson(200, result);
+          } catch (err) {
+            console.error("[/api/portal-compare-analyze] Error:", err);
+            sendJson(500, {
+              error:
+                err instanceof Error
+                  ? err.message
+                  : "Terjadi kesalahan saat menganalisis perbandingan.",
+            });
+          }
+        };
+
+        if (req.body && typeof req.body === "object") {
+          handleBody(req.body);
+          return;
+        }
+
+        let bodyData = "";
+        req.on("data", (chunk) => {
+          bodyData += chunk.toString();
+        });
+        req.on("end", () => {
+          handleBody(bodyData);
+        });
+      },
+    });
+
     return middlewares;
   };
 

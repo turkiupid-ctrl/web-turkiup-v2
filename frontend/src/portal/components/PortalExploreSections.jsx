@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { jsPDF } from "jspdf";
 import {
   ArrowUpRight,
   BellRing,
@@ -7,6 +8,7 @@ import {
   Building2,
   Check,
   Columns3,
+  Download,
   History,
   MessageCircle,
   Plus,
@@ -251,34 +253,39 @@ export function ComparisonSection({
   campuses,
   majors,
   compareCampusIds,
-  onToggleCompareCampus,
   compareMajorIds,
-  onToggleCompareMajor,
+  onUpdateCompareSlot,
 }) {
   const MAX_AI_INPUT = 120;
-  const [notice, setNotice] = useState("");
   const [priority, setPriority] = useState("");
   const [cityPref, setCityPref] = useState("");
   const [careerGoal, setCareerGoal] = useState("");
   const [aiError, setAiError] = useState("");
   const [aiResult, setAiResult] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const selectedCampuses = campuses.filter((c) => compareCampusIds.includes(c.id));
-  const selectedMajors = majors.filter((m) => compareMajorIds.includes(m.id));
+  const selectedCampuses = compareCampusIds
+    .map((id) => campuses.find((c) => c.id === id))
+    .filter(Boolean);
+  const selectedMajors = compareMajorIds
+    .map((id) => majors.find((m) => m.id === id))
+    .filter(Boolean);
 
-  const handleSelectCampus = (id) => {
-    const res = onToggleCompareCampus(id);
-    if (res && !res.ok) setNotice(res.message);
-    else setNotice("");
+  const handleCampusSlotChange = (slotIndex, campusId) => {
+    if (!campusId) {
+      onUpdateCompareSlot(slotIndex, "", "");
+      return;
+    }
+    const firstMajor = majors.find((m) => m.campusId === campusId);
+    onUpdateCompareSlot(slotIndex, campusId, firstMajor ? firstMajor.id : "");
   };
 
-  const handleSelectMajor = (id) => {
-    const res = onToggleCompareMajor(id);
-    if (res && !res.ok) setNotice(res.message);
-    else setNotice("");
+  const handleMajorSlotChange = (slotIndex, majorId) => {
+    const campusId = compareCampusIds[slotIndex] || "";
+    onUpdateCompareSlot(slotIndex, campusId, majorId);
   };
 
-  const runAiAnalysis = (e) => {
+  const runAiAnalysis = async (e) => {
     e.preventDefault();
     const cleanPriority = priority.trim().slice(0, MAX_AI_INPUT);
     const cleanCityPref = cityPref.trim().slice(0, MAX_AI_INPUT);
@@ -289,25 +296,350 @@ export function ComparisonSection({
       return;
     }
 
-    setAiError("");
-    const isCostFocused = /biaya|hemat|murah|terjangkau|beasiswa/i.test(cleanPriority);
-    const bestCampus = isCostFocused
-      ? [...selectedCampuses].sort((a, b) => a.livingCostMonthly - b.livingCostMonthly)[0]
-      : selectedCampuses[0];
-    const bestMajor = isCostFocused
-      ? [...selectedMajors].sort((a, b) => a.tuitionNum - b.tuitionNum)[0]
-      : selectedMajors[0];
+    const pairs = [0, 1, 2]
+      .map((slotIndex) => {
+        const campus = campuses.find((c) => c.id === compareCampusIds[slotIndex]);
+        const major = majors.find((m) => m.id === compareMajorIds[slotIndex]);
+        if (!campus || !major) return null;
+        return {
+          slot: slotIndex + 1,
+          campusName: campus.name,
+          city: campus.city,
+          type: campus.type,
+          turkeyRank: campus.turkeyRank,
+          worldRank: campus.worldRank,
+          livingCostMonthly: campus.livingCostMonthly,
+          majorName: major.name,
+          faculty: major.faculty,
+          language: major.language,
+          tuition: major.tuition,
+        };
+      })
+      .filter(Boolean);
 
-    setAiResult({
-      headline: bestCampus && bestMajor
-        ? `${bestMajor.name} di ${bestCampus.name} paling selaras dengan profilmu`
-        : "Analisa kombinasi pilihanmu selesai",
-      reasons: [
-        `Prioritas utama "${cleanPriority}" cocok dengan estimasi biaya hidup ${bestCampus ? `₺${bestCampus.livingCostMonthly.toLocaleString("id-ID")}/bulan di ${bestCampus.city}` : "kampus pilihanmu"} serta struktur biaya kuliah ${bestMajor ? bestMajor.tuition : "program yang dipilih"}.`,
-        `Preferensi "${cleanCityPref}" mendukung kenyamanan adaptasi selama masa studi dan ketersediaan asrama/apartemen di sekitar kampus.`,
-        `Fokus "${cleanCareerGoal}" selaras dengan kekuatan fakultas dan kurikulum pada ${selectedMajors.map((m) => m.name).join(", ") || "jurusan pilihanmu"}.`,
-      ],
+    if (pairs.length === 0) {
+      setAiError("Pilih minimal 1 pasangan kampus dan jurusan di atas sebelum menganalisa.");
+      return;
+    }
+
+    setAiError("");
+    setIsAnalyzing(true);
+
+    try {
+      const apiBase = (process.env.REACT_APP_API_URL || "").replace(/\/$/, "");
+      const response = await fetch(`${apiBase}/api/portal-compare-analyze`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pairs,
+          questionnaire: {
+            priority: cleanPriority,
+            cityPref: cleanCityPref,
+            careerGoal: cleanCareerGoal,
+          },
+        }),
+      });
+
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          `Endpoint /api/portal-compare-analyze tidak mengembalikan JSON (status ${response.status}). Pastikan dev server frontend sudah di-restart.`,
+        );
+      }
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Gagal mendapatkan analisa dari layanan AI.");
+      }
+
+      setAiResult(data);
+    } catch (err) {
+      setAiError(
+        err instanceof Error
+          ? err.message
+          : "Terjadi kesalahan saat menghubungi layanan AI.",
+      );
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleDownloadReport = () => {
+    const cleanText = (val) =>
+      String(val || "")
+        .replace(/₺/g, "TRY ")
+        .replace(/[–—]/g, "-")
+        .replace(/·/g, "|")
+        .replace(/ı/g, "i")
+        .replace(/İ/g, "I")
+        .replace(/ş/g, "s")
+        .replace(/Ş/g, "S")
+        .replace(/ğ/g, "g")
+        .replace(/Ğ/g, "G");
+
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 40;
+    const contentWidth = pageWidth - margin * 2;
+    let y = 40;
+
+    const ensureSpace = (heightNeeded = 40) => {
+      if (y + heightNeeded > pageHeight - 50) {
+        doc.addPage();
+        y = 44;
+      }
+    };
+
+    const drawSectionTitle = (num, title) => {
+      ensureSpace(44);
+      y += 10;
+      doc.setFillColor(205, 245, 0);
+      doc.roundedRect(margin, y - 11, 18, 18, 4, 4, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(11, 13, 26);
+      doc.text(String(num), margin + 9, y + 1.5, { align: "center" });
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.setTextColor(11, 13, 26);
+      doc.text(cleanText(title), margin + 26, y + 2);
+      y += 14;
+    };
+
+    const drawTable = (headers, rows, colWidths) => {
+      const padX = 8;
+      const padY = 7;
+      const lineH = 12;
+
+      const drawHeader = () => {
+        ensureSpace(32);
+        let maxHeaderLines = 1;
+        const headerWrapped = headers.map((h, i) => {
+          const lines = doc.splitTextToSize(cleanText(h), colWidths[i] - padX * 2);
+          if (lines.length > maxHeaderLines) maxHeaderLines = lines.length;
+          return lines;
+        });
+        const headerH = maxHeaderLines * lineH + padY * 2;
+        doc.setFillColor(11, 13, 26);
+        doc.rect(margin, y, contentWidth, headerH, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        doc.setTextColor(205, 245, 0);
+
+        let x = margin;
+        headerWrapped.forEach((lines, i) => {
+          lines.forEach((line, li) => {
+            doc.text(line, x + padX, y + padY + 8 + li * lineH);
+          });
+          x += colWidths[i];
+        });
+        y += headerH;
+      };
+
+      drawHeader();
+
+      rows.forEach((row, rIdx) => {
+        const isHighlight = Boolean(row.highlight);
+        const cells = Array.isArray(row) ? row : row.cells;
+        let maxLines = 1;
+        doc.setFont("helvetica", isHighlight ? "bold" : "normal");
+        doc.setFontSize(8.5);
+
+        const wrappedCells = cells.map((cell, ci) => {
+          const lines = doc.splitTextToSize(cleanText(cell), colWidths[ci] - padX * 2);
+          if (lines.length > maxLines) maxLines = lines.length;
+          return lines;
+        });
+
+        const rowH = maxLines * lineH + padY * 2;
+        if (y + rowH > pageHeight - 50) {
+          doc.addPage();
+          y = 44;
+          drawHeader();
+        }
+
+        if (isHighlight) {
+          doc.setFillColor(247, 254, 231);
+        } else if (rIdx % 2 === 1) {
+          doc.setFillColor(246, 246, 240);
+        } else {
+          doc.setFillColor(255, 255, 255);
+        }
+        doc.rect(margin, y, contentWidth, rowH, "F");
+        doc.setDrawColor(226, 232, 240);
+        doc.rect(margin, y, contentWidth, rowH, "S");
+
+        let x = margin;
+        wrappedCells.forEach((lines, ci) => {
+          doc.setFont("helvetica", ci === 0 || isHighlight ? "bold" : "normal");
+          doc.setTextColor(ci === 0 || isHighlight ? 11 : 51, ci === 0 || isHighlight ? 13 : 65, ci === 0 || isHighlight ? 26 : 85);
+          lines.forEach((line, li) => {
+            doc.text(line, x + padX, y + padY + 8 + li * lineH);
+          });
+          if (ci > 0) {
+            doc.setDrawColor(226, 232, 240);
+            doc.line(x, y, x, y + rowH);
+          }
+          x += colWidths[ci];
+        });
+        y += rowH;
+      });
+      y += 14;
+    };
+
+    // Header Banner
+    doc.setFillColor(11, 13, 26);
+    doc.roundedRect(margin, y, contentWidth, 66, 10, 10, "F");
+    doc.setFillColor(205, 245, 0);
+    doc.rect(margin, y + 14, 5, 38, "F");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(15);
+    doc.setTextColor(205, 245, 0);
+    doc.text("TurkiUp", margin + 18, y + 28);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(255, 255, 255);
+    doc.text("Laporan Perbandingan Kampus, Jurusan & Analisa AI", margin + 18, y + 47);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(203, 213, 225);
+    doc.text(
+      `Dicetak: ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`,
+      pageWidth - margin - 16,
+      y + 28,
+      { align: "right" },
+    );
+    doc.text("turkiup.id", pageWidth - margin - 16, y + 47, { align: "right" });
+    y += 86;
+
+    // 1. Pasangan Kampus & Jurusan
+    drawSectionTitle(1, "Pasangan Kampus & Jurusan yang Dipilih");
+    const slotRows = [0, 1, 2].map((idx) => {
+      const campus = campuses.find((c) => c.id === compareCampusIds[idx]);
+      const major = majors.find((m) => m.id === compareMajorIds[idx]);
+      return [
+        `Pilihan ${idx + 1}`,
+        campus ? campus.name : "-",
+        campus ? `${campus.city} (${campus.type})` : "-",
+        major ? major.name : "-",
+        major ? major.tuition : "-",
+      ];
     });
+    drawTable(
+      ["Slot", "Universitas", "Lokasi & Tipe", "Jurusan", "Biaya Kuliah"],
+      slotRows,
+      [58, 150, 95, 127, 85],
+    );
+
+    // 2. Perbandingan Kampus & Biaya Hidup
+    drawSectionTitle(2, "Perbandingan Kampus & Estimasi Biaya Hidup");
+    if (selectedCampuses.length === 0) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text("Belum ada kampus yang dipilih.", margin, y);
+      y += 18;
+    } else {
+      const aspectWidth = 125;
+      const colW = (contentWidth - aspectWidth) / selectedCampuses.length;
+      const campusWidths = [aspectWidth, ...selectedCampuses.map(() => colW)];
+      const campusHeaders = ["Aspek", ...selectedCampuses.map((c) => c.name)];
+      const campusRows = [
+        ["Kota & Tipe", ...selectedCampuses.map((c) => `${c.city} (${c.type})`)],
+        ["Ranking Turkiye", ...selectedCampuses.map((c) => c.turkeyRank)],
+        ["Ranking Dunia", ...selectedCampuses.map((c) => c.worldRank)],
+        ["Apartemen / bln", ...selectedCampuses.map((c) => c.livingBreakdown.apartemen)],
+        ["Asrama / bln", ...selectedCampuses.map((c) => c.livingBreakdown.asrama)],
+        ["Makan / bln", ...selectedCampuses.map((c) => c.livingBreakdown.makan)],
+        ["Transport / bln", ...selectedCampuses.map((c) => c.livingBreakdown.transport)],
+        {
+          highlight: true,
+          cells: [
+            "Total Biaya Hidup / bln",
+            ...selectedCampuses.map((c) => `TRY ${c.livingCostMonthly.toLocaleString("id-ID")}`),
+          ],
+        },
+      ];
+      drawTable(campusHeaders, campusRows, campusWidths);
+    }
+
+    // 3. Kuesioner & Hasil Analisa AI
+    drawSectionTitle(3, "Kuesioner & Hasil Analisa AI");
+    const qRows = [
+      ["Prioritas Utama", priority.trim() || "-"],
+      ["Preferensi Lingkungan Kota", cityPref.trim() || "-"],
+      ["Fokus Karir", careerGoal.trim() || "-"],
+    ];
+    drawTable(["Kriteria Kuesioner", "Jawaban Anda"], qRows, [155, contentWidth - 155]);
+
+    const aiHeadline = aiResult
+      ? aiResult.headline
+      : "Analisa AI belum dijalankan sebelum mengunduh laporan.";
+    const aiPoints = aiResult ? aiResult.reasons : [];
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    const headlineLines = doc.splitTextToSize(cleanText(aiHeadline), contentWidth - 32);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const reasonBlocks = aiPoints.map((r, i) =>
+      doc.splitTextToSize(cleanText(`${i + 1}. ${r}`), contentWidth - 32),
+    );
+    const boxHeight =
+      28 +
+      headlineLines.length * 14 +
+      reasonBlocks.reduce((acc, lines) => acc + lines.length * 13 + 6, 0) +
+      10;
+
+    ensureSpace(boxHeight + 10);
+    doc.setFillColor(247, 254, 231);
+    doc.setDrawColor(205, 245, 0);
+    doc.roundedRect(margin, y, contentWidth, boxHeight, 8, 8, "FD");
+    doc.setFillColor(11, 13, 26);
+    doc.rect(margin, y, 5, boxHeight, "F");
+
+    let boxY = y + 20;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(11, 13, 26);
+    headlineLines.forEach((line) => {
+      doc.text(line, margin + 16, boxY);
+      boxY += 14;
+    });
+
+    boxY += 4;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(51, 65, 85);
+    reasonBlocks.forEach((lines) => {
+      lines.forEach((line) => {
+        doc.text(line, margin + 16, boxY);
+        boxY += 13;
+      });
+      boxY += 5;
+    });
+
+    // Page footers
+    const totalPages = doc.getNumberOfPages();
+    for (let p = 1; p <= totalPages; p += 1) {
+      doc.setPage(p);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(148, 163, 184);
+      doc.text(
+        `TurkiUp Portal Siswa | Halaman ${p} dari ${totalPages}`,
+        pageWidth / 2,
+        pageHeight - 24,
+        { align: "center" },
+      );
+    }
+
+    doc.save("perbandingan-kampus-analisa-ai-turkiup.pdf");
   };
 
   return (
@@ -316,8 +648,8 @@ export function ComparisonSection({
       <section className="rounded-3xl border border-line bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl font-bold">Pilih Maksimal 3 Kampus & 3 Jurusan</h2>
-            <p className="text-xs text-slate2">Klik item di bawah untuk menambah atau menghapus dari tabel perbandingan.</p>
+            <h2 className="font-display text-xl font-bold">Pilih Maksimal 3 Kampus &amp; 3 Jurusan</h2>
+            <p className="text-xs text-slate2">Pilih pasangan Kampus dan Jurusan untuk setiap slot perbandingan.</p>
           </div>
           <div className="flex gap-2">
             <span className="rounded-full bg-mint px-3 py-1 text-xs font-bold text-navy">
@@ -329,56 +661,58 @@ export function ComparisonSection({
           </div>
         </div>
 
-        {notice && (
-          <p className="mt-4 rounded-xl bg-orange/15 px-4 py-2.5 text-xs font-bold text-orange">
-            {notice}
-          </p>
-        )}
+        <div className="mt-5 space-y-3">
+          {[0, 1, 2].map((slotIndex) => {
+            const campusId = compareCampusIds[slotIndex] || "";
+            const majorId = compareMajorIds[slotIndex] || "";
+            const campusMajors = majors.filter((m) => m.campusId === campusId);
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-2">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate2">Kampus (maks 3)</p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {campuses.map((c) => {
-                const active = compareCampusIds.includes(c.id);
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => handleSelectCampus(c.id)}
-                    className={`rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
-                      active ? "bg-navy text-lime" : "border border-line bg-paper text-navy hover:border-navy"
-                    }`}
+            return (
+              <div
+                key={slotIndex}
+                className="grid gap-4 rounded-2xl border border-line bg-paper p-4 md:grid-cols-2"
+              >
+                <label className="block">
+                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate2">
+                    Kampus {slotIndex + 1}
+                  </span>
+                  <select
+                    value={campusId}
+                    onChange={(e) => handleCampusSlotChange(slotIndex, e.target.value)}
+                    className="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-bold text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime"
                   >
-                    {active ? "✓ " : "+ "}
-                    {c.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                    <option value="">-- Pilih Kampus {slotIndex + 1} --</option>
+                    {campuses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate2">Jurusan (maks 3)</p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {majors.map((m) => {
-                const active = compareMajorIds.includes(m.id);
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => handleSelectMajor(m.id)}
-                    className={`rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
-                      active ? "bg-navy text-lime" : "border border-line bg-paper text-navy hover:border-navy"
-                    }`}
+                <label className="block">
+                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate2">
+                    Jurusan
+                  </span>
+                  <select
+                    value={majorId}
+                    disabled={!campusId}
+                    onChange={(e) => handleMajorSlotChange(slotIndex, e.target.value)}
+                    className="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-bold text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {active ? "✓ " : "+ "}
-                    {m.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                    <option value="">
+                      {campusId ? "-- Pilih Jurusan --" : "Pilih kampus terlebih dahulu"}
+                    </option>
+                    {campusMajors.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} ({m.tuition})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -533,13 +867,18 @@ export function ComparisonSection({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 text-xs font-bold text-navy transition-transform hover:-translate-y-0.5"
+              disabled={isAnalyzing}
+              className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 text-xs font-bold text-navy transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Sparkles size={15} /> Analisa Pilihan dengan AI
+              <Sparkles size={15} /> {isAnalyzing ? "Menganalisa dengan AI..." : "Analisa Pilihan dengan AI"}
             </button>
-            <span className="text-xs text-zinc-400">
-              Maksimal {MAX_AI_INPUT} karakter per kolom agar request AI tetap ringkas &amp; aman.
-            </span>
+            <button
+              type="button"
+              onClick={handleDownloadReport}
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-xs font-bold text-paper transition-colors hover:bg-white/20"
+            >
+              <Download size={15} /> Download Hasil &amp; Perbandingan
+            </button>
           </div>
         </form>
 

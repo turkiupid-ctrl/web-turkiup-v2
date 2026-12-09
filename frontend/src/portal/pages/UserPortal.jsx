@@ -28,7 +28,7 @@ export default function UserPortal() {
   const [testHistory, setTestHistory] = useState(INITIAL_TEST_HISTORY);
   const [reminders, setReminders] = useState(["ankara", "metu"]);
   const [compareCampusIds, setCompareCampusIds] = useState(["ankara", "metu", "sakarya"]);
-  const [compareMajorIds, setCompareMajorIds] = useState(["ce-metu", "med-ankara", "eng-sakarya"]);
+  const [compareMajorIds, setCompareMajorIds] = useState(["med-ankara", "ce-metu", "eng-sakarya"]);
   const [serviceHistory, setServiceHistory] = useState(INITIAL_SERVICE_HISTORY);
 
   useEffect(() => {
@@ -72,6 +72,19 @@ export default function UserPortal() {
     }
     setCompareMajorIds((prev) => [...prev, majorId]);
     return { ok: true };
+  };
+
+  const handleUpdateCompareSlot = (slotIndex, campusId, majorId) => {
+    setCompareCampusIds((prev) => {
+      const next = [...prev];
+      next[slotIndex] = campusId || "";
+      return next.filter(Boolean);
+    });
+    setCompareMajorIds((prev) => {
+      const next = [...prev];
+      next[slotIndex] = majorId || "";
+      return next.filter(Boolean);
+    });
   };
 
   const handleStartVolumeTest = (volume) => {
@@ -183,9 +196,8 @@ export default function UserPortal() {
           campuses={PORTAL_CAMPUSES}
           majors={PORTAL_MAJORS}
           compareCampusIds={compareCampusIds}
-          onToggleCompareCampus={handleToggleCompareCampus}
           compareMajorIds={compareMajorIds}
-          onToggleCompareMajor={handleToggleCompareMajor}
+          onUpdateCompareSlot={handleUpdateCompareSlot}
         />
       )}
 
