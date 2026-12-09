@@ -16,6 +16,25 @@ code {
     source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
 
+.invoice-detail-modal {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.invoice-detail-modal::-webkit-scrollbar {
+  width: 8px;
+}
+
+.invoice-detail-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.invoice-detail-modal::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border: 2px solid #ffffff;
+  border-radius: 9999px;
+}
+
 .invoice-modal-scroll {
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;

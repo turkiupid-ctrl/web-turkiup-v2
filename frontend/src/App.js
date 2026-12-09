@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useParams } from "react-router-dom";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import "@/App.css";
@@ -44,6 +44,11 @@ const ScrollManager = () => {
     return () => clearTimeout(t);
   }, [pathname, hash]);
   return null;
+};
+
+const InvoiceVerificationPage = () => {
+  const { invoiceId } = useParams();
+  return <main className="mx-auto max-w-3xl px-5 py-16 text-navy lg:py-24"><div className="rounded-3xl border border-line bg-white p-7 shadow-[0_20px_50px_-32px_rgba(11,13,26,0.55)]"><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-orange">TurkiUp resmi</p><h1 className="mt-2 font-display text-3xl font-bold">Detail invoice</h1><p className="mt-2 text-sm text-slate2">Halaman verifikasi invoice {invoiceId}.</p><div className="mt-8 rounded-2xl bg-[#F8F8F3] p-5 text-sm"><p>Invoice: <strong>{invoiceId}</strong></p><p className="mt-2 text-slate2">Data detail invoice tersedia melalui tautan resmi TurkiUp.</p></div><a href="/" className="mt-6 inline-flex rounded-xl bg-navy px-5 py-3 text-[11px] font-bold text-lime">Kembali ke TurkiUp</a></div></main>;
 };
 
 const Home = () => {
@@ -92,6 +97,7 @@ function AppShell() {
         <Route path="/universitas" element={<UniversityList />} />
         <Route path="/universitas/:slug" element={<UniversityDetail />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/invoice/:invoiceId" element={<InvoiceVerificationPage />} />
         <Route path="/portal" element={<UserPortal />} />
         <Route path="/tes-minat-bakat" element={<TesMinatLandingPage />} />
         <Route path="/tes-minat-bakat/test" element={<TesMinatQuizPage />} />
