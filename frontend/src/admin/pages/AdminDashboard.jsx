@@ -56,6 +56,7 @@ export default function AdminDashboard() {
   const [programSearch, setProgramSearch] = useState("");
   const [programLevel, setProgramLevel] = useState("Semua");
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [universityOpen, setUniversityOpen] = useState(false);
   const [financeOpen, setFinanceOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
@@ -96,14 +97,16 @@ export default function AdminDashboard() {
             const Icon = ICONS[item.icon];
             const selected = active === item.label;
             if (item.children && item.label !== "Finance") {
+              const isUniversity = item.label === "University";
+              const menuOpen = isUniversity ? universityOpen : toolsOpen;
               return (
                 <div key={item.label}>
-                  <button onClick={() => { setActive(item.label); setToolsOpen((isOpen) => !isOpen); setFinanceOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[11px] transition-colors duration-300 ${selected || item.children.some((child) => active === child.label) ? "bg-lime font-bold text-navy" : "text-zinc-300 hover:bg-white/10 hover:text-paper"}`} data-testid="admin-nav-tools" aria-expanded={toolsOpen}>
+                  <button onClick={() => { setActive(item.label); if (isUniversity) setUniversityOpen((isOpen) => !isOpen); else setToolsOpen((isOpen) => !isOpen); setFinanceOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[11px] transition-colors duration-300 ${selected || item.children.some((child) => active === child.label) ? "bg-lime font-bold text-navy" : "text-zinc-300 hover:bg-white/10 hover:text-paper"}`} data-testid={`admin-nav-${item.label.toLowerCase()}`} aria-expanded={menuOpen}>
                     <Icon size={17} strokeWidth={1.8} />
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    <ChevronDown size={14} className={`transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown size={14} className={`transition-transform ${menuOpen ? "rotate-180" : ""}`} />
                   </button>
-                  {toolsOpen && <div className="ml-5 space-y-1 border-l border-white/15 pl-3">
+                  {menuOpen && <div className="ml-5 space-y-1 border-l border-white/15 pl-3">
                     {item.children.map((child) => {
                       const ChildIcon = ICONS[child.icon];
                       const childSelected = active === child.label;

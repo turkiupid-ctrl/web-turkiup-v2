@@ -40,13 +40,21 @@ export const ADMIN_PROGRAMS = [
 
 export const ADMIN_NAV = [
   { label: "Dashboard", icon: "LayoutDashboard" },
-  { label: "Universitas", icon: "Building2", count: "81" },
-  { label: "Jurusan", icon: "GraduationCap" },
-  { label: "Jadwal Pendaftaran", icon: "CalendarDays", count: "6" },
+  {
+    label: "University",
+    icon: "Building2",
+    children: [
+      { label: "Universitas", icon: "Building2", count: "81" },
+      { label: "Jurusan", icon: "GraduationCap" },
+      { label: "Jadwal Pendaftaran", icon: "CalendarDays", count: "6" },
+    ],
+  },
   { label: "Berita", icon: "FileText", count: "24" },
   { label: "Layanan", icon: "Tags" },
   { label: "Peta Kampus", icon: "Map" },
   { label: "User", icon: "Users", count: "1.284" },
+  { label: "Transaksi", icon: "ReceiptText" },
+  { label: "Customer", icon: "Users" },
   { label: "Staff", icon: "ShieldCheck", count: "8" },
   {
     label: "Tools",

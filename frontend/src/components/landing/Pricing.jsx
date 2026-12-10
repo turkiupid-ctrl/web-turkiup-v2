@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { Reveal, Eyebrow } from "./Reveal";
 import { Squiggle } from "./Learn";
-import { PACKAGES } from "../../data/content";
+import { PACKAGES, SITE } from "../../data/content";
+import { supabase } from "../../lib/supabaseClient";
 
 const Card = ({ p, i }) => {
   const Icon = Icons[p.icon];
@@ -20,7 +22,7 @@ const Card = ({ p, i }) => {
       )}
       <div className="flex items-center justify-between">
         <p
-          className={`font-body text-xs font-bold uppercase tracking-[0.12em] ${p.popular ? "text-orange" : "text-navy"}`}
+          className={`font-body text-xs font-bold uppercase tracking-[0.12em] ${p.popular ? "text-orange" : "text-orange"}`}
         >
           {p.name}
         </p>
@@ -62,6 +64,47 @@ const Card = ({ p, i }) => {
 };
 
 export default function Pricing() {
+  const [packages, setPackages] = useState(PACKAGES);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+
+    let active = true;
+    supabase
+      .from("services")
+      .select("name, price, note, features, status")
+      .eq("status", "Aktif")
+      .then(({ data }) => {
+        if (!active || !data?.length) return;
+
+        const updatedPackages = PACKAGES.map((pkg) => {
+          if (pkg.popular) return pkg;
+          const service = data.find((item) => {
+            const name = item.name?.toLowerCase() || "";
+            return pkg.id === "notaris"
+              ? name.includes("notaris")
+              : name.includes("apostille") || name.includes("apostile");
+          });
+          if (!service) return pkg;
+
+          return {
+            ...pkg,
+            name: service.name || pkg.name,
+            price: service.price || pkg.price,
+            note: service.note || pkg.note,
+            features: Array.isArray(service.features) && service.features.length
+              ? service.features
+              : pkg.features,
+          };
+        });
+        setPackages(updatedPackages);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section
       id="packages"
@@ -95,9 +138,23 @@ export default function Pricing() {
               strokeLinecap="round"
             />
           </svg>
+          <a
+            href={`${SITE}/layanan`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="services-see-all-btn"
+            className="group mt-7 inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
+          >
+            Lihat Semua Layanan
+            <Icons.ChevronRight
+              size={14}
+              className="transition-transform duration-300 group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </a>
         </Reveal>
         <div className="grid gap-8 pt-4 md:grid-cols-3 md:gap-5">
-          {PACKAGES.map((p, i) => (
+          {packages.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.12} className="h-full">
               <Card p={p} i={i} />
             </Reveal>
