@@ -191,6 +191,48 @@ function QrCodePage() {
   );
 }
 
+function UsersPage() {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("Semua status");
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [newUser, setNewUser] = useState({ name: "", gender: "", phone: "", email: "", address: "", province: "", city: "", district: "", village: "", school: "", schoolCity: "", educationStatus: "", intake: "", level: "", source: "" });
+  const [users, setUsers] = useState([
+    { id: "TU-1284", name: "Ahmad Fauzan", email: "ahmad.fauzan@gmail.com", phone: "0812-3456-7890", city: "Jakarta", joined: "Hari ini, 09:24", status: "Aktif" },
+        { id: "TU-1283", name: "Nabila Putri", email: "nabila.putri@gmail.com", phone: "0813-9876-5432", city: "Bandung", joined: "09 Des 2026", status: "Aktif" },
+        { id: "TU-1282", name: "Budi Santoso", email: "budi.santoso@gmail.com", phone: "0821-2345-6789", city: "Surabaya", joined: "08 Des 2026", status: "Menunggu" },
+        { id: "TU-1281", name: "Citra Lestari", email: "citra.lestari@gmail.com", phone: "0857-1122-3344", city: "Yogyakarta", joined: "07 Des 2026", status: "Aktif" },
+        { id: "TU-1280", name: "Dimas Pratama", email: "dimas.pratama@gmail.com", phone: "0819-5566-7788", city: "Makassar", joined: "06 Des 2026", status: "Nonaktif" },
+  ]);
+  const filteredUsers = users.filter((user) => `${user.name} ${user.email} ${user.id} ${user.city}`.toLowerCase().includes(search.toLowerCase()) && (status === "Semua status" || user.status === status));
+  const toggleStatus = (id) => setUsers((items) => items.map((user) => user.id === id ? { ...user, status: user.status === "Nonaktif" ? "Aktif" : "Nonaktif" } : user));
+  const updateNewUser = (event) => setNewUser((current) => ({ ...current, [event.target.name]: event.target.value }));
+  const createUser = (event) => {
+    event.preventDefault();
+    if (!newUser.name.trim() || !newUser.phone.trim() || !newUser.email.trim()) return;
+    setUsers((items) => [{ id: `TU-${1285 + items.length}`, ...newUser, name: newUser.name.trim(), status: "Aktif", joined: "Baru saja" }, ...items]);
+    setNewUser({ name: "", gender: "", phone: "", email: "", address: "", province: "", city: "", district: "", village: "", school: "", schoolCity: "", educationStatus: "", intake: "", level: "", source: "" });
+    setShowAddUser(false);
+  };
+  const formFields = [["name", "Nama lengkap", "text"], ["gender", "Jenis kelamin", "text"], ["phone", "Nomor WhatsApp", "tel"], ["email", "Email", "email"], ["address", "Alamat lengkap", "text"], ["province", "Provinsi", "text"], ["city", "Kota/Kabupaten", "text"], ["district", "Kecamatan", "text"], ["village", "Kelurahan/Desa", "text"], ["school", "Nama Sekolah/Universitas", "text"], ["schoolCity", "Kota Sekolah/Universitas", "text"], ["educationStatus", "Status pendidikan", "text"], ["intake", "Target intake", "text"], ["level", "Jenjang", "text"], ["source", "Tau TurkiUp dari mana?", "text"]];
+
+  return (
+    <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-users-page">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div />
+        <button onClick={() => setShowAddUser(true)} className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime" data-testid="admin-add-user"><UserPlus size={15} /> Tambah user</button>
+      </div>
+      {showAddUser && <div className="fixed inset-0 z-50 grid place-items-center bg-navy/60 p-4" role="dialog" aria-modal="true" aria-label="Tambah user"><form onSubmit={createUser} className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[28px] bg-white p-5 shadow-2xl sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-orange">Data pendaftar</p><h2 className="mt-1 font-display text-2xl font-bold">Tambah user baru</h2></div><button type="button" onClick={() => setShowAddUser(false)} className="grid h-9 w-9 place-items-center rounded-full border border-line text-lg" aria-label="Tutup form">×</button></div><div className="mt-6 grid gap-4 sm:grid-cols-2">{formFields.map(([name, label, type]) => <label key={name} className="text-[10px] font-bold text-navy"><span>{label}</span><input name={name} value={newUser[name]} onChange={updateNewUser} type={type} required={!['address', 'district', 'village', 'schoolCity', 'source'].includes(name)} className="mt-2 w-full rounded-xl border border-line px-4 py-3 text-[11px] font-normal outline-none focus:border-navy" placeholder={label} /></label>)}</div><div className="mt-6 flex justify-end gap-2"><button type="button" onClick={() => setShowAddUser(false)} className="rounded-full border border-line px-4 py-2.5 text-[10px] font-bold">Batal</button><button type="submit" className="rounded-full bg-navy px-5 py-2.5 text-[10px] font-bold text-lime">Simpan user</button></div></form></div>}
+      <section className="grid gap-4 sm:grid-cols-3">
+        {[['Total user', '1.284', 'terdaftar'], ['User aktif', '1.176', '+12,8% bulan ini'], ['Pendaftaran aktif', '384', 'dari 1.284 user']].map(([label, value, detail], index) => <article key={label} className="rounded-[22px] border border-line bg-white p-5"><div className="flex items-start justify-between"><p className="text-[11px] text-slate2">{label}</p><span className={`grid h-9 w-9 place-items-center rounded-xl ${index === 1 ? 'bg-lime text-navy' : index === 2 ? 'bg-orange text-white' : 'bg-mint text-navy'}`}><Users size={16} /></span></div><p className="mt-5 font-display text-[27px] font-bold">{value}</p><p className="mt-1 text-[9px] font-bold text-orange">{detail}</p></article>)}
+      </section>
+      <section className="mt-6 rounded-[24px] border border-line bg-white p-5 sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-orange">Database pengguna</p><h2 className="mt-1 font-display text-[19px] font-bold">Daftar user</h2></div><div className="flex flex-col gap-2 sm:flex-row"><label className="flex items-center gap-2 rounded-full border border-line bg-[#F8F8F3] px-4 py-2.5 sm:w-72"><Search size={15} className="text-slate2" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, email, atau ID..." className="min-w-0 flex-1 bg-transparent text-[10px] outline-none placeholder:text-slate2" aria-label="Cari user" data-testid="user-search" /></label><select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-full border border-line bg-white px-4 py-2.5 text-[10px] font-bold outline-none" aria-label="Filter status user"><option>Semua status</option><option>Aktif</option><option>Menunggu</option><option>Nonaktif</option></select></div></div>
+        <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[720px] text-left"><thead><tr className="border-b border-line text-[9px] uppercase tracking-[0.12em] text-slate2"><th className="pb-3 font-bold">Pengguna</th><th className="pb-3 font-bold">Lokasi</th><th className="pb-3 font-bold">Bergabung</th><th className="pb-3 font-bold">No. WA</th><th className="pb-3 text-right font-bold">Aksi</th></tr></thead><tbody className="divide-y divide-line">{filteredUsers.map((user) => <tr key={user.id} className="text-[10px]"><td className="py-4"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-navy font-bold text-[9px] text-lime">{user.name.split(' ').map((word) => word[0]).slice(0, 2).join('')}</span><div><p className="font-bold text-[11px]">{user.name}</p><p className="mt-0.5 text-[9px] text-slate2">{user.email} · {user.id}</p></div></div></td><td className="py-4 text-slate2">{user.city}</td><td className="py-4 text-slate2">{user.joined}</td><td className="py-4 font-bold text-slate2">{user.phone}</td><td className="py-4 text-right"><div className="flex justify-end gap-1"><button className="inline-flex items-center justify-center rounded-full border border-line p-2 text-navy transition-colors hover:border-navy hover:bg-paper" aria-label={`Lihat profil ${user.name}`}><Users size={13} /></button><button className="inline-flex items-center justify-center rounded-full border border-line p-2 text-navy transition-colors hover:border-navy hover:bg-paper" aria-label={`Reset password ${user.name}`}><ShieldCheck size={13} /></button></div></td></tr>)}</tbody></table>{filteredUsers.length === 0 && <p className="py-10 text-center text-[11px] text-slate2">User tidak ditemukan.</p>}</div>
+      </section>
+    </main>
+  );
+}
+
 function ServicesPage() {
   const [services, setServices] = useState([
     { id: 1, name: "Jasa Cap Notaris", price: "Rp 50.000", note: "Cap notaris untuk legalisasi dokumen", features: ["Cap notaris dokumen", "Untuk kebutuhan legalisasi", "Checkout online", "Pembayaran aman"], status: "Aktif" },
@@ -574,6 +616,8 @@ export default function AdminDashboard() {
           <ProgramsPage search={programSearch} setSearch={setProgramSearch} level={programLevel} setLevel={setProgramLevel} />
         ) : active === "Jadwal Pendaftaran" ? (
           <SchedulesPage />
+        ) : active === "User" ? (
+          <UsersPage />
         ) : (
           <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-main-content">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="font-body text-[11px] text-slate2">Ringkasan aktivitas platform hari ini.</p></div><button className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5"><Activity size={16} /> Lihat laporan</button></div>
