@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Activity, Bell, Building2, CalendarDays, ChevronDown, Copy, Download, ExternalLink, FileText, GraduationCap, LayoutDashboard, Link, LogOut, Map, Menu, MessageSquareQuote, QrCode, ReceiptText, Search, Settings, ShieldCheck, Tags, UserPlus, Users, WalletCards, Wrench, X } from "lucide-react";
 import { ADMIN_ACTIVITY, ADMIN_NAV, ADMIN_SCHEDULES, ADMIN_STATS, ADMIN_UNIVERSITIES } from "../data/adminMock";
 import ShortlinkPage from "./ShortlinkPage";
@@ -10,6 +10,7 @@ import SchedulesPage from "./SchedulesPage";
 import UniversitiesPage from "./UniversitiesPage";
 import FinancePage from "./FinancePage";
 import InvoicePage from "./InvoicePage";
+import { supabase } from "../../lib/supabaseClient";
 
 const ICONS = {
   Activity,
@@ -41,8 +42,16 @@ const toneClasses = {
 
 export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [active, setActive] = useState("Dashboard");
+  const [active, setActive] = useState(() => window.sessionStorage.getItem("admin-active-menu") || "Dashboard");
+  const [totalUsers, setTotalUsers] = useState(null);
   const [universitySearch, setUniversitySearch] = useState("");
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.from("users").select("id", { count: "exact", head: true }).then(({ count }) => setTotalUsers(count || 0));
+  }, []);
+  useEffect(() => {
+    window.sessionStorage.setItem("admin-active-menu", active);
+  }, [active]);
   const [universityType, setUniversityType] = useState("Semua");
   const [programSearch, setProgramSearch] = useState("");
   const [programLevel, setProgramLevel] = useState("Semua");
@@ -169,7 +178,7 @@ export default function AdminDashboard() {
           <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-main-content">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="font-body text-[11px] text-slate2">Ringkasan aktivitas platform hari ini.</p></div><button className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5"><Activity size={16} /> Lihat laporan</button></div>
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="admin-stats">
-            {ADMIN_STATS.map((stat) => <article key={stat.label} className="rounded-[22px] border border-line bg-white p-5 shadow-[0_16px_35px_-28px_rgba(11,13,26,0.45)]"><div className="flex items-start justify-between gap-3"><p className="max-w-[150px] text-[11px] font-medium text-slate2">{stat.label}</p><span className={`grid h-9 w-9 place-items-center rounded-xl ${toneClasses[stat.tone]}`}><Users size={16} /></span></div><p className="mt-6 font-display text-[27px] font-bold tracking-tight">{stat.value}</p><p className="mt-1 text-[9px] font-bold text-orange">{stat.change}</p></article>)}
+            {ADMIN_STATS.map((stat) => <article key={stat.label} className="rounded-[22px] border border-line bg-white p-5 shadow-[0_16px_35px_-28px_rgba(11,13,26,0.45)]"><div className="flex items-start justify-between gap-3"><p className="max-w-[150px] text-[11px] font-medium text-slate2">{stat.label === "Pengunjung bulan ini" ? "Total User" : stat.label}</p><span className={`grid h-9 w-9 place-items-center rounded-xl ${toneClasses[stat.tone]}`}><Users size={16} /></span></div><p className="mt-6 font-display text-[27px] font-bold tracking-tight">{stat.label === "Pengunjung bulan ini" ? (totalUsers === null ? "-" : totalUsers.toLocaleString("id-ID")) : stat.value}</p></article>)}
           </section>
           <div className="mt-6 grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
             <section className="rounded-[24px] border border-line bg-white p-5 sm:p-6" data-testid="admin-overview-chart"><div className="flex items-start justify-between"><div><p className="font-body text-[9px] font-bold uppercase tracking-[0.16em] text-orange">Pertumbuhan</p><h2 className="mt-1 font-display text-[17px] font-bold">Pengunjung landing page</h2></div><button className="rounded-full border border-line px-3 py-2 text-[9px] font-bold text-slate2">7 hari <ChevronDown size={13} className="ml-1 inline" /></button></div><div className="mt-7 grid grid-cols-[1fr_auto] gap-4"><div className="relative h-52 overflow-hidden rounded-xl bg-[#F7FEE7] p-3"><div className="absolute inset-x-3 top-1/4 border-t border-dashed border-navy/10" /><div className="absolute inset-x-3 top-2/4 border-t border-dashed border-navy/10" /><div className="absolute inset-x-3 top-3/4 border-t border-dashed border-navy/10" /><svg viewBox="0 0 700 200" className="absolute inset-3 h-[calc(100%-24px)] w-[calc(100%-24px)]" preserveAspectRatio="none"><path d="M0 158 C50 145 70 155 108 120 S170 145 215 105 S270 119 320 80 S375 110 420 92 S490 58 535 75 S620 20 700 38 L700 200 L0 200Z" fill="#CDF500" fillOpacity="0.35" /><path d="M0 158 C50 145 70 155 108 120 S170 145 215 105 S270 119 320 80 S375 110 420 92 S490 58 535 75 S620 20 700 38" fill="none" stroke="#0B0D1A" strokeWidth="3" /></svg></div><div className="flex flex-col justify-between py-2 text-right text-[7px] text-slate2"><span>30k</span><span>20k</span><span>10k</span><span>0</span></div></div><div className="mt-4 flex justify-between px-2 text-[7px] font-bold text-slate2"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div></section>
