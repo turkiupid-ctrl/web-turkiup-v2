@@ -11,6 +11,7 @@ import UniversitiesPage from "./UniversitiesPage";
 import FinancePage from "./FinancePage";
 import InvoicePage from "./InvoicePage";
 import TransactionsPage from "./TransactionsPage";
+import CustomerPage from "./CustomerPage";
 import { supabase } from "../../lib/supabaseClient";
 
 const ICONS = {
@@ -174,6 +175,8 @@ export default function AdminDashboard() {
           <ServicesPage />
         ) : active === "Transaksi" ? (
           <TransactionsPage />
+        ) : active === "Customer" ? (
+          <CustomerPage />
         ) : active === "Universitas" ? (
           <UniversitiesPage search={universitySearch} setSearch={setUniversitySearch} type={universityType} setType={setUniversityType} />
         ) : active === "Jurusan" ? (
