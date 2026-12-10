@@ -1,8 +1,45 @@
+import { useEffect, useState } from "react";
 import * as Icons from "lucide-react";
 import { Link } from "react-router-dom";
 import { PACKAGES } from "../data/content";
+import { supabase } from "./supabaseClient";
 
 export default function Services() {
+  const [services, setServices] = useState(PACKAGES);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let active = true;
+    supabase.from("services").select("id, name, price, note, features, status").eq("status", "Aktif").then(({ data }) => {
+      if (!active || !data?.length) return;
+      const matchedIds = new Set();
+      const updatedPackages = PACKAGES.map((pkg) => {
+        if (pkg.popular) return pkg;
+        const service = data.find((item) => {
+          const name = item.name?.toLowerCase() || "";
+          const matches = pkg.id === "notaris" ? name.includes("notaris") : name.includes("apostille") || name.includes("apostile");
+          if (matches) matchedIds.add(item.id);
+          return matches;
+        });
+        return service ? { ...pkg, name: service.name || pkg.name, price: service.price || pkg.price, note: service.note || pkg.note, features: Array.isArray(service.features) && service.features.length ? service.features : pkg.features } : pkg;
+      });
+      const newServices = data
+        .filter((service) => !matchedIds.has(service.id))
+        .map((service) => ({
+          id: service.id,
+          name: service.name,
+          price: service.price,
+          note: service.note || "Layanan TurkiUp",
+          features: Array.isArray(service.features) ? service.features : [],
+          icon: "Tags",
+          cta: "Beli Layanan",
+          href: `/checkout?service=${service.id}`,
+        }));
+      setServices([...updatedPackages, ...newServices]);
+    });
+    return () => { active = false; };
+  }, []);
+
   return (
     <main className="min-h-screen bg-paper px-5 pb-20 pt-32 text-navy sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1200px]">
@@ -13,7 +50,7 @@ export default function Services() {
           <Link to="/register" className="mt-8 inline-flex rounded-full bg-navy px-7 py-3.5 font-body text-sm font-bold text-lime transition-transform hover:-translate-y-0.5">Buat akun gratis</Link>
         </div>
         <div className="mt-16 grid gap-6 md:grid-cols-3">
-          {PACKAGES.map((service) => {
+          {services.map((service) => {
             const Icon = Icons[service.icon];
             return (
               <article key={service.id} className={`flex flex-col rounded-3xl bg-white p-7 shadow-[0_20px_50px_-32px_rgba(11,13,26,0.55)] ${service.popular ? "ring-2 ring-navy" : "border border-line"}`}>

@@ -139,9 +139,7 @@ export default function Pricing() {
             />
           </svg>
           <a
-            href={`${SITE}/layanan`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/layanan"
             data-testid="services-see-all-btn"
             className="group mt-7 inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
           >
