@@ -10,6 +10,7 @@ import SchedulesPage from "./SchedulesPage";
 import UniversitiesPage from "./UniversitiesPage";
 import FinancePage from "./FinancePage";
 import InvoicePage from "./InvoicePage";
+import TransactionsPage from "./TransactionsPage";
 import { supabase } from "../../lib/supabaseClient";
 
 const ICONS = {
@@ -70,6 +71,8 @@ export default function AdminDashboard() {
     "Jadwal Pendaftaran": { eyebrow: "Manajemen pendaftaran", title: "Jadwal pendaftaran" },
     Berita: { eyebrow: "Manajemen konten", title: "Berita" },
     Layanan: { eyebrow: "Manajemen layanan", title: "Layanan" },
+    Transaksi: { eyebrow: "Manajemen pembayaran", title: "Transaksi" },
+    Customer: { eyebrow: "Manajemen customer", title: "Customer" },
     "Peta Kampus": { eyebrow: "Database kampus", title: "Peta kampus" },
     User: { eyebrow: "Manajemen akses", title: "User" },
     Staff: { eyebrow: "Manajemen akses", title: "Staff" },
@@ -169,6 +172,8 @@ export default function AdminDashboard() {
           <QrCodePage />
         ) : active === "Layanan" ? (
           <ServicesPage />
+        ) : active === "Transaksi" ? (
+          <TransactionsPage />
         ) : active === "Universitas" ? (
           <UniversitiesPage search={universitySearch} setSearch={setUniversitySearch} type={universityType} setType={setUniversityType} />
         ) : active === "Jurusan" ? (
