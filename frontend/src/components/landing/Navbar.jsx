@@ -18,7 +18,7 @@ export const CtaButton = ({
     data-testid={testid}
     className={`group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-lime px-7 py-3 font-body text-sm font-bold text-navy shadow-[0_10px_30px_-10px_rgba(205,245,0,0.9)] transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
   >
-    <span className="absolute inset-0 -translate-x-full bg-navy transition-transform duration-500 ease-out group-hover:translate-x-0" />
+    <span className="absolute inset-[-1px] -translate-x-full rounded-full bg-navy transition-transform duration-500 ease-out group-hover:translate-x-0" />
     <span className="relative transition-colors duration-500 group-hover:text-lime">
       {children}
     </span>
@@ -121,7 +121,7 @@ export default function Navbar() {
             data-testid="nav-enroll-btn"
             className="group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-lime px-7 py-3 font-body text-sm font-bold text-navy shadow-[0_10px_30px_-10px_rgba(205,245,0,0.9)] transition-transform duration-300 hover:-translate-y-0.5 !py-2.5"
           >
-            <span className="absolute inset-0 -translate-x-full bg-navy transition-transform duration-500 ease-out group-hover:translate-x-0" />
+            <span className="absolute inset-[-1px] -translate-x-full rounded-full bg-navy transition-transform duration-500 ease-out group-hover:translate-x-0" />
             <span className="relative transition-colors duration-500 group-hover:text-lime">
               Daftar Gratis
             </span>
