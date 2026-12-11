@@ -1,7 +1,7 @@
 import { useState } from "react";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
-import { Download, FileText, Search } from "lucide-react";
+import { Download, FileText, Search, X } from "lucide-react";
 
 function InvoicePage() {
   const [search, setSearch] = useState("");
