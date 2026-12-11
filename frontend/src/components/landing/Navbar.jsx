@@ -68,13 +68,16 @@ export default function Navbar() {
         <nav className="hidden items-center gap-6 lg:flex xl:gap-8">
           {NAV.map((n) => {
             const testid = `nav-link-${n.label.toLowerCase().replace(/[^a-z]/g, "")}`;
+            const isArahKuliah = n.label === "ArahKuliah AI";
             const label = (
               <>
-                {n.label}
+                <span className={isArahKuliah ? "font-script text-[20px] font-bold leading-none text-orange transition-colors duration-300 group-hover:text-navy" : undefined}>
+                  {n.label}
+                </span>
                 {n.children && <ChevronDown size={14} className="ml-1" />}
-                <span
+                {!isArahKuliah && <span
                   className={`absolute -bottom-1.5 left-0 h-[2px] w-full origin-left bg-orange transition-transform duration-300 group-hover:scale-x-100 ${isActive(n) ? "scale-x-100" : "scale-x-0"}`}
-                />
+                />}
               </>
             );
             if (!n.children) {
@@ -151,7 +154,7 @@ export default function Navbar() {
                   <NavItem
                     n={{ ...n, children: n.label }}
                     onClick={() => setOpen(false)}
-                    className="py-2 font-display text-2xl font-semibold text-navy"
+                    className={`py-2 ${n.label === "ArahKuliah AI" ? "font-script text-3xl font-bold text-orange" : "font-display text-2xl font-semibold text-navy"}`}
                     testid={`mobile-link-${n.label.toLowerCase().replace(/[^a-z]/g, "")}`}
                   />
                   {n.children && (
