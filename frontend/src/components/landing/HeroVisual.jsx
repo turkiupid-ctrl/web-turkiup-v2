@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -7,6 +8,7 @@ import {
 } from "framer-motion";
 import { BellRing } from "lucide-react";
 import { Stars, Confetti, EASE } from "./Reveal";
+import { supabase } from "../../lib/supabaseClient";
 
 const Float = ({ children, className, delay, depth = 20, mx, my }) => {
   const x = useTransform(mx, (v) => v * depth);
@@ -33,6 +35,14 @@ export default function HeroVisual() {
   const { scrollY } = useScroll();
   const imgY = useTransform(scrollY, [0, 700], [0, 70]);
   const blobY = useTransform(scrollY, [0, 700], [0, -40]);
+  const [userCount, setUserCount] = useState("-");
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    supabase.from("users").select("id", { count: "exact", head: true }).then(({ count }) => {
+      if (typeof count === "number") setUserCount(count.toLocaleString("id-ID"));
+    });
+  }, []);
 
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -99,17 +109,17 @@ export default function HeroVisual() {
         my={my}
         depth={30}
         delay={1.05}
-        className="right-0 top-[22%] w-[140px] sm:w-[170px]"
+        className="left-0 top-[52%] w-[140px] sm:w-[170px]"
       >
-        <p className="font-body text-[10px] text-slate2">Universitas terdata</p>
+        <p className="font-body text-[10px] text-slate2">Total user</p>
         <p
           className="font-display text-xl font-bold text-navy"
-          data-testid="hero-income"
+                  data-testid="hero-user-count"
         >
-          200+
+                  {userCount}
         </p>
         <p className="font-body text-[10px] font-semibold text-orange">
-          Data resmi & terverifikasi
+                  Terdaftar di TurkiUp
         </p>
         <svg viewBox="0 0 120 40" className="mt-1 w-full">
           <motion.path
