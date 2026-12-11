@@ -39,9 +39,13 @@ export default function HeroVisual() {
 
   useEffect(() => {
     if (!supabase) return undefined;
-    supabase.from("users").select("id", { count: "exact", head: true }).then(({ count }) => {
-      if (typeof count === "number") setUserCount(count.toLocaleString("id-ID"));
-    });
+    supabase
+      .from("users")
+      .select("id", { count: "exact", head: true })
+      .then(({ count }) => {
+        if (typeof count === "number")
+          setUserCount(count.toLocaleString("id-ID"));
+      });
   }, []);
 
   const onMove = (e) => {
@@ -114,12 +118,12 @@ export default function HeroVisual() {
         <p className="font-body text-[10px] text-slate2">Total user</p>
         <p
           className="font-display text-xl font-bold text-navy"
-                  data-testid="hero-user-count"
+          data-testid="hero-user-count"
         >
-                  {userCount}
+          {userCount}
         </p>
         <p className="font-body text-[10px] font-semibold text-orange">
-                  Terdaftar di TurkiUp
+          Menggunakan TurkiUp
         </p>
         <svg viewBox="0 0 120 40" className="mt-1 w-full">
           <motion.path
