@@ -96,14 +96,13 @@ export default function Hero() {
           <Fade delay={0.75} className="mt-8 flex flex-wrap items-center gap-6">
             <CtaButton
               testid="hero-enroll-btn"
+              href="/register"
               className="!px-9 !py-4 text-[15px]"
             >
               Daftar Sekarang — Gratis
             </CtaButton>
             <a
-              href={`${SITE}/universitas`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/universitas"
               data-testid="hero-universities-btn"
               className="group inline-flex items-center gap-3 font-body text-sm font-semibold text-navy"
             >

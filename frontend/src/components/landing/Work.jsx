@@ -74,9 +74,7 @@ export default function Work() {
             dari sumber resmi.
           </p>
           <a
-            href={`${SITE}/universitas`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/universitas"
             data-testid="see-all-universities-btn"
             className="group mt-7 inline-flex items-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
           >
