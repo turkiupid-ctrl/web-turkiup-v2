@@ -47,6 +47,7 @@ export const ADMIN_NAV = [
       { label: "Universitas", icon: "Building2", count: "81" },
       { label: "Jurusan", icon: "GraduationCap" },
       { label: "Jadwal Pendaftaran", icon: "CalendarDays", count: "6" },
+      { label: "Biaya Hidup Kota", icon: "WalletCards" },
     ],
   },
   { label: "Berita", icon: "FileText", count: "24" },

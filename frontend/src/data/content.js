@@ -341,29 +341,21 @@ export const FOOTER_COLS = [
   {
     title: "Jelajahi",
     links: [
-      { label: "Universitas", href: `${SITE}/universitas` },
-      { label: "Jurusan", href: `${SITE}/jurusan` },
-      { label: "Timeline Pendaftaran", href: `${SITE}/timeline-univ` },
+      { label: "Universitas", href: "/universitas", internal: true },
+      { label: "Jurusan", href: "/jurusan", internal: true },
+      { label: "Timeline Pendaftaran", href: "/jadwal", internal: true },
       { label: "Berita & Beasiswa", href: "/berita", internal: true },
-      { label: "Daftar Akun", href: `${SITE}/register` },
+      { label: "Daftar Akun", href: "/register", internal: true },
     ],
   },
   {
     title: "Layanan",
     links: [
-      {
-        label: "Jasa Apostille Reguler",
-        href: `${SITE}/checkout?product=jasa-apostile-reguler`,
-      },
-      {
-        label: "Jasa Cap Notaris",
-        href: `${SITE}/checkout?product=jasa-cap-notaris`,
-      },
-      { label: "Chat WhatsApp", href: WA_URL },
-      {
-        label: "Gabung Circle",
-        href: "https://chat.whatsapp.com/Fia4WiCjNVBL295siirlHs",
-      },
+      { label: "Jasa Apostille Reguler", href: WA_URL },
+      { label: "Jasa Cap Notaris", href: WA_URL },
+      { label: "Jasa legalisasi kemenlu", href: WA_URL },
+      { label: "Jasa terjemah tersumpah", href: WA_URL },
+      { label: "Layanan lainnya", href: "/layanan", internal: true },
     ],
   },
 ];

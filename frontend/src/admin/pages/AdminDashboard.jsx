@@ -8,6 +8,7 @@ import ServicesPage from "./ServicesPage";
 import ProgramsPage from "./ProgramsPage";
 import SchedulesPage from "./SchedulesPage";
 import UniversitiesPage from "./UniversitiesPage";
+import CityLivingCostsPage from "./CityLivingCostsPage";
 import FinancePage from "./FinancePage";
 import InvoicePage from "./InvoicePage";
 import TransactionsPage from "./TransactionsPage";
@@ -70,6 +71,7 @@ export default function AdminDashboard() {
     Universitas: { eyebrow: "Database kampus", title: "Universitas" },
     Jurusan: { eyebrow: "Katalog akademik", title: "Jurusan" },
     "Jadwal Pendaftaran": { eyebrow: "Manajemen pendaftaran", title: "Jadwal pendaftaran" },
+    "Biaya Hidup Kota": { eyebrow: "Database kota", title: "Biaya hidup kota" },
     Berita: { eyebrow: "Manajemen konten", title: "Berita" },
     Layanan: { eyebrow: "Manajemen layanan", title: "Layanan" },
     Transaksi: { eyebrow: "Manajemen pembayaran", title: "Transaksi" },
@@ -179,6 +181,8 @@ export default function AdminDashboard() {
           <CustomerPage />
         ) : active === "Universitas" ? (
           <UniversitiesPage search={universitySearch} setSearch={setUniversitySearch} type={universityType} setType={setUniversityType} />
+        ) : active === "Biaya Hidup Kota" ? (
+          <CityLivingCostsPage />
         ) : active === "Jurusan" ? (
           <ProgramsPage search={programSearch} setSearch={setProgramSearch} level={programLevel} setLevel={setProgramLevel} />
         ) : active === "Jadwal Pendaftaran" ? (

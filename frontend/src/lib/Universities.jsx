@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Bus, CalendarDays, Check, FileCheck2, Globe2, Home, Instagram, MapPin, Search, ShoppingBasket, Trophy, Youtube } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { WORKS } from "../data/content";
+import { fetchUniversities, fetchUniversityBySlug } from "./universityData";
 
 const DETAILS = {
   "ankara-university": {
@@ -100,11 +101,21 @@ function UniversityCard({ university }) {
 }
 
 export function UniversityList() {
+  const [query, setQuery] = useState("");
+  const [universities, setUniversities] = useState(WORKS);
+  useEffect(() => {
+    fetchUniversities().then(({ data }) => { if (data?.length) setUniversities(data); });
+  }, []);
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredUniversities = universities.filter((university) => `${university.title} ${university.type}`.toLowerCase().includes(normalizedQuery));
+
   return (
     <main className="min-h-screen bg-paper px-5 pb-20 pt-32 text-navy sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1200px]">
         <div className="max-w-3xl"><p className="font-body text-xs font-bold uppercase tracking-[0.18em] text-orange">Database kampus</p><h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-6xl">Temukan universitas yang cocok untukmu.</h1><p className="mt-5 max-w-2xl font-body text-base leading-relaxed text-slate2 sm:text-lg">Jelajahi kampus pilihan di Türkiye, mulai dari lokasi, karakter kampus, hingga gambaran program studi.</p></div>
-        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{WORKS.map((university) => <UniversityCard key={university.title} university={university} />)}</div>
+        <label className="relative mt-8 block max-w-xl"><Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate2" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama universitas atau kota" aria-label="Cari nama universitas atau kota" className="w-full rounded-2xl border border-line bg-white py-4 pl-11 pr-4 font-body text-sm text-navy shadow-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" /></label>
+        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{filteredUniversities.map((university) => <UniversityCard key={university.title} university={university} />)}</div>
+        {filteredUniversities.length === 0 && <p className="mt-10 rounded-2xl border border-line bg-white p-6 font-body text-sm text-slate2">Universitas tidak ditemukan.</p>}
       </div>
     </main>
   );
@@ -112,8 +123,12 @@ export function UniversityList() {
 
 export function UniversityDetail() {
   const { slug } = useParams();
-  const university = WORKS.find((item) => slugify(item.title) === slug) || WORKS[0];
-  const detail = getDetail(university);
+  const [remoteUniversity, setRemoteUniversity] = useState(null);
+  useEffect(() => {
+    fetchUniversityBySlug(slug).then(({ data }) => setRemoteUniversity(data));
+  }, [slug]);
+  const university = remoteUniversity || WORKS.find((item) => slugify(item.title) === slug) || WORKS[0];
+  const detail = remoteUniversity ? { ...getDetail(university), ...remoteUniversity, city: remoteUniversity.city || university.type.split(" · ")[0], turkeyRanking: remoteUniversity.turkeyRanking || remoteUniversity.turkey_ranking, turkeySource: remoteUniversity.turkeySource || remoteUniversity.turkey_source, worldRanking: remoteUniversity.worldRanking || remoteUniversity.world_ranking, worldSource: remoteUniversity.worldSource || remoteUniversity.world_source } : getDetail(university);
   const [programQuery, setProgramQuery] = useState("");
   const [activeIntakeId, setActiveIntakeId] = useState(INTAKES.find((intake) => !intake.closed)?.id || INTAKES[0].id);
   const activeIntake = INTAKES.find((intake) => intake.id === activeIntakeId) || INTAKES[0];
