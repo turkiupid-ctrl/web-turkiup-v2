@@ -9,6 +9,7 @@ import ProgramsPage from "./ProgramsPage";
 import SchedulesPage from "./SchedulesPage";
 import UniversitiesPage from "./UniversitiesPage";
 import CityLivingCostsPage from "./CityLivingCostsPage";
+import StaffPage from "./StaffPage";
 import FinancePage from "./FinancePage";
 import InvoicePage from "./InvoicePage";
 import TransactionsPage from "./TransactionsPage";
@@ -209,6 +210,8 @@ export default function AdminDashboard() {
           <UniversitiesPage search={universitySearch} setSearch={setUniversitySearch} type={universityType} setType={setUniversityType} />
         ) : active === "Biaya Hidup Kota" ? (
           <CityLivingCostsPage />
+        ) : active === "Staff" ? (
+          <StaffPage />
         ) : active === "Jurusan" ? (
           <ProgramsPage search={programSearch} setSearch={setProgramSearch} level={programLevel} setLevel={setProgramLevel} />
         ) : active === "Jadwal Pendaftaran" ? (
