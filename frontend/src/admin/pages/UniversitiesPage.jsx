@@ -35,6 +35,11 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
     world_source: "",
   });
   useEffect(() => {
+    if (!error) return undefined;
+    const timeout = window.setTimeout(() => setError(""), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [error]);
+  useEffect(() => {
     if (!supabase) return;
     Promise.all([
       supabase.from(UNIVERSITY_TABLE).select("*").order("title"),
@@ -179,9 +184,23 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
       data-testid="admin-universities-page"
     >
       {error && (
-        <p className="mb-4 rounded-xl bg-orange/10 px-4 py-3 text-[11px] text-orange">
-          {error}
-        </p>
+        <div
+          className="fixed inset-x-0 top-5 z-[100] flex justify-center px-5"
+          role="alert"
+          aria-live="assertive"
+        >
+          <div className="flex w-full max-w-xl items-center justify-between gap-4 rounded-2xl border border-orange/20 bg-white px-5 py-3.5 text-xs font-bold text-orange shadow-[0_18px_45px_-20px_rgba(11,13,26,0.55)]">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              className="shrink-0 rounded-full px-2 py-1 text-lg leading-none text-orange/70 transition-colors hover:bg-orange/10 hover:text-orange"
+              aria-label="Tutup notifikasi"
+            >
+              ×
+            </button>
+          </div>
+        </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-2.5 shadow-sm">
