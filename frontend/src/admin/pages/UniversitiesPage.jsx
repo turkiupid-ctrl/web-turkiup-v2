@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Building2, ChevronDown, Search } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 import {
@@ -17,6 +17,7 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
   const [citySuggestionsOpen, setCitySuggestionsOpen] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [logoFile, setLogoFile] = useState(null);
+  const saveInProgressRef = useRef(false);
   const [form, setForm] = useState({
     title: "",
     city: "",
@@ -117,9 +118,12 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
 
   const saveUniversity = async (event) => {
     event.preventDefault();
+    if (saveInProgressRef.current) return;
     if (!form.title.trim() || !form.city.trim()) return;
+    saveInProgressRef.current = true;
     if (!supabase) {
       setError("Supabase belum dikonfigurasi.");
+      saveInProgressRef.current = false;
       return;
     }
     setError("");
@@ -168,6 +172,8 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
           ? saveError.message
           : "Gagal menyimpan universitas.",
       );
+    } finally {
+      saveInProgressRef.current = false;
     }
   };
   const filtered = universities.filter(
