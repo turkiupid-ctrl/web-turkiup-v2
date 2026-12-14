@@ -43,8 +43,26 @@ const toneClasses = {
   slate: "bg-slate-100 text-slate2",
 };
 
+function AdminAuthGate({ onAuthenticated }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const submit = async (event) => {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (authError) setError(authError.message);
+    else onAuthenticated(data.session);
+  };
+  return <main className="grid min-h-screen place-items-center bg-paper px-5 py-12 text-navy"><form onSubmit={submit} className="w-full max-w-md rounded-[28px] border border-line bg-white p-7 shadow-[0_25px_70px_-30px_rgba(11,13,26,0.65)] sm:p-9"><p className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-orange">Admin workspace</p><h1 className="mt-2 font-display text-3xl font-bold">Masuk ke dashboard</h1><p className="mt-2 font-body text-sm text-slate2">Gunakan akun admin Supabase untuk mengelola data.</p>{error && <p className="mt-5 rounded-2xl border-l-4 border-orange bg-orange/10 p-4 text-xs text-slate2">{error}</p>}<div className="mt-6 grid gap-4"><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="Email admin" className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required placeholder="Password" className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" /></div><button type="submit" disabled={loading} className="mt-6 w-full rounded-full bg-lime px-6 py-3 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60">{loading ? "Memeriksa..." : "Masuk"}</button></form></main>;
+}
+
 export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [adminSession, setAdminSession] = useState(null);
   const [active, setActive] = useState(() => window.sessionStorage.getItem("admin-active-menu") || "Dashboard");
   const [totalUsers, setTotalUsers] = useState(null);
   const [universitySearch, setUniversitySearch] = useState("");
@@ -62,6 +80,14 @@ export default function AdminDashboard() {
   const [universityOpen, setUniversityOpen] = useState(false);
   const [financeOpen, setFinanceOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setAdminSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setAdminSession(session));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+  if (!supabase) return <AdminAuthGate onAuthenticated={setAdminSession} />;
+  if (!adminSession) return <AdminAuthGate onAuthenticated={setAdminSession} />;
   const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
     `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
     (universityType === "Semua" || university.type === universityType),
