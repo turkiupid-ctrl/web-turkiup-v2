@@ -34,7 +34,6 @@ export const universityToRow = (university) => ({
   world_source: university.worldSource || university.world_source || "Sumber belum tersedia",
   facts: university.facts || [],
   programs: university.programs || [],
-  living_costs: university.livingCosts || university.living_costs || [],
   intakes: university.intakes || [],
   status: university.status || "Aktif",
 });
