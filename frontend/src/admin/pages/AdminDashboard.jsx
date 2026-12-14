@@ -44,26 +44,33 @@ const toneClasses = {
   slate: "bg-slate-100 text-slate2",
 };
 
-function AdminAuthGate({ onAuthenticated }) {
+function AdminAuthGate({ onAuthenticated, configError = "" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(configError);
   const [loading, setLoading] = useState(false);
   const submit = async (event) => {
     event.preventDefault();
+    if (!supabase) return;
     setLoading(true);
     setError("");
-    const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (authError) setError(authError.message);
-    else onAuthenticated(data.session);
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      if (authError) setError(authError.message);
+      else onAuthenticated(data.session);
+    } catch (authException) {
+      setError(authException instanceof Error ? authException.message : "Gagal memeriksa status login.");
+    } finally {
+      setLoading(false);
+    }
   };
-  return <main className="grid min-h-screen place-items-center bg-paper px-5 py-12 text-navy"><form onSubmit={submit} className="w-full max-w-md rounded-[28px] border border-line bg-white p-7 shadow-[0_25px_70px_-30px_rgba(11,13,26,0.65)] sm:p-9"><p className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-orange">Admin workspace</p><h1 className="mt-2 font-display text-3xl font-bold">Masuk ke dashboard</h1><p className="mt-2 font-body text-sm text-slate2">Gunakan akun admin Supabase untuk mengelola data.</p>{error && <p className="mt-5 rounded-2xl border-l-4 border-orange bg-orange/10 p-4 text-xs text-slate2">{error}</p>}<div className="mt-6 grid gap-4"><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="Email admin" className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required placeholder="Password" className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" /></div><button type="submit" disabled={loading} className="mt-6 w-full rounded-full bg-lime px-6 py-3 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60">{loading ? "Memeriksa..." : "Masuk"}</button></form></main>;
+  return <main className="grid min-h-screen place-items-center bg-paper px-5 py-12 text-navy"><form onSubmit={submit} className="w-full max-w-md rounded-[28px] border border-line bg-white p-7 shadow-[0_25px_70px_-30px_rgba(11,13,26,0.65)] sm:p-9"><p className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-orange">Admin workspace</p><h1 className="mt-2 font-display text-3xl font-bold">Masuk ke dashboard</h1><p className="mt-2 font-body text-sm text-slate2">Gunakan akun admin Supabase untuk mengelola data.</p>{error && <p className="mt-5 rounded-2xl border-l-4 border-orange bg-orange/10 p-4 text-xs text-slate2">{error}</p>}<div className="mt-6 grid gap-4"><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="Email admin" className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required placeholder="Password" className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" /></div><button type="submit" disabled={loading || !supabase} className="mt-6 w-full rounded-full bg-lime px-6 py-3 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60">{loading ? "Memeriksa..." : "Masuk"}</button></form></main>;
 }
 
 export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [adminSession, setAdminSession] = useState(null);
+  const [adminProfile, setAdminProfile] = useState(null);
   const [active, setActive] = useState(() => window.sessionStorage.getItem("admin-active-menu") || "Dashboard");
   const [totalUsers, setTotalUsers] = useState(null);
   const [universitySearch, setUniversitySearch] = useState("");
@@ -83,11 +90,29 @@ export default function AdminDashboard() {
   const [profileOpen, setProfileOpen] = useState(false);
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setAdminSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setAdminSession(session));
-    return () => listener.subscription.unsubscribe();
+    let mounted = true;
+    const checkSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        if (mounted) {
+          setAdminSession(data.session);
+          if (data.session?.user?.id) {
+            const { data: profile } = await supabase.from("staff").select("name, role").eq("auth_user_id", data.session.user.id).maybeSingle();
+            if (mounted) setAdminProfile(profile);
+          }
+        }
+      } catch (sessionError) {
+        if (mounted) setAdminSession(null);
+      }
+    };
+    checkSession();
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (mounted) setAdminSession(session);
+    });
+    return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
-  if (!supabase) return <AdminAuthGate onAuthenticated={setAdminSession} />;
+  if (!supabase) return <AdminAuthGate onAuthenticated={setAdminSession} configError="Supabase belum dikonfigurasi. Periksa REACT_APP_SUPABASE_URL dan REACT_APP_SUPABASE_ANON_KEY." />;
   if (!adminSession) return <AdminAuthGate onAuthenticated={setAdminSession} />;
   const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
     `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
@@ -112,6 +137,8 @@ export default function AdminDashboard() {
     Invoice: { eyebrow: "Keuangan", title: "Invoice" },
   };
   const currentHeader = headerCopy[active] || { eyebrow: "Admin workspace", title: active };
+  const displayName = adminProfile?.name || adminSession?.user?.user_metadata?.name || adminSession?.user?.email?.split("@")[0] || "Admin";
+  const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
   return (
     <div className="min-h-screen bg-[#F1F2EB] font-body text-navy" data-testid="admin-dashboard">
@@ -187,7 +214,7 @@ export default function AdminDashboard() {
             <div className="flex items-center gap-2 sm:gap-4">
               <div className="hidden items-center gap-2 rounded-full border border-line bg-white px-3 py-2 text-[11px] text-slate2 md:flex"><Search size={15} /><span>Cari apa saja...</span><kbd className="rounded bg-slate-100 px-1.5 py-0.5 text-[7px]">⌘ K</kbd></div>
               <button className="relative grid h-10 w-10 place-items-center rounded-full border border-line bg-white" aria-label="Notifikasi"><Bell size={17} /><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange" /></button>
-              <div className="relative hidden sm:block"><button onClick={() => setProfileOpen((isOpen) => !isOpen)} className="flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-3" aria-expanded={profileOpen} aria-haspopup="menu"><span className="grid h-8 w-8 place-items-center rounded-full bg-navy font-display text-[9px] font-bold text-lime">SA</span><span className="text-[9px] font-bold">Sara Admin</span><ChevronDown size={14} className={`transition-transform ${profileOpen ? "rotate-180" : ""}`} /></button>{profileOpen && <div className="absolute right-0 top-full z-40 mt-2 w-48 rounded-2xl border border-line bg-white p-2 shadow-xl" role="menu"><button className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[10px] font-bold text-navy hover:bg-paper" role="menuitem"><Settings size={14} /> Edit profile</button><button className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[10px] font-bold text-navy hover:bg-paper" role="menuitem"><ShieldCheck size={14} /> Reset password</button><button onClick={() => setProfileOpen(false)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[10px] font-bold text-orange hover:bg-orange/10" role="menuitem"><LogOut size={14} /> Logout</button></div>}</div>
+              <div className="relative hidden sm:block"><button onClick={() => setProfileOpen((isOpen) => !isOpen)} className="flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-3" aria-expanded={profileOpen} aria-haspopup="menu"><span className="grid h-8 w-8 place-items-center rounded-full bg-navy font-display text-[9px] font-bold text-lime">{initials}</span><span className="text-[9px] font-bold">{displayName}</span><ChevronDown size={14} className={`transition-transform ${profileOpen ? "rotate-180" : ""}`} /></button>{profileOpen && <div className="absolute right-0 top-full z-40 mt-2 w-48 rounded-2xl border border-line bg-white p-2 shadow-xl" role="menu"><button className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[10px] font-bold text-navy hover:bg-paper" role="menuitem"><Settings size={14} /> Edit profile</button><button className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[10px] font-bold text-navy hover:bg-paper" role="menuitem"><ShieldCheck size={14} /> Reset password</button><button onClick={() => setProfileOpen(false)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[10px] font-bold text-orange hover:bg-orange/10" role="menuitem"><LogOut size={14} /> Logout</button></div>}</div>
             </div>
           </div>
         </header>

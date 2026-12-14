@@ -15,6 +15,26 @@ create table if not exists public.staff (
 
 alter table public.staff enable row level security;
 
+-- SECURITY DEFINER avoids querying staff through its own RLS policies.
+create or replace function public.is_active_super_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1
+    from public.staff
+    where auth_user_id = auth.uid()
+      and role = 'Super Admin'
+      and is_active = true
+  );
+$$;
+
+revoke all on function public.is_active_super_admin() from public;
+grant execute on function public.is_active_super_admin() to authenticated;
+
 drop policy if exists "Staff can read own profile" on public.staff;
 create policy "Staff can read own profile"
 on public.staff for select to authenticated
@@ -23,10 +43,25 @@ using (auth_user_id = auth.uid());
 drop policy if exists "Admins can manage staff" on public.staff;
 create policy "Admins can manage staff"
 on public.staff for all to authenticated
-using (exists (select 1 from public.staff s where s.auth_user_id = auth.uid() and s.role = 'Super Admin' and s.is_active = true))
-with check (exists (select 1 from public.staff s where s.auth_user_id = auth.uid() and s.role = 'Super Admin' and s.is_active = true));
+using (public.is_active_super_admin())
+with check (public.is_active_super_admin());
 
--- Seed after creating the Auth user and replacing the UUID below.
--- insert into public.staff (auth_user_id, name, email, role, must_reset_password)
--- values ('AUTH_USER_UUID', 'Super Admin', 'superadmin@turkiup.id', 'Super Admin', true)
--- on conflict (email) do update set name = excluded.name, role = excluded.role, must_reset_password = true, updated_at = now();
+-- Initial Super Admin seed.
+-- First create this email in Supabase Authentication -> Users with a temporary password.
+-- Then run the statement below; it finds the Auth UUID automatically.
+insert into public.staff (auth_user_id, name, email, role, must_reset_password, is_active)
+select id, 'Super Admin', email, 'Super Admin', true, true
+from auth.users
+where lower(email) = lower('superadmin@turkiup.id')
+on conflict (email) do update set
+  auth_user_id = excluded.auth_user_id,
+  name = excluded.name,
+  role = excluded.role,
+  must_reset_password = true,
+  is_active = true,
+  updated_at = now();
+
+-- Verify the initial profile was created.
+select id, auth_user_id, name, email, role, must_reset_password, is_active
+from public.staff
+where lower(email) = lower('superadmin@turkiup.id');
