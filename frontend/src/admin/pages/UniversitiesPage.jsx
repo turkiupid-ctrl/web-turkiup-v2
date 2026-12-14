@@ -17,6 +17,7 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
   const [citySuggestionsOpen, setCitySuggestionsOpen] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [logoFile, setLogoFile] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
   const saveInProgressRef = useRef(false);
   const [form, setForm] = useState({
     title: "",
@@ -121,9 +122,11 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
     if (saveInProgressRef.current) return;
     if (!form.title.trim() || !form.city.trim()) return;
     saveInProgressRef.current = true;
+    setIsSaving(true);
     if (!supabase) {
       setError("Supabase belum dikonfigurasi.");
       saveInProgressRef.current = false;
+      setIsSaving(false);
       return;
     }
     setError("");
@@ -174,6 +177,7 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
       );
     } finally {
       saveInProgressRef.current = false;
+      setIsSaving(false);
     }
   };
   const filtered = universities.filter(
@@ -449,9 +453,10 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-2.5 font-body text-xs font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"
+                disabled={isSaving}
+                className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-2.5 font-body text-xs font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Simpan universitas
+                {isSaving ? "Menyimpan..." : "Simpan universitas"}
               </button>
             </div>
           </form>
