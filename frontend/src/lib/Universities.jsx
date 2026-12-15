@@ -76,7 +76,8 @@ const formatTuition = (value, currency) => {
   if (value === null || value === undefined || value === "") return "-";
   const amount = Number(value);
   const formatted = Number.isNaN(amount) ? String(value) : amount.toLocaleString("id-ID");
-  return `${formatted} ${currency || ""}`.trim();
+  const symbols = { TRY: "₺", IDR: "Rp", USD: "$" };
+  return `${symbols[currency] || currency || ""} ${formatted}`.trim();
 };
 
 const formatDate = (value) => {
