@@ -104,7 +104,7 @@ const getDetail = (university) => DETAILS[slugify(university.title)] || {
 };
 
 function UniversityCard({ university }) {
-  const slug = slugify(university.title);
+  const slug = university.slug || university.href?.split("/").pop() || slugify(university.title);
   return (
     <article className="group overflow-hidden rounded-3xl border border-line bg-white shadow-[0_20px_45px_-30px_rgba(11,13,26,0.45)]">
       <Link to={`/universitas/${slug}`} className="block">
@@ -119,6 +119,7 @@ export function UniversityList() {
   const [query, setQuery] = useState("");
   const [universities, setUniversities] = useState([]);
   useEffect(() => {
+    if (window.location.pathname === "/universitas/karab-k-university") window.history.replaceState({}, "", "/universitas/karabuk-university");
     fetchUniversities().then(({ data }) => setUniversities(data || []));
   }, []);
   const normalizedQuery = query.trim().toLowerCase();
