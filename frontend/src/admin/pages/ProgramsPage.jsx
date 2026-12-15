@@ -3,10 +3,14 @@ import { Download, GraduationCap, Search, Upload, ChevronDown } from "lucide-rea
 import * as XLSX from "xlsx";
 import { supabase } from "../../lib/supabaseClient";
 
-function ThemedSelect({ value, onChange, options, ariaLabel, className = "" }) {
+function ThemedSelect({ value, onChange, options, ariaLabel, className = "", searchable = false }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const containerRef = useRef(null);
   const selected = options.find((option) => option.value === value) || options[0];
+  const filteredOptions = options.filter((option) =>
+    option.label.toLowerCase().includes(query.toLowerCase()),
+  );
 
   useEffect(() => {
     const close = (event) => {
@@ -23,7 +27,7 @@ function ThemedSelect({ value, onChange, options, ariaLabel, className = "" }) {
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => { setOpen((current) => !current); setQuery(""); }}
         className="flex h-full w-full items-center justify-between rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-left text-sm font-normal text-navy outline-none transition-colors hover:border-navy focus:border-navy focus:ring-2 focus:ring-lime"
       >
         <span className="truncate">{selected?.label}</span>
@@ -31,7 +35,8 @@ function ThemedSelect({ value, onChange, options, ariaLabel, className = "" }) {
       </button>
       {open && (
         <div role="listbox" className="absolute left-0 top-[calc(100%+6px)] z-20 w-full overflow-hidden rounded-xl border border-line bg-white p-1.5 shadow-[0_16px_35px_-18px_rgba(11,13,26,0.65)]">
-          {options.map((option) => (
+          {searchable && <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ketik nama universitas..." className="mb-1.5 w-full rounded-lg border border-line bg-[#F8F8F3] px-3 py-2.5 text-sm font-normal outline-none focus:border-navy focus:ring-2 focus:ring-lime" />}
+          {filteredOptions.map((option) => (
             <button
               type="button"
               role="option"
@@ -196,7 +201,7 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
           <form onSubmit={saveProgram} className="w-full max-w-xl rounded-[28px] border border-line bg-white p-7 text-navy shadow-[0_25px_70px_-30px_rgba(11,13,26,0.65)] sm:p-9">
             <div className="flex items-start justify-between gap-4"><div><p className="font-display text-2xl font-bold">Tambah jurusan</p><p className="mt-1 text-xs text-slate2">Tambahkan program studi dari database universitas.</p></div><button type="button" onClick={() => setModalOpen(false)} className="text-2xl text-slate2" aria-label="Tutup">×</button></div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-2 text-sm font-bold sm:col-span-2">Universitas<ThemedSelect value={form.university_id} onChange={(value) => setForm({ ...form, university_id: value })} ariaLabel="Pilih universitas" options={[{ value: "", label: "Pilih universitas" }, ...universities.map((university) => ({ value: String(university.id), label: university.title || university.name }))]} className="w-full" /></label>
+              <label className="grid gap-2 text-sm font-bold sm:col-span-2">Universitas<ThemedSelect value={form.university_id} onChange={(value) => setForm({ ...form, university_id: value })} ariaLabel="Pilih universitas" searchable options={[{ value: "", label: "Pilih universitas" }, ...universities.map((university) => ({ value: String(university.id), label: university.title || university.name }))]} className="w-full" /></label>
               <label className="grid gap-2 text-sm font-bold">Nama jurusan<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" required /></label>
               <label className="grid gap-2 text-sm font-bold">Fakultas<input value={form.faculty} onChange={(event) => setForm({ ...form, faculty: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
               <label className="grid gap-2 text-sm font-bold">Jenjang<ThemedSelect value={form.level} onChange={(value) => setForm({ ...form, level: value })} ariaLabel="Jenjang jurusan" options={["S1", "S2", "S3"].map((value) => ({ value, label: value }))} className="w-full" /></label>
