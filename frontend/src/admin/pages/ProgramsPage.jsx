@@ -192,8 +192,8 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
       {error && <p className="mb-4 rounded-xl bg-orange/10 px-4 py-3 text-[11px] text-orange">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2">
         <input ref={importInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={importPrograms} className="hidden" />
-        <button type="button" onClick={() => importInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Upload size={15} /> Import XLSX</button>
-        <button type="button" onClick={exportPrograms} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Download size={15} /> Export XLSX</button>
+        <button type="button" onClick={() => importInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Download size={15} /> Import XLSX</button>
+        <button type="button" onClick={exportPrograms} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Upload size={15} /> Export XLSX</button>
         <button onClick={openForm} className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-program"><GraduationCap size={16} /> Tambah jurusan</button>
       </div>
       {modalOpen && (
