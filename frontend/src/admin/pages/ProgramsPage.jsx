@@ -114,7 +114,11 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
   };
   const downloadTemplate = () => {
     const workbook = XLSX.utils.book_new();
-    const worksheet = XLSX.utils.json_to_sheet([{ name: "Contoh Jurusan", university: "Nama Universitas", faculty: "Fakultas", level: "S1", language: "Turkish", tuition_semester: 0, currency: "TRY", status: "Aktif" }]);
+    const worksheet = XLSX.utils.json_to_sheet([
+      { name: "Contoh Jurusan IDR", university: "Nama Universitas", faculty: "Fakultas", level: "S1", language: "Turkish", tuition_semester: 15000000, currency: "IDR", status: "Aktif" },
+      { name: "Contoh Jurusan TRY", university: "Nama Universitas", faculty: "Fakultas", level: "S1", language: "Turkish", tuition_semester: 1500000, currency: "TRY", status: "Aktif" },
+      { name: "Contoh Jurusan USD", university: "Nama Universitas", faculty: "Fakultas", level: "S2", language: "English", tuition_semester: 2500, currency: "USD", status: "Draft" },
+    ]);
     XLSX.utils.book_append_sheet(workbook, worksheet, "Template Jurusan");
     XLSX.writeFile(workbook, "template-jurusan.xlsx");
   };
