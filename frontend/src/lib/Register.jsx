@@ -702,15 +702,6 @@ function SelectField({
               className="mb-1.5 w-full rounded-lg border border-line bg-[#F8F8F3] px-3 py-2.5 text-sm text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime"
               onClick={(event) => event.stopPropagation()}
             />
-            <button
-              type="button"
-              role="option"
-              aria-selected={!value}
-              onClick={() => choose("")}
-              className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-mint"
-            >
-              {placeholder}
-            </button>
             {filteredOptions.map((option) => (
               <button
                 key={typeof option === "string" ? option : option.value}
