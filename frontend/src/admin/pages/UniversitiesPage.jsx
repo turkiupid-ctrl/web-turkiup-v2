@@ -50,16 +50,31 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
         .select("id, name")
         .eq("is_active", true)
         .order("name"),
-    ]).then(([universitiesResult, citiesResult]) => {
+      supabase.from("programs").select("university_id"),
+    ]).then(([universitiesResult, citiesResult, programsResult]) => {
       if (universitiesResult.error)
         setError(
           `Data universitas tidak dapat dimuat: ${universitiesResult.error.message}`,
         );
-      else
-        setUniversities((universitiesResult.data || []).map(rowToUniversity));
+      else {
+        const programCounts = (programsResult.data || []).reduce((counts, program) => {
+          counts[program.university_id] = (counts[program.university_id] || 0) + 1;
+          return counts;
+        }, {});
+        setUniversities(
+          (universitiesResult.data || []).map((row) =>
+            rowToUniversity({
+              ...row,
+              programs: programCounts[row.id] || 0,
+            }),
+          ),
+        );
+      }
       if (citiesResult.error)
         setError(`Data kota tidak dapat dimuat: ${citiesResult.error.message}`);
       else setCities(citiesResult.data || []);
+      if (programsResult.error)
+        setError(`Data jurusan tidak dapat dimuat: ${programsResult.error.message}`);
     });
   }, []);
   const openForm = (university = null) => {
