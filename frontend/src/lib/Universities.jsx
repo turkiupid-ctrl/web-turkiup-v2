@@ -160,7 +160,7 @@ export function UniversityDetail() {
     if (!supabase || !detail?.city) return;
     supabase.from("city_living_costs").select("category, value, icon, sort_order, cities!inner(name)").eq("cities.name", detail.city).order("sort_order").then(({ data }) => setLivingCosts(data || []));
   }, [detail?.city]);
-  const livingCostCards = ["Apartemen", "Asrama", "Makan", "Transportasi"].map((category) => livingCosts.find((cost) => cost.category.toLowerCase() === category.toLowerCase()) || { category, value: "Belum tersedia", icon: category === "Transportasi" ? "Bus" : category === "Makan" ? "ShoppingBasket" : "Home" });
+  const livingCostCards = ["Apartemen", "Asrama", "Makan", "Transportasi"].map((category) => livingCosts.find((cost) => cost.category.toLowerCase() === category.toLowerCase()) || { category, value: "-", icon: category === "Transportasi" ? "Bus" : category === "Makan" ? "ShoppingBasket" : "Home" });
   if (loading) return <main className="min-h-screen bg-paper px-5 pb-20 pt-28 text-navy"><div className="mx-auto max-w-[1200px]">Memuat data universitas...</div></main>;
   if (!university) return <main className="min-h-screen bg-paper px-5 pb-20 pt-28 text-navy"><div className="mx-auto max-w-[1200px]">Universitas tidak ditemukan.</div></main>;
   return (
