@@ -1,14 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarDays, Search, ChevronDown } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 
 function ScheduleSelect({ value, onChange, options, ariaLabel, searchable = false }) {
   const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
   const [query, setQuery] = useState("");
   const selectedOption = options.find((option) => option.value === value);
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
   const filteredOptions = options.filter((option) => option.label.toLowerCase().includes(query.toLowerCase()));
 
-  return <div className="relative">
+  return <div ref={containerRef} className="relative">
     <button type="button" aria-label={ariaLabel} onClick={() => { setOpen((current) => !current); setQuery(""); }} className="flex w-full items-center justify-between rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-left text-sm font-normal outline-none transition-colors hover:border-navy focus:border-navy focus:ring-2 focus:ring-lime"><span>{selectedOption?.label || "Pilih universitas"}</span><ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} /></button>
     {open && <div className="absolute left-0 top-[calc(100%+6px)] z-20 w-full overflow-hidden rounded-xl border border-line bg-white p-1.5 shadow-[0_16px_35px_-18px_rgba(11,13,26,0.65)]">
       {searchable && <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ketik untuk mencari..." className="mb-1.5 w-full rounded-lg border border-line bg-[#F8F8F3] px-3 py-2.5 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" />}
@@ -50,11 +58,19 @@ const DOCUMENT_OPTIONS = [
 function DocumentMultiSelect({ value, onChange }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
   const selected = value ? value.split(",").map((item) => item.trim()).filter(Boolean) : [];
   const suggestions = DOCUMENT_OPTIONS.filter((option) => option.toLowerCase().includes(query.toLowerCase()) && !selected.includes(option));
   const update = (next) => onChange(next.join(", "));
 
-  return <div className="relative">
+  return <div ref={containerRef} className="relative">
     <div className="flex min-h-[48px] flex-wrap items-center gap-2 rounded-xl border border-line bg-[#F8F8F3] px-3 py-2 focus-within:border-navy focus-within:ring-2 focus-within:ring-lime">
       {selected.map((item) => <span key={item} className="inline-flex items-center gap-1 rounded-full bg-lime px-2.5 py-1 text-xs font-bold text-navy">{item}<button type="button" aria-label={`Hapus ${item}`} onClick={() => update(selected.filter((selectedItem) => selectedItem !== item))} className="text-sm leading-none">×</button></span>)}
       <input value={query} onFocus={() => setOpen(true)} onChange={(event) => { setQuery(event.target.value); setOpen(true); }} placeholder={selected.length ? "Tambah dokumen..." : "Ketik untuk mencari dokumen..."} className="min-w-[180px] flex-1 bg-transparent py-1 text-sm outline-none" />
