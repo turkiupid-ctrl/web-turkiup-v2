@@ -191,7 +191,7 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
   const selectedCurrency = currencyConfig[currency] || currencyConfig.IDR;
   const formatTuition = (amount, programCurrency = currency) => {
     const config = currencyConfig[programCurrency] || selectedCurrency;
-    return `${config.symbol}${Math.round(amount * config.rate).toLocaleString(config.locale)}`;
+    return `${config.symbol}${Math.round(amount).toLocaleString("id-ID")}`;
   };
   const formatInputAmount = (value) => {
     const digits = String(value || "").replace(/\D/g, "");
