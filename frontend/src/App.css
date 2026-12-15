@@ -29,6 +29,13 @@ body {
 
 .program-themed-select option { background: #ffffff; color: #0b0d1a; }
 
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: #0b0d1a;
+  box-shadow: 0 0 0 3px rgb(205 245 0 / 0.5);
+}
+
 @keyframes marquee {
   from {
     transform: translateX(0);
