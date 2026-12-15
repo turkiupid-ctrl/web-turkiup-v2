@@ -707,7 +707,7 @@ function SelectField({
             </button>
             {filteredOptions.map((option) => (
               <button
-                key={option}
+                key={typeof option === "string" ? option : option.value}
                 type="button"
                 role="option"
                 aria-selected={value === (typeof option === "string" ? option : option.value)}
@@ -1006,6 +1006,11 @@ export default function Register() {
                       options={regions.cities}
                       onChange={updateRegion}
                       disabled={!form.province}
+                                            onOpen={() => {
+                                              if (form.province && !regions.cities.length && !regionLoading) {
+                                                fetchRegions(`/api/v1/wilayah/provinsi/${form.province}/kota?per_page=100`, "cities");
+                                              }
+                                            }}
                       loading={regionLoading === "cities"}
                     />
                     <RegionField
@@ -1015,6 +1020,11 @@ export default function Register() {
                       options={regions.districts}
                       onChange={updateRegion}
                       disabled={!form.city}
+                                            onOpen={() => {
+                                              if (form.city && !regions.districts.length && !regionLoading) {
+                                                fetchRegions(`/api/v1/wilayah/kota/${form.city}/kecamatan?per_page=100`, "districts");
+                                              }
+                                            }}
                       loading={regionLoading === "districts"}
                     />
                   </>
