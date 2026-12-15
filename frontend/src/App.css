@@ -48,6 +48,55 @@ textarea:focus {
   animation: marquee 60s linear infinite;
 }
 
+@keyframes university-detail-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes university-detail-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -8px, 0) scale(1.015); }
+}
+
+.university-detail-page > div > * {
+  animation: university-detail-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.university-detail-page > div > *:nth-child(2) { animation-delay: 100ms; }
+.university-detail-page > div > *:nth-child(3) { animation-delay: 180ms; }
+.university-detail-page > div > *:nth-child(4) { animation-delay: 260ms; }
+.university-detail-page > div > *:nth-child(5) { animation-delay: 340ms; }
+.university-detail-page > div > *:nth-child(6) { animation-delay: 420ms; }
+
+.university-detail-page img {
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease;
+}
+
+.university-detail-page .overflow-hidden.rounded-\[32px\]:hover img {
+  animation: university-detail-drift 5s ease-in-out infinite;
+  filter: saturate(1.08);
+}
+
+.university-detail-page a,
+.university-detail-page button,
+.university-detail-page section > div > div,
+.university-detail-page section > div > label {
+  transition: transform 220ms ease, box-shadow 220ms ease, background-color 220ms ease, color 220ms ease;
+}
+
+.university-detail-page section > div > div:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 24px -20px rgba(11, 13, 26, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .university-detail-page > div > *,
+  .university-detail-page img {
+    animation: none;
+    transition: none;
+  }
+}
+
 .grain::after {
   content: "";
   position: fixed;
