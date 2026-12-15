@@ -788,19 +788,21 @@ export default function Register() {
   };
 
   useEffect(() => {
-    if (form.country === "Indonesia") {
+    regionRequestRef.current += 1;
+    setRegions({ provinces: [], cities: [], districts: [], villages: [] });
+    setRegionError("");
+    setRegionLoading("");
+    setForm((current) => ({
+      ...current,
+      province: "",
+      city: "",
+      district: "",
+    }));
+  }, [form.country]);
+
+  useEffect(() => {
+    if (form.country === "Indonesia" && !regions.provinces.length && !regionLoading) {
       fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces", false);
-    } else {
-      regionRequestRef.current += 1;
-      setRegions({ provinces: [], cities: [], districts: [], villages: [] });
-      setRegionError("");
-      setRegionLoading("");
-      setForm((current) => ({
-        ...current,
-        province: "",
-        city: "",
-        district: "",
-      }));
     }
   }, [form.country]);
 
