@@ -17,12 +17,13 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
     language: "Turkish",
     tuition_semester: "",
     status: "Aktif",
+    currency: "TRY",
   });
   const loadPrograms = () => {
     if (!supabase) return;
     supabase
       .from("programs")
-      .select("id, name, faculty, level, language, tuition_semester, status, university_id, universities(title, name)")
+      .select("id, name, faculty, level, language, tuition_semester, currency, status, university_id, universities(title, name)")
       .order("name")
       .then(({ data, error: loadError }) => {
         if (loadError) setError(`Data jurusan tidak dapat dimuat: ${loadError.message}`);
@@ -49,6 +50,7 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
       level: program.level,
       language: program.language,
       tuition_semester: program.tuitionSemester,
+      currency: program.currency || "TRY",
       status: program.status,
     }));
     const workbook = XLSX.utils.book_new();
@@ -91,7 +93,7 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
     else { setError(""); loadPrograms(); }
   };
   const openForm = () => {
-    setForm({ university_id: universities[0]?.id || "", name: "", faculty: "", level: "S1", language: "Turkish", tuition_semester: "", status: "Aktif" });
+    setForm({ university_id: universities[0]?.id || "", name: "", faculty: "", level: "S1", language: "Turkish", tuition_semester: "", currency: "TRY", status: "Aktif" });
     setModalOpen(true);
   };
   const saveProgram = async (event) => {
@@ -107,8 +109,9 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
       level: form.level,
       language: form.language.trim(),
       tuition_semester: Number(form.tuition_semester) || 0,
+      currency: form.currency,
       status: form.status,
-    }).select("id, name, faculty, level, language, tuition_semester, status, university_id, universities(title, name)").single();
+    }).select("id, name, faculty, level, language, tuition_semester, currency, status, university_id, universities(title, name)").single();
     if (saveError) {
       setError(`Jurusan tidak dapat disimpan: ${saveError.message}`);
       return;
@@ -148,7 +151,7 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
               <label className="grid gap-2 text-sm font-bold">Fakultas<input value={form.faculty} onChange={(event) => setForm({ ...form, faculty: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
               <label className="grid gap-2 text-sm font-bold">Jenjang<select value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value })} className="program-themed-select w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none"><option>S1</option><option>S2</option><option>S3</option></select></label>
               <label className="grid gap-2 text-sm font-bold">Bahasa<input value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
-              <label className="grid gap-2 text-sm font-bold">Biaya / semester<input type="number" min="0" value={form.tuition_semester} onChange={(event) => setForm({ ...form, tuition_semester: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
+              <label className="grid gap-2 text-sm font-bold">Biaya / semester<div className="flex gap-2"><input type="number" min="0" value={form.tuition_semester} onChange={(event) => setForm({ ...form, tuition_semester: event.target.value })} className="min-w-0 flex-1 rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /><select value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })} className="program-themed-select w-24 rounded-xl border border-line bg-[#F8F8F3] px-3 py-3 text-sm outline-none"><option value="IDR">Rp</option><option value="TRY">₺</option><option value="USD">$</option></select></div></label>
               <label className="grid gap-2 text-sm font-bold">Status<select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="program-themed-select w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none"><option>Aktif</option><option>Draft</option></select></label>
             </div>
             <div className="mt-8 flex justify-end gap-2 border-t border-line pt-6"><button type="button" onClick={() => setModalOpen(false)} className="rounded-full border border-line px-5 py-2.5 text-xs font-bold">Batal</button><button type="submit" className="rounded-full bg-lime px-6 py-2.5 text-xs font-bold text-navy">Simpan jurusan</button></div>
