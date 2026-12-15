@@ -102,9 +102,9 @@ function UniversityCard({ university }) {
 
 export function UniversityList() {
   const [query, setQuery] = useState("");
-  const [universities, setUniversities] = useState(WORKS);
+  const [universities, setUniversities] = useState([]);
   useEffect(() => {
-    fetchUniversities().then(({ data }) => { if (data?.length) setUniversities(data); });
+    fetchUniversities().then(({ data }) => setUniversities(data || []));
   }, []);
   const normalizedQuery = query.trim().toLowerCase();
   const filteredUniversities = universities.filter((university) => `${university.title} ${university.type}`.toLowerCase().includes(normalizedQuery));
