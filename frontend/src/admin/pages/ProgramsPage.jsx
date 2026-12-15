@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, GraduationCap, Search, Upload } from "lucide-react";
+import * as XLSX from "xlsx";
 import { supabase } from "../../lib/supabaseClient";
 
 function ProgramsPage({ search, setSearch, level, setLevel }) {
@@ -41,23 +42,46 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
     });
   }, []);
   const exportPrograms = () => {
-    const headers = ["name", "university", "faculty", "level", "language", "tuition_semester", "status"];
-    const csv = [headers.join(","), ...programs.map((program) => headers.map((header) => `"${String(header === "tuition_semester" ? program.tuitionSemester : program[header] || "").replace(/"/g, '""')}"`).join(","))].join("\n");
-    const url = URL.createObjectURL(new Blob([`\ufeff${csv}`], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "jurusan.csv";
-    link.click();
-    URL.revokeObjectURL(url);
+    const rows = programs.map((program) => ({
+      name: program.name,
+      university: program.university,
+      faculty: program.faculty,
+      level: program.level,
+      language: program.language,
+      tuition_semester: program.tuitionSemester,
+      status: program.status,
+    }));
+    const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Jurusan");
+    XLSX.writeFile(workbook, "jurusan.xlsx");
   };
   const importPrograms = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    const text = await file.text();
-    const rows = text.split(/\r?\n/).filter(Boolean).slice(1).map((line) => line.split(",").map((value) => value.replace(/^"|"$/g, "").replace(/""/g, '"')));
+    let rows;
+    try {
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+    } catch {
+      setError("File XLSX tidak dapat dibaca.");
+      return;
+    }
     const universityByName = new Map(universities.map((university) => [(university.title || university.name).toLowerCase(), university.id]));
-    const records = rows.map(([name, university, faculty, levelValue, language, tuition, status]) => ({ university_id: universityByName.get((university || "").toLowerCase()), name, faculty, level: levelValue || "S1", language: language || "Turkish", tuition_semester: Number(tuition) || 0, status: status || "Aktif" })).filter((record) => record.university_id && record.name);
+    const records = rows.map((row) => {
+      const university = row.university || row.Universitas || "";
+      return {
+        university_id: universityByName.get(String(university).toLowerCase()),
+        name: String(row.name || row.Nama || "").trim(),
+        faculty: String(row.faculty || row.Fakultas || "").trim(),
+        level: row.level || row.Jenjang || "S1",
+        language: row.language || row.Bahasa || "Turkish",
+        tuition_semester: Number(row.tuition_semester || row["Biaya / semester"] || 0) || 0,
+        status: row.status || row.Status || "Aktif",
+      };
+    }).filter((record) => record.university_id && record.name);
     if (!records.length) {
       setError("Tidak ada data impor yang valid. Gunakan nama universitas yang sudah terdaftar.");
       return;
@@ -109,9 +133,9 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
     <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-programs-page">
       {error && <p className="mb-4 rounded-xl bg-orange/10 px-4 py-3 text-[11px] text-orange">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2">
-        <input ref={importInputRef} type="file" accept=".csv,text/csv" onChange={importPrograms} className="hidden" />
-        <button type="button" onClick={() => importInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Upload size={15} /> Import CSV</button>
-        <button type="button" onClick={exportPrograms} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Download size={15} /> Export CSV</button>
+        <input ref={importInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={importPrograms} className="hidden" />
+        <button type="button" onClick={() => importInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Upload size={15} /> Import XLSX</button>
+        <button type="button" onClick={exportPrograms} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Download size={15} /> Export XLSX</button>
         <button onClick={openForm} className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-program"><GraduationCap size={16} /> Tambah jurusan</button>
       </div>
       {modalOpen && (
