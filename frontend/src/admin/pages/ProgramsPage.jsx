@@ -4,12 +4,23 @@ import { supabase } from "../../lib/supabaseClient";
 
 function ProgramsPage({ search, setSearch, level, setLevel }) {
   const [programs, setPrograms] = useState([]);
+  const [universities, setUniversities] = useState([]);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [form, setForm] = useState({
+    university_id: "",
+    name: "",
+    faculty: "",
+    level: "S1",
+    language: "Turkish",
+    tuition_semester: "",
+    status: "Aktif",
+  });
+  const loadPrograms = () => {
     if (!supabase) return;
     supabase
       .from("programs")
-      .select("id, name, faculty, level, language, tuition_semester, status, universities(title, name)")
+      .select("id, name, faculty, level, language, tuition_semester, status, university_id, universities(title, name)")
       .order("name")
       .then(({ data, error: loadError }) => {
         if (loadError) setError(`Data jurusan tidak dapat dimuat: ${loadError.message}`);
@@ -19,7 +30,41 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
           tuitionSemester: Number(program.tuition_semester) || 0,
         })));
       });
+  };
+  useEffect(() => {
+    if (!supabase) return;
+    loadPrograms();
+    supabase.from("universities").select("id, title, name").order("title").then(({ data, error: loadError }) => {
+      if (loadError) setError(`Data universitas tidak dapat dimuat: ${loadError.message}`);
+      else setUniversities(data || []);
+    });
   }, []);
+  const openForm = () => {
+    setForm({ university_id: universities[0]?.id || "", name: "", faculty: "", level: "S1", language: "Turkish", tuition_semester: "", status: "Aktif" });
+    setModalOpen(true);
+  };
+  const saveProgram = async (event) => {
+    event.preventDefault();
+    if (!form.university_id || !form.name.trim()) {
+      setError("Universitas dan nama jurusan wajib diisi.");
+      return;
+    }
+    const { data, error: saveError } = await supabase.from("programs").insert({
+      university_id: form.university_id,
+      name: form.name.trim(),
+      faculty: form.faculty.trim(),
+      level: form.level,
+      language: form.language.trim(),
+      tuition_semester: Number(form.tuition_semester) || 0,
+      status: form.status,
+    }).select("id, name, faculty, level, language, tuition_semester, status, university_id, universities(title, name)").single();
+    if (saveError) {
+      setError(`Jurusan tidak dapat disimpan: ${saveError.message}`);
+      return;
+    }
+    setPrograms((items) => [...items, { ...data, university: data.universities?.title || data.universities?.name || "-", tuitionSemester: Number(data.tuition_semester) || 0 }]);
+    setModalOpen(false);
+  };
   const [currency, setCurrency] = useState("IDR");
   const currencyConfig = {
     IDR: { symbol: "Rp", locale: "id-ID", rate: 17500 },
@@ -37,8 +82,25 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
     <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-programs-page">
       {error && <p className="mb-4 rounded-xl bg-orange/10 px-4 py-3 text-[11px] text-orange">{error}</p>}
       <div className="flex justify-end">
-        <button className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-program"><GraduationCap size={16} /> Tambah jurusan</button>
+        <button onClick={openForm} className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-program"><GraduationCap size={16} /> Tambah jurusan</button>
       </div>
+      {modalOpen && (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-navy/70 p-5">
+          <form onSubmit={saveProgram} className="w-full max-w-xl rounded-[28px] border border-line bg-white p-7 text-navy shadow-[0_25px_70px_-30px_rgba(11,13,26,0.65)] sm:p-9">
+            <div className="flex items-start justify-between gap-4"><div><p className="font-display text-2xl font-bold">Tambah jurusan</p><p className="mt-1 text-xs text-slate2">Tambahkan program studi dari database universitas.</p></div><button type="button" onClick={() => setModalOpen(false)} className="text-2xl text-slate2" aria-label="Tutup">×</button></div>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm font-bold sm:col-span-2">Universitas<select value={form.university_id} onChange={(event) => setForm({ ...form, university_id: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" required><option value="">Pilih universitas</option>{universities.map((university) => <option key={university.id} value={university.id}>{university.title || university.name}</option>)}</select></label>
+              <label className="grid gap-2 text-sm font-bold">Nama jurusan<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" required /></label>
+              <label className="grid gap-2 text-sm font-bold">Fakultas<input value={form.faculty} onChange={(event) => setForm({ ...form, faculty: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
+              <label className="grid gap-2 text-sm font-bold">Jenjang<select value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none"><option>S1</option><option>S2</option><option>S3</option></select></label>
+              <label className="grid gap-2 text-sm font-bold">Bahasa<input value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
+              <label className="grid gap-2 text-sm font-bold">Biaya / semester<input type="number" min="0" value={form.tuition_semester} onChange={(event) => setForm({ ...form, tuition_semester: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
+              <label className="grid gap-2 text-sm font-bold">Status<select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none"><option>Aktif</option><option>Draft</option></select></label>
+            </div>
+            <div className="mt-8 flex justify-end gap-2 border-t border-line pt-6"><button type="button" onClick={() => setModalOpen(false)} className="rounded-full border border-line px-5 py-2.5 text-xs font-bold">Batal</button><button type="submit" className="rounded-full bg-lime px-6 py-2.5 text-xs font-bold text-navy">Simpan jurusan</button></div>
+          </form>
+        </div>
+      )}
       <section className="mt-8 rounded-[24px] border border-line bg-white p-5 sm:p-6" data-testid="admin-program-list">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-2 rounded-full border border-line bg-[#F8F8F3] px-4 py-2.5 md:w-80"><Search size={16} className="text-slate2" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari jurusan..." className="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-slate2" data-testid="admin-program-search" /></div><div className="flex flex-wrap gap-2"><div className="flex gap-2">{["Semua", "S1", "S2"].map((option) => <button key={option} onClick={() => setLevel(option)} className={`rounded-full px-4 py-2 text-[9px] font-bold transition-colors duration-300 ${level === option ? "bg-navy text-lime" : "border border-line text-navy hover:border-navy"}`} data-testid={`admin-program-filter-${option.toLowerCase()}`}>{option}</button>)}</div><select value={currency} onChange={(event) => setCurrency(event.target.value)} className="rounded-full border border-line bg-white px-4 py-2 text-[9px] font-bold text-navy outline-none" aria-label="Pilih mata uang" data-testid="admin-program-currency"><option value="IDR">Rupiah (Rp)</option><option value="TRY">Lira (₺)</option><option value="USD">Dollar ($)</option></select></div></div>
         <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[940px] text-left"><thead><tr className="border-b border-line text-[7px] font-bold uppercase tracking-[0.14em] text-slate2"><th className="pb-3">Jurusan</th><th className="pb-3">Universitas</th><th className="pb-3">Fakultas</th><th className="pb-3">Jenjang</th><th className="pb-3">Bahasa</th><th className="pb-3">Biaya / semester</th><th className="pb-3">Status</th><th className="pb-3 text-right">Aksi</th></tr></thead><tbody className="divide-y divide-line">{filtered.map((program) => <tr key={`${program.university}-${program.name}`}><td className="py-4 text-[11px] font-bold text-navy">{program.name}</td><td className="py-4 text-[11px] text-slate2">{program.university}</td><td className="py-4 text-[11px] text-slate2">{program.faculty}</td><td className="py-4"><span className="rounded-full bg-mint px-2.5 py-1 text-[7px] font-bold">{program.level}</span></td><td className="py-4 text-[11px] text-slate2">{program.language}</td><td className="py-4 text-[11px] font-bold text-navy">{formatTuition(program.tuitionSemester)}</td><td className="py-4"><span className={`rounded-full px-2.5 py-1 text-[7px] font-bold ${program.status === "Aktif" ? "bg-lime text-navy" : "bg-orange/10 text-orange"}`}>{program.status}</span></td><td className="py-4 text-right"><button className="rounded-full border border-line px-3 py-1.5 text-[9px] font-bold text-slate2 transition-colors duration-300 hover:border-navy hover:text-navy" data-testid={`admin-edit-program-${program.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>Edit</button></td></tr>)}</tbody></table>{filtered.length === 0 && <p className="py-12 text-center text-[11px] text-slate2">Jurusan tidak ditemukan.</p>}</div>
