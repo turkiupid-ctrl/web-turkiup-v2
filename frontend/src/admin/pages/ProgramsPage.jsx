@@ -59,6 +59,8 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
   const [universities, setUniversities] = useState([]);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importPreview, setImportPreview] = useState({ records: [], errors: [] });
   const importInputRef = useRef(null);
   const [form, setForm] = useState({
     university_id: "",
@@ -109,6 +111,12 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
     XLSX.utils.book_append_sheet(workbook, worksheet, "Jurusan");
     XLSX.writeFile(workbook, "jurusan.xlsx");
   };
+  const downloadTemplate = () => {
+    const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet([{ name: "Contoh Jurusan", university: "Nama Universitas", faculty: "Fakultas", level: "S1", language: "Turkish", tuition_semester: 0, currency: "TRY", status: "Aktif" }]);
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Template Jurusan");
+    XLSX.writeFile(workbook, "template-jurusan.xlsx");
+  };
   const importPrograms = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -123,25 +131,28 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
       return;
     }
     const universityByName = new Map(universities.map((university) => [(university.title || university.name).toLowerCase(), university.id]));
-    const records = rows.map((row) => {
-      const university = row.university || row.Universitas || "";
-      return {
-        university_id: universityByName.get(String(university).toLowerCase()),
-        name: String(row.name || row.Nama || "").trim(),
-        faculty: String(row.faculty || row.Fakultas || "").trim(),
-        level: row.level || row.Jenjang || "S1",
-        language: row.language || row.Bahasa || "Turkish",
-        tuition_semester: Number(row.tuition_semester || row["Biaya / semester"] || 0) || 0,
-        status: row.status || row.Status || "Aktif",
-      };
+    const errors = [];
+    const records = rows.map((row, index) => {
+      const universityName = String(row.university || row.Universitas || "").trim();
+      const name = String(row.name || row.Nama || "").trim();
+      const levelValue = String(row.level || row.Jenjang || "S1").trim();
+      const currencyValue = String(row.currency || row.MataUang || "TRY").trim().toUpperCase();
+      const tuitionValue = Number(row.tuition_semester || row["Biaya / semester"] || 0);
+      if (!name) errors.push(`Baris ${index + 2}: nama jurusan wajib diisi.`);
+      if (!universityByName.has(universityName.toLowerCase())) errors.push(`Baris ${index + 2}: universitas tidak ditemukan (${universityName || "kosong"}).`);
+      if (!["S1", "S2", "S3"].includes(levelValue)) errors.push(`Baris ${index + 2}: jenjang harus S1, S2, atau S3.`);
+      if (!Number.isFinite(tuitionValue) || tuitionValue < 0) errors.push(`Baris ${index + 2}: biaya harus berupa angka >= 0.`);
+      if (!["IDR", "TRY", "USD"].includes(currencyValue)) errors.push(`Baris ${index + 2}: mata uang harus IDR, TRY, atau USD.`);
+      return { university_id: universityByName.get(universityName.toLowerCase()), name, faculty: String(row.faculty || row.Fakultas || "").trim(), level: levelValue, language: String(row.language || row.Bahasa || "Turkish").trim(), tuition_semester: tuitionValue || 0, currency: currencyValue, status: row.status || row.Status || "Aktif" };
     }).filter((record) => record.university_id && record.name);
-    if (!records.length) {
-      setError("Tidak ada data impor yang valid. Gunakan nama universitas yang sudah terdaftar.");
-      return;
-    }
-    const { error: importError } = await supabase.from("programs").insert(records);
+    setImportPreview({ records, errors });
+    setImportModalOpen(true);
+  };
+  const confirmImport = async () => {
+    if (importPreview.errors.length || !importPreview.records.length) return;
+    const { error: importError } = await supabase.from("programs").insert(importPreview.records);
     if (importError) setError(`Data jurusan tidak dapat diimpor: ${importError.message}`);
-    else { setError(""); loadPrograms(); }
+    else { setError(""); setImportModalOpen(false); setImportPreview({ records: [], errors: [] }); loadPrograms(); }
   };
   const openForm = () => {
     setForm({ university_id: universities[0]?.id || "", name: "", faculty: "", level: "S1", language: "Turkish", tuition_semester: "", currency: "TRY", status: "Aktif" });
@@ -192,10 +203,21 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
       {error && <p className="mb-4 rounded-xl bg-orange/10 px-4 py-3 text-[11px] text-orange">{error}</p>}
       <div className="flex flex-wrap justify-end gap-2">
         <input ref={importInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={importPrograms} className="hidden" />
-        <button type="button" onClick={() => importInputRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Download size={15} /> Import XLSX</button>
+        <button type="button" onClick={() => setImportModalOpen(true)} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Download size={15} /> Import XLSX</button>
         <button type="button" onClick={exportPrograms} className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><Upload size={15} /> Export XLSX</button>
         <button onClick={openForm} className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-program"><GraduationCap size={16} /> Tambah jurusan</button>
       </div>
+      {importModalOpen && (
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-navy/70 p-5">
+          <div className="w-full max-w-lg rounded-[28px] border border-line bg-white p-7 text-navy shadow-[0_25px_70px_-30px_rgba(11,13,26,0.65)] sm:p-9">
+            <div className="flex items-start justify-between gap-4"><div><p className="font-display text-2xl font-bold">Import jurusan</p><p className="mt-1 text-xs text-slate2">Unduh template atau unggah file untuk divalidasi terlebih dahulu.</p></div><button type="button" onClick={() => { setImportModalOpen(false); setImportPreview({ records: [], errors: [] }); }} className="text-2xl text-slate2" aria-label="Tutup">×</button></div>
+            <div className="mt-6 grid gap-3"><button type="button" onClick={downloadTemplate} className="rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-left text-xs font-bold transition-colors hover:border-navy">Download template `template-jurusan.xlsx`</button><input ref={importInputRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={importPrograms} className="block w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-xs" /></div>
+            {importPreview.records.length > 0 && <p className="mt-4 rounded-xl bg-lime/20 px-4 py-3 text-xs font-bold">{importPreview.records.length} baris siap diimpor.</p>}
+            {importPreview.errors.length > 0 && <div className="mt-4 max-h-40 overflow-y-auto rounded-xl bg-orange/10 px-4 py-3 text-xs text-orange"><p className="font-bold">Perbaiki data berikut:</p>{importPreview.errors.map((item) => <p key={item} className="mt-1">{item}</p>)}</div>}
+            <div className="mt-6 flex justify-end gap-2 border-t border-line pt-6"><button type="button" onClick={() => { setImportModalOpen(false); setImportPreview({ records: [], errors: [] }); }} className="rounded-full border border-line px-5 py-2.5 text-xs font-bold">Batal</button><button type="button" disabled={importPreview.errors.length > 0 || !importPreview.records.length} onClick={confirmImport} className="rounded-full bg-lime px-6 py-2.5 text-xs font-bold text-navy disabled:cursor-not-allowed disabled:opacity-50">Simpan impor</button></div>
+          </div>
+        </div>
+      )}
       {modalOpen && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-navy/70 p-5">
           <form onSubmit={saveProgram} className="w-full max-w-xl rounded-[28px] border border-line bg-white p-7 text-navy shadow-[0_25px_70px_-30px_rgba(11,13,26,0.65)] sm:p-9">
