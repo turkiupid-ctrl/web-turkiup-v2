@@ -153,6 +153,11 @@ export function UniversityDetail() {
     programs: Array.isArray(university.programs) ? university.programs : [],
   } : null;
   const [programQuery, setProgramQuery] = useState("");
+  const [universityPrograms, setUniversityPrograms] = useState([]);
+  useEffect(() => {
+    if (!supabase || !university?.id) return;
+    supabase.from("programs").select("name, faculty, tuition_semester, currency").eq("university_id", university.id).eq("status", "Aktif").order("name").then(({ data }) => setUniversityPrograms(data || []));
+  }, [university?.id]);
   const [registrationSchedules, setRegistrationSchedules] = useState([]);
   useEffect(() => {
     if (!supabase || !university?.id) return;
@@ -173,7 +178,8 @@ export function UniversityDetail() {
   }));
   const [activeIntakeId, setActiveIntakeId] = useState("");
   const activeIntake = intakes.find((intake) => intake.id === activeIntakeId) || intakes[0] || { period: "Belum tersedia", timeline: [], documents: [] };
-  const filteredPrograms = (detail?.programs || []).filter((program) => {
+  const programs = universityPrograms.length ? universityPrograms : (detail?.programs || []);
+  const filteredPrograms = programs.filter((program) => {
     const name = Array.isArray(program) ? program[0] : program.name;
     const faculty = Array.isArray(program) ? program[1] : program.faculty;
     return `${name || ""} ${faculty || ""}`.toLowerCase().includes(programQuery.toLowerCase());
