@@ -126,7 +126,7 @@ export function UniversityList() {
   const filteredUniversities = universities.filter((university) => `${university.title} ${university.type}`.toLowerCase().includes(normalizedQuery));
 
   return (
-    <main className="min-h-screen bg-paper px-5 pb-20 pt-32 text-navy sm:px-8 lg:px-12">
+    <main className="university-list-page min-h-screen bg-paper px-5 pb-20 pt-32 text-navy sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1200px]">
         <div className="max-w-3xl"><p className="font-body text-xs font-bold uppercase tracking-[0.18em] text-orange">Database kampus</p><h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-6xl">Temukan universitas yang cocok untukmu.</h1><p className="mt-5 max-w-2xl font-body text-base leading-relaxed text-slate2 sm:text-lg">Jelajahi kampus pilihan di Türkiye, mulai dari lokasi, karakter kampus, hingga gambaran program studi.</p></div>
         <label className="relative mt-8 block max-w-xl"><Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate2" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama universitas atau kota" aria-label="Cari nama universitas atau kota" className="w-full rounded-2xl border border-line bg-white py-4 pl-11 pr-4 font-body text-sm text-navy shadow-sm outline-none focus:border-navy focus:ring-2 focus:ring-lime" /></label>
