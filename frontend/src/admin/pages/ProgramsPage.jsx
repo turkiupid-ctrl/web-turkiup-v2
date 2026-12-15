@@ -154,7 +154,7 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
       faculty: form.faculty.trim(),
       level: form.level,
       language: form.language.trim(),
-      tuition_semester: Number(form.tuition_semester) || 0,
+      tuition_semester: Number(String(form.tuition_semester).replace(/\D/g, "")) || 0,
       currency: form.currency,
       status: form.status,
     }).select("id, name, faculty, level, language, tuition_semester, currency, status, university_id, universities(title, name)").single();
@@ -173,6 +173,10 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
   };
   const selectedCurrency = currencyConfig[currency] || currencyConfig.IDR;
   const formatTuition = (amount) => `${selectedCurrency.symbol}${Math.round(amount * selectedCurrency.rate).toLocaleString(selectedCurrency.locale)}`;
+  const formatInputAmount = (value) => {
+    const digits = String(value || "").replace(/\D/g, "");
+    return digits ? Number(digits).toLocaleString("id-ID") : "";
+  };
   const filtered = programs.filter((program) =>
     `${program.name} ${program.university} ${program.faculty}`.toLowerCase().includes(search.toLowerCase()) &&
     (level === "Semua" || program.level === level),
@@ -197,7 +201,7 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
               <label className="grid gap-2 text-sm font-bold">Fakultas<input value={form.faculty} onChange={(event) => setForm({ ...form, faculty: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
               <label className="grid gap-2 text-sm font-bold">Jenjang<ThemedSelect value={form.level} onChange={(value) => setForm({ ...form, level: value })} ariaLabel="Jenjang jurusan" options={["S1", "S2", "S3"].map((value) => ({ value, label: value }))} className="w-full" /></label>
               <label className="grid gap-2 text-sm font-bold">Bahasa<input value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
-              <label className="grid min-w-0 gap-2 text-sm font-bold">Biaya / semester<div className="flex min-w-0 gap-2"><input type="number" min="0" value={form.tuition_semester} onChange={(event) => setForm({ ...form, tuition_semester: event.target.value })} className="min-w-0 flex-1 rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /><ThemedSelect value={form.currency} onChange={(value) => setForm({ ...form, currency: value })} ariaLabel="Mata uang biaya per semester" options={[{ value: "IDR", label: "Rp" }, { value: "TRY", label: "₺" }, { value: "USD", label: "$" }]} className="w-20 shrink-0" /></div></label>
+              <label className="grid min-w-0 gap-2 text-sm font-bold">Biaya / semester<div className="flex min-w-0 gap-2"><input inputMode="numeric" min="0" value={formatInputAmount(form.tuition_semester)} onChange={(event) => setForm({ ...form, tuition_semester: event.target.value.replace(/\D/g, "") })} className="min-w-0 flex-1 rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /><ThemedSelect value={form.currency} onChange={(value) => setForm({ ...form, currency: value })} ariaLabel="Mata uang biaya per semester" options={[{ value: "IDR", label: "Rp" }, { value: "TRY", label: "₺" }, { value: "USD", label: "$" }]} className="w-20 shrink-0" /></div></label>
               <label className="grid min-w-0 gap-2 text-sm font-bold">Status<ThemedSelect value={form.status} onChange={(value) => setForm({ ...form, status: value })} ariaLabel="Status jurusan" options={["Aktif", "Draft"].map((value) => ({ value, label: value }))} className="w-full" /></label>
             </div>
             <div className="mt-8 flex justify-end gap-2 border-t border-line pt-6"><button type="button" onClick={() => setModalOpen(false)} className="rounded-full border border-line px-5 py-2.5 text-xs font-bold">Batal</button><button type="submit" className="rounded-full bg-lime px-6 py-2.5 text-xs font-bold text-navy">Simpan jurusan</button></div>
