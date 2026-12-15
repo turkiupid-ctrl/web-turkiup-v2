@@ -92,11 +92,15 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
     });
     setModalOpen(true);
   };
-  const uploadToR2 = async (file, folder) => {
+  const uploadToR2 = async (file, folder, namePrefix) => {
     if (!file) return "";
     if (file.size > 1024 * 1024) throw new Error("Ukuran gambar maksimal 1 MB");
     if (!file.type.startsWith("image/"))
       throw new Error("File harus berupa gambar");
+    const extension = file.name.includes(".")
+      ? file.name.slice(file.name.lastIndexOf("."))
+      : "";
+    const uploadFileName = `${namePrefix}-${form.title.trim()}${extension}`;
     const sessionResult = await supabase.auth.getSession();
     const token = sessionResult.data.session?.access_token;
     if (!token || !process.env.REACT_APP_R2_UPLOAD_URL)
@@ -106,7 +110,7 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": file.type,
-        "X-File-Name": file.name,
+        "X-File-Name": uploadFileName,
         "X-Upload-Folder": folder,
       },
       body: file,
@@ -132,8 +136,8 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
     setError("");
     try {
       const [imageUrl, logoUrl] = await Promise.all([
-        uploadToR2(imageFile, "universities/images"),
-        uploadToR2(logoFile, "universities/logos"),
+        uploadToR2(imageFile, "universities/images", "Image"),
+        uploadToR2(logoFile, "universities/logos", "Logo"),
       ]);
       const payload = universityToRow({
         ...form,
