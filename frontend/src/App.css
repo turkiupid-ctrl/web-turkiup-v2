@@ -19,11 +19,14 @@ body {
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
   cursor: pointer;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.program-themed-select:hover { border-color: #0b0d1a; }
-.program-themed-select:focus { border-color: #0b0d1a; box-shadow: 0 0 0 3px rgb(205 245 0 / 0.35); }
+.program-themed-select:focus {
+  border-color: #0b0d1a;
+  box-shadow: 0 0 0 3px rgb(205 245 0 / 0.5);
+}
+
 .program-themed-select option { background: #ffffff; color: #0b0d1a; }
 
 @keyframes marquee {
