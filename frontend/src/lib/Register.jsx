@@ -648,6 +648,12 @@ function SelectField({
   }, [open]);
 
   const choose = (option) => {
+      if (option === "") {
+        onChange({ target: { name, value: "" } });
+        setOpen(false);
+        setQuery("");
+        return;
+      }
     const optionValue = typeof option === "string" ? option : option.value;
     onChange({ target: { name, value: optionValue } });
     setOpen(false);
@@ -655,7 +661,7 @@ function SelectField({
   };
   const filteredOptions = options.filter((option) => {
     const labelValue = typeof option === "string" ? option : option.label;
-    return labelValue.toLowerCase().includes(query.toLowerCase());
+    return labelValue && labelValue.toLowerCase().includes(query.toLowerCase());
   });
 
   return (
@@ -717,7 +723,8 @@ function SelectField({
                 {typeof option === "string" ? option : option.label}
               </button>
             ))}
-            {filteredOptions.length === 0 && <p className="px-3 py-2 text-sm text-slate2">Data tidak ditemukan.</p>}
+            {loading && <p className="px-3 py-2 text-sm text-slate2">Memuat data...</p>}
+            {!loading && filteredOptions.length === 0 && <p className="px-3 py-2 text-sm text-slate2">Data tidak ditemukan.</p>}
           </div>
         )}
       </span>
