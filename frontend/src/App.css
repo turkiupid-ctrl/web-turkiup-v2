@@ -117,6 +117,11 @@ textarea:focus {
   filter: saturate(1.08);
 }
 
+.university-empty-state,
+.university-empty-page .rounded-\[28px\] {
+  animation: university-detail-rise 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .university-detail-page a,
 .university-detail-page button,
 .university-detail-page section > div > div,
