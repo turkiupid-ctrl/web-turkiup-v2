@@ -1,7 +1,53 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, GraduationCap, Search, Upload } from "lucide-react";
+import { Download, GraduationCap, Search, Upload, ChevronDown } from "lucide-react";
 import * as XLSX from "xlsx";
 import { supabase } from "../../lib/supabaseClient";
+
+function ThemedSelect({ value, onChange, options, ariaLabel, className = "" }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+  const selected = options.find((option) => option.value === value) || options[0];
+
+  useEffect(() => {
+    const close = (event) => {
+      if (!containerRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        className="flex h-full w-full items-center justify-between rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-left text-sm font-normal text-navy outline-none transition-colors hover:border-navy focus:border-navy focus:ring-2 focus:ring-lime"
+      >
+        <span className="truncate">{selected?.label}</span>
+        <ChevronDown size={16} className={`ml-2 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div role="listbox" className="absolute left-0 top-[calc(100%+6px)] z-20 w-full overflow-hidden rounded-xl border border-line bg-white p-1.5 shadow-[0_16px_35px_-18px_rgba(11,13,26,0.65)]">
+          {options.map((option) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={option.value === value}
+              key={option.value}
+              onClick={() => { onChange(option.value); setOpen(false); }}
+              className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${option.value === value ? "bg-lime font-bold text-navy" : "text-navy hover:bg-[#F8F8F3]"}`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ProgramsPage({ search, setSearch, level, setLevel }) {
   const [programs, setPrograms] = useState([]);
@@ -146,13 +192,13 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
           <form onSubmit={saveProgram} className="w-full max-w-xl rounded-[28px] border border-line bg-white p-7 text-navy shadow-[0_25px_70px_-30px_rgba(11,13,26,0.65)] sm:p-9">
             <div className="flex items-start justify-between gap-4"><div><p className="font-display text-2xl font-bold">Tambah jurusan</p><p className="mt-1 text-xs text-slate2">Tambahkan program studi dari database universitas.</p></div><button type="button" onClick={() => setModalOpen(false)} className="text-2xl text-slate2" aria-label="Tutup">×</button></div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-2 text-sm font-bold sm:col-span-2">Universitas<select value={form.university_id} onChange={(event) => setForm({ ...form, university_id: event.target.value })} className="program-themed-select w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" required><option value="">Pilih universitas</option>{universities.map((university) => <option key={university.id} value={university.id}>{university.title || university.name}</option>)}</select></label>
+              <label className="grid gap-2 text-sm font-bold sm:col-span-2">Universitas<ThemedSelect value={form.university_id} onChange={(value) => setForm({ ...form, university_id: value })} ariaLabel="Pilih universitas" options={[{ value: "", label: "Pilih universitas" }, ...universities.map((university) => ({ value: String(university.id), label: university.title || university.name }))]} className="w-full" /></label>
               <label className="grid gap-2 text-sm font-bold">Nama jurusan<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" required /></label>
               <label className="grid gap-2 text-sm font-bold">Fakultas<input value={form.faculty} onChange={(event) => setForm({ ...form, faculty: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
-              <label className="grid gap-2 text-sm font-bold">Jenjang<select value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value })} className="program-themed-select w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none"><option>S1</option><option>S2</option><option>S3</option></select></label>
+              <label className="grid gap-2 text-sm font-bold">Jenjang<ThemedSelect value={form.level} onChange={(value) => setForm({ ...form, level: value })} ariaLabel="Jenjang jurusan" options={["S1", "S2", "S3"].map((value) => ({ value, label: value }))} className="w-full" /></label>
               <label className="grid gap-2 text-sm font-bold">Bahasa<input value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value })} className="w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /></label>
-              <label className="grid min-w-0 gap-2 text-sm font-bold">Biaya / semester<div className="flex min-w-0 gap-2"><input type="number" min="0" value={form.tuition_semester} onChange={(event) => setForm({ ...form, tuition_semester: event.target.value })} className="min-w-0 flex-1 rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /><select aria-label="Mata uang biaya per semester" value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })} className="program-themed-select w-20 shrink-0 rounded-xl border border-line bg-[#F8F8F3] px-3 py-3 text-sm outline-none"><option value="IDR">Rp</option><option value="TRY">₺</option><option value="USD">$</option></select></div></label>
-              <label className="grid min-w-0 gap-2 text-sm font-bold">Status<select aria-label="Status jurusan" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className="program-themed-select w-full rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none"><option>Aktif</option><option>Draft</option></select></label>
+              <label className="grid min-w-0 gap-2 text-sm font-bold">Biaya / semester<div className="flex min-w-0 gap-2"><input type="number" min="0" value={form.tuition_semester} onChange={(event) => setForm({ ...form, tuition_semester: event.target.value })} className="min-w-0 flex-1 rounded-xl border border-line bg-[#F8F8F3] px-4 py-3 text-sm outline-none" /><ThemedSelect value={form.currency} onChange={(value) => setForm({ ...form, currency: value })} ariaLabel="Mata uang biaya per semester" options={[{ value: "IDR", label: "Rp" }, { value: "TRY", label: "₺" }, { value: "USD", label: "$" }]} className="w-20 shrink-0" /></div></label>
+              <label className="grid min-w-0 gap-2 text-sm font-bold">Status<ThemedSelect value={form.status} onChange={(value) => setForm({ ...form, status: value })} ariaLabel="Status jurusan" options={["Aktif", "Draft"].map((value) => ({ value, label: value }))} className="w-full" /></label>
             </div>
             <div className="mt-8 flex justify-end gap-2 border-t border-line pt-6"><button type="button" onClick={() => setModalOpen(false)} className="rounded-full border border-line px-5 py-2.5 text-xs font-bold">Batal</button><button type="submit" className="rounded-full bg-lime px-6 py-2.5 text-xs font-bold text-navy">Simpan jurusan</button></div>
           </form>
