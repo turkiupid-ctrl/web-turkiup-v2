@@ -4,11 +4,15 @@ create table if not exists public.schedules (
   intake text not null,
   start_date date,
   end_date date,
+  announcement_date date,
+  announcement_source text,
   documents jsonb not null default '[]'::jsonb,
   status text not null default 'Jadwal menyusul',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.schedules add column if not exists announcement_date date;
+alter table public.schedules add column if not exists announcement_source text;
 create index if not exists schedules_university_id_idx on public.schedules(university_id);
 alter table public.schedules enable row level security;
 drop policy if exists "Public can read schedules" on public.schedules;
