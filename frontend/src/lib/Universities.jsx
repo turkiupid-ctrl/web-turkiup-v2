@@ -72,6 +72,12 @@ const INTAKES = [
   },
 ];
 
+const formatDate = (value) => {
+  if (!value) return "-";
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+};
+
 const slugify = (title) => title.toLowerCase().replace(/–/g, "-").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const getDetail = (university) => DETAILS[slugify(university.title)] || {
   title: university.title,
@@ -158,9 +164,9 @@ export function UniversityDetail() {
     period: schedule.status || "Jadwal menyusul",
     closed: schedule.status === "Ditutup",
     timeline: [
-      schedule.start_date && { label: "Pendaftaran dibuka", period: schedule.start_date },
-      schedule.end_date && { label: "Pendaftaran berakhir", period: schedule.end_date },
-      schedule.announcement_date && { label: "Pengumuman hasil", period: schedule.announcement_date },
+      schedule.start_date && { label: "Pendaftaran dibuka", period: formatDate(schedule.start_date) },
+            schedule.end_date && { label: "Pendaftaran berakhir", period: formatDate(schedule.end_date) },
+            schedule.announcement_date && { label: "Pengumuman hasil", period: formatDate(schedule.announcement_date) },
       schedule.announcement_source && { label: "Sumber pengumuman", period: schedule.announcement_source },
     ].filter(Boolean),
     documents: Array.isArray(schedule.documents) ? schedule.documents : [],
