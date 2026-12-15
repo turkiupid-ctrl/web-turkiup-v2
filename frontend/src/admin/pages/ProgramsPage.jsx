@@ -1,8 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GraduationCap, Search } from "lucide-react";
-import { ADMIN_PROGRAMS } from "../data/adminMock";
+import { supabase } from "../../lib/supabaseClient";
 
 function ProgramsPage({ search, setSearch, level, setLevel }) {
+  const [programs, setPrograms] = useState([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!supabase) return;
+    supabase
+      .from("programs")
+      .select("id, name, faculty, level, language, tuition_semester, status, universities(title, name)")
+      .order("name")
+      .then(({ data, error: loadError }) => {
+        if (loadError) setError(`Data jurusan tidak dapat dimuat: ${loadError.message}`);
+        else setPrograms((data || []).map((program) => ({
+          ...program,
+          university: program.universities?.title || program.universities?.name || "-",
+          tuitionSemester: Number(program.tuition_semester) || 0,
+        })));
+      });
+  }, []);
   const [currency, setCurrency] = useState("IDR");
   const currencyConfig = {
     IDR: { symbol: "Rp", locale: "id-ID", rate: 17500 },
@@ -11,13 +28,14 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
   };
   const selectedCurrency = currencyConfig[currency] || currencyConfig.IDR;
   const formatTuition = (amount) => `${selectedCurrency.symbol}${Math.round(amount * selectedCurrency.rate).toLocaleString(selectedCurrency.locale)}`;
-  const filtered = ADMIN_PROGRAMS.filter((program) =>
+  const filtered = programs.filter((program) =>
     `${program.name} ${program.university} ${program.faculty}`.toLowerCase().includes(search.toLowerCase()) &&
     (level === "Semua" || program.level === level),
   );
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-programs-page">
+      {error && <p className="mb-4 rounded-xl bg-orange/10 px-4 py-3 text-[11px] text-orange">{error}</p>}
       <div className="flex justify-end">
         <button className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-3 text-[11px] font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5" data-testid="admin-add-program"><GraduationCap size={16} /> Tambah jurusan</button>
       </div>
