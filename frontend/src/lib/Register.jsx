@@ -627,6 +627,7 @@ function SelectField({
   onOpen,
 }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const containerRef = useRef(null);
   const selectedOption = options.find((option) =>
     typeof option === "string" ? option === value : option.value === value,
@@ -650,7 +651,12 @@ function SelectField({
     const optionValue = typeof option === "string" ? option : option.value;
     onChange({ target: { name, value: optionValue } });
     setOpen(false);
+    setQuery("");
   };
+  const filteredOptions = options.filter((option) => {
+    const labelValue = typeof option === "string" ? option : option.label;
+    return labelValue.toLowerCase().includes(query.toLowerCase());
+  });
 
   return (
     <label ref={containerRef} className="relative block">
@@ -663,6 +669,7 @@ function SelectField({
           onClick={() => {
             if (!disabled) {
               onOpen?.();
+                        setQuery("");
               setOpen((current) => !current);
             }
           }}
@@ -681,6 +688,14 @@ function SelectField({
             role="listbox"
             className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg"
           >
+            <input
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={`Cari ${label.toLowerCase()}...`}
+              className="mb-1.5 w-full rounded-lg border border-line bg-[#F8F8F3] px-3 py-2.5 text-sm text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime"
+              onClick={(event) => event.stopPropagation()}
+            />
             <button
               type="button"
               role="option"
@@ -690,7 +705,7 @@ function SelectField({
             >
               {placeholder}
             </button>
-            {options.map((option) => (
+            {filteredOptions.map((option) => (
               <button
                 key={option}
                 type="button"
@@ -702,6 +717,7 @@ function SelectField({
                 {typeof option === "string" ? option : option.label}
               </button>
             ))}
+            {filteredOptions.length === 0 && <p className="px-3 py-2 text-sm text-slate2">Data tidak ditemukan.</p>}
           </div>
         )}
       </span>
