@@ -147,7 +147,24 @@ export function UniversityDetail() {
     programs: Array.isArray(university.programs) ? university.programs : [],
   } : null;
   const [programQuery, setProgramQuery] = useState("");
-  const intakes = Array.isArray(detail?.intakes) ? detail.intakes : [];
+  const [registrationSchedules, setRegistrationSchedules] = useState([]);
+  useEffect(() => {
+    if (!supabase || !university?.id) return;
+    supabase.from("schedules").select("id, intake, start_date, end_date, announcement_date, announcement_source, documents, status").eq("university_id", university.id).order("start_date").then(({ data }) => setRegistrationSchedules(data || []));
+  }, [university?.id]);
+  const intakes = registrationSchedules.map((schedule) => ({
+    id: String(schedule.id),
+    label: schedule.intake || "Jadwal pendaftaran",
+    period: schedule.status || "Jadwal menyusul",
+    closed: schedule.status === "Ditutup",
+    timeline: [
+      schedule.start_date && { label: "Pendaftaran dibuka", period: schedule.start_date },
+      schedule.end_date && { label: "Pendaftaran berakhir", period: schedule.end_date },
+      schedule.announcement_date && { label: "Pengumuman hasil", period: schedule.announcement_date },
+      schedule.announcement_source && { label: "Sumber pengumuman", period: schedule.announcement_source },
+    ].filter(Boolean),
+    documents: Array.isArray(schedule.documents) ? schedule.documents : [],
+  }));
   const [activeIntakeId, setActiveIntakeId] = useState("");
   const activeIntake = intakes.find((intake) => intake.id === activeIntakeId) || intakes[0] || { period: "Belum tersedia", timeline: [], documents: [] };
   const filteredPrograms = (detail?.programs || []).filter((program) => {
