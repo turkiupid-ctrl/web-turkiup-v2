@@ -120,7 +120,7 @@ export default function PortalLayout({
           <button
             type="button"
             onClick={handleExitPortal}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-bold text-slate2 transition-colors hover:border-navy hover:text-navy"
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-orange/30 bg-orange/10 px-4 py-2 text-xs font-bold text-orange transition-colors hover:border-orange hover:bg-orange/20"
           >
             <LogOut size={14} />
             Keluar Portal
@@ -202,7 +202,7 @@ export default function PortalLayout({
               <button
                 type="button"
                 onClick={handleExitPortal}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 text-xs font-bold text-slate2"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-orange/30 bg-orange/10 px-4 py-2.5 text-xs font-bold text-orange transition-colors hover:border-orange hover:bg-orange/20"
               >
                 <LogOut size={14} />
                 Keluar Portal
