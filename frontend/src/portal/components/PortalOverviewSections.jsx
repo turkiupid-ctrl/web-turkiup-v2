@@ -285,6 +285,9 @@ export function ProfileSection({ profile, onSaveProfile }) {
 
   const inputCls =
     "mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-sm font-medium text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime";
+  const phoneValue = String(form.phone || "");
+  const phoneCode = phoneValue.startsWith("+") ? phoneValue.match(/^\+\d{1,3}/)?.[0] || "+62" : "62";
+  const phoneNumber = phoneValue.startsWith(phoneCode) ? phoneValue.slice(phoneCode.length) : phoneValue.replace(/^\+/, "");
 
   return (
     <section className="rounded-3xl border border-line bg-white p-6 sm:p-8">
@@ -329,13 +332,16 @@ export function ProfileSection({ profile, onSaveProfile }) {
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">No. WhatsApp</span>
-              <input
-                type="tel"
-                value={form.phone}
-                onChange={(e) => updateField("phone", e.target.value)}
-                placeholder="62-81234567890"
-                className={inputCls}
-              />
+              <div className="mt-2 flex gap-2">
+                <span className="flex h-[46px] w-[72px] shrink-0 items-center justify-center rounded-xl border border-line bg-white px-3 text-sm font-medium text-navy">{phoneCode}</span>
+                <input
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => updateField("phone", `${phoneCode}${e.target.value.replace(/\D/g, "")}`)}
+                  placeholder="81234567890"
+                  className="mt-0 min-w-0 w-full rounded-xl border border-line bg-paper px-4 py-3 text-sm font-medium text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime"
+                />
+              </div>
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">Email</span>
