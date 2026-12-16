@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { ChevronDown, Search } from "lucide-react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -271,6 +272,9 @@ export function DashboardSection({
 export function ProfileSection({ profile, onSaveProfile }) {
   const [form, setForm] = useState(profile);
   const [saved, setSaved] = useState(false);
+  const [phoneCodeOpen, setPhoneCodeOpen] = useState(false);
+  const [phoneCodeSearch, setPhoneCodeSearch] = useState("");
+  const phoneCodes = [["+62", "Indonesia"], ["+90", "Turki"], ["+60", "Malaysia"], ["+65", "Singapura"], ["+673", "Brunei"], ["+66", "Thailand"], ["+63", "Filipina"], ["+84", "Vietnam"], ["+81", "Jepang"], ["+82", "Korea Selatan"], ["+86", "China"], ["+91", "India"], ["+966", "Arab Saudi"], ["+971", "Uni Emirat Arab"], ["+974", "Qatar"], ["+61", "Australia"], ["+64", "Selandia Baru"], ["+1", "Amerika Serikat / Kanada"], ["+44", "Inggris"], ["+49", "Jerman"]];
 
   const updateField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -288,6 +292,7 @@ export function ProfileSection({ profile, onSaveProfile }) {
   const phoneValue = String(form.phone || "");
   const phoneCode = phoneValue.startsWith("+") ? phoneValue.match(/^\+\d{1,3}/)?.[0] || "+62" : "62";
   const phoneNumber = phoneValue.startsWith(phoneCode) ? phoneValue.slice(phoneCode.length) : phoneValue.replace(/^\+/, "");
+  const filteredPhoneCodes = phoneCodes.filter(([code, country]) => `${code} ${country}`.toLowerCase().includes(phoneCodeSearch.toLowerCase()));
 
   return (
     <section className="rounded-3xl border border-line bg-white p-6 sm:p-8">
@@ -333,7 +338,12 @@ export function ProfileSection({ profile, onSaveProfile }) {
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">No. WhatsApp</span>
               <div className="mt-2 flex gap-2">
-                <span className="flex h-[46px] w-[72px] shrink-0 items-center justify-center rounded-xl border border-line bg-white px-3 text-sm font-medium text-navy">{phoneCode}</span>
+                <div className="relative w-[96px] shrink-0">
+                  <button type="button" onClick={() => setPhoneCodeOpen((open) => !open)} className="flex h-[46px] w-full items-center justify-between rounded-xl border border-line bg-white px-3 text-sm font-medium text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime">
+                    {phoneCode} <ChevronDown size={15} className="text-slate2" />
+                  </button>
+                  {phoneCodeOpen && <div className="absolute left-0 top-full z-20 mt-1 w-56 rounded-xl border border-line bg-white p-2 shadow-xl"><div className="relative"><Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate2" /><input autoFocus value={phoneCodeSearch} onChange={(event) => setPhoneCodeSearch(event.target.value)} placeholder="Cari negara..." className="w-full rounded-lg border border-line bg-paper px-3 py-2 pl-9 text-xs text-navy outline-none focus:border-navy" /></div><div className="mt-1 max-h-40 overflow-y-auto">{filteredPhoneCodes.map(([code, country]) => <button type="button" key={code} onClick={() => { updateField("phone", `${code}${phoneNumber}`); setPhoneCodeOpen(false); setPhoneCodeSearch(""); }} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-navy hover:bg-mint"><span>{code}</span><span className="ml-2 truncate text-slate2">{country}</span></button>)}</div></div>}
+                </div>
                 <input
                   type="tel"
                   value={phoneNumber}
