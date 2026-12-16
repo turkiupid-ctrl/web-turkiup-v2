@@ -8,6 +8,8 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   FileText,
   Megaphone,
@@ -23,11 +25,12 @@ import { PORTAL_PROMOS, TEST_VOLUMES } from "../data/portalMock";
 const DAYS_HEADER = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const countryOptions = ["Indonesia", "Turki", "Malaysia", "Singapura", "Brunei", "Thailand", "Filipina", "Vietnam", "Jepang", "Korea Selatan", "China", "India", "Arab Saudi", "Uni Emirat Arab", "Qatar", "Australia", "Selandia Baru", "Amerika Serikat", "Kanada", "Inggris", "Jerman", "Belanda", "Perancis", "Italia", "Spanyol", "Rusia", "Ukraina", "Mesir", "Afrika Selatan", "Timor-Leste", "Lainnya"];
 
-function buildDecemberGrid() {
-  // December 2026 starts on Tuesday (index 2) and has 31 days
+function buildMonthGrid(year, month) {
   const cells = [];
-  for (let i = 0; i < 2; i += 1) cells.push(null);
-  for (let d = 1; d <= 31; d += 1) cells.push(d);
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  for (let i = 0; i < firstDay; i += 1) cells.push(null);
+  for (let day = 1; day <= daysInMonth; day += 1) cells.push(day);
   return cells;
 }
 
@@ -59,7 +62,7 @@ export function DashboardSection({
         .slice(0, 4),
     [campuses],
   );
-  const calendarCells = useMemo(() => buildDecemberGrid(), []);
+  const calendarCells = useMemo(() => buildMonthGrid(2026, 11), []);
   const deadlineDays = useMemo(() => {
     const map = {};
     campuses.forEach((c) => {
@@ -739,9 +742,25 @@ export function AptitudeTestSection({
   );
 }
 
-export function CalendarSection({ campuses, reminders, onToggleReminder }) {
-  const calendarCells = useMemo(() => buildDecemberGrid(), []);
+export function CalendarSection({ campuses, reminders, onToggleReminder, loading = false, error = "" }) {
+  const [calendarDate, setCalendarDate] = useState(() => {
+    const today = new Date();
+    return new Date(today.getFullYear(), today.getMonth(), 1);
+  });
   const [selectedDay, setSelectedDay] = useState(null);
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const currentMonth = today.getMonth();
+  const calendarYear = calendarDate.getFullYear();
+  const calendarMonth = calendarDate.getMonth();
+  const calendarCells = useMemo(
+    () => buildMonthGrid(calendarYear, calendarMonth),
+    [calendarYear, calendarMonth],
+  );
+  const monthLabel = calendarDate.toLocaleDateString("id-ID", {
+    month: "long",
+    year: "numeric",
+  });
 
   const openCampuses = useMemo(
     () => campuses.filter((c) => c.status === "Sedang Buka" || c.status === "Segera Tutup"),
@@ -756,7 +775,7 @@ export function CalendarSection({ campuses, reminders, onToggleReminder }) {
         { date: c.closeDate, type: "Tutup" },
       ].forEach(({ date, type }) => {
         const d = new Date(date);
-        if (d.getMonth() === 11 && d.getFullYear() === 2026) {
+        if (d.getMonth() === calendarMonth && d.getFullYear() === calendarYear) {
           const day = d.getDate();
           map[day] = map[day] || [];
           map[day].push({ campus: c.name, type });
@@ -764,20 +783,69 @@ export function CalendarSection({ campuses, reminders, onToggleReminder }) {
       });
     });
     return map;
-  }, [campuses]);
+  }, [campuses, calendarMonth, calendarYear]);
+
+  if (loading) {
+    return <div className="rounded-3xl border border-line bg-white p-8 text-sm text-slate2">Memuat jadwal kalender...</div>;
+  }
+
+  if (error) {
+    return <div className="rounded-3xl border border-orange/30 bg-white p-8 text-sm text-orange">{error}</div>;
+  }
 
   return (
     <div className="space-y-6">
-      {/* Calendar + Timeline */}
+      {/* Calendar + Timeline */}}
       <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
         <section className="rounded-3xl border border-line bg-white p-6">
-          <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime text-navy">
-              <CalendarDays size={20} />
-            </span>
-            <div>
-              <h2 className="font-display text-xl font-bold">Kalender Pendaftaran — Desember 2026</h2>
-              <p className="text-xs text-slate2">Klik tanggal bertanda untuk melihat agenda kampus</p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-lime text-navy">
+                <CalendarDays size={20} />
+              </span>
+              <div>
+                <h2 className="font-display text-xl font-bold capitalize">Kalender Pendaftaran — {monthLabel}</h2>
+                <p className="text-xs text-slate2">Klik tanggal bertanda untuk melihat agenda kampus</p>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setCalendarDate(new Date(calendarYear, calendarMonth - 1, 1));
+                  setSelectedDay(null);
+                }}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-navy hover:bg-paper"
+                aria-label="Lihat bulan sebelumnya"
+                title="Bulan sebelumnya"
+              >
+                <ChevronLeft size={17} />
+              </button>
+              {(calendarYear !== currentYear || calendarMonth !== currentMonth) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCalendarDate(new Date(currentYear, currentMonth, 1));
+                    setSelectedDay(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-2 text-xs font-bold text-navy transition-colors hover:border-navy hover:bg-paper"
+                  aria-label="Kembali ke bulan ini"
+                >
+                  Bulan ini
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setCalendarDate(new Date(calendarYear, calendarMonth + 1, 1));
+                  setSelectedDay(null);
+                }}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-navy hover:bg-paper"
+                aria-label="Lihat bulan selanjutnya"
+                title="Bulan selanjutnya"
+              >
+                <ChevronRight size={17} />
+              </button>
             </div>
           </div>
 
@@ -815,7 +883,7 @@ export function CalendarSection({ campuses, reminders, onToggleReminder }) {
 
           {selectedDay && (
             <div className="mt-4 rounded-2xl bg-paper p-4">
-              <p className="text-xs font-bold text-navy">Agenda {selectedDay} Desember 2026</p>
+              <p className="text-xs font-bold capitalize text-navy">Agenda {selectedDay} {monthLabel}</p>
               {(eventsByDay[selectedDay] || []).length > 0 ? (
                 <ul className="mt-2 space-y-1.5">
                   {eventsByDay[selectedDay].map((ev, i) => (

@@ -30,6 +30,9 @@ export default function UserPortal() {
   const [compareCampusIds, setCompareCampusIds] = useState(["ankara", "metu", "sakarya"]);
   const [compareMajorIds, setCompareMajorIds] = useState(["med-ankara", "ce-metu", "eng-sakarya"]);
   const [serviceHistory, setServiceHistory] = useState(INITIAL_SERVICE_HISTORY);
+  const [campuses, setCampuses] = useState([]);
+  const [calendarLoading, setCalendarLoading] = useState(true);
+  const [calendarError, setCalendarError] = useState("");
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -60,6 +63,57 @@ export default function UserPortal() {
 
   useEffect(() => {
     document.title = "Portal Siswa | TurkiUp";
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadCalendar = async () => {
+      if (!supabase) {
+        if (active) {
+          setCalendarLoading(false);
+          setCalendarError("Database belum tersedia.");
+        }
+        return;
+      }
+      const { data, error } = await supabase
+        .from("schedules")
+        .select("id, intake, start_date, end_date, announcement_date, documents, status, universities(id, title, name, slug, city, type, logo_url)")
+        .order("start_date", { ascending: true });
+      if (!active) return;
+      if (error) {
+        setCalendarError(`Jadwal tidak dapat dimuat: ${error.message}`);
+        setCalendarLoading(false);
+        return;
+      }
+      setCampuses((data || []).map((schedule) => {
+        const university = schedule.universities || {};
+        const openDate = schedule.start_date || null;
+        const closeDate = schedule.end_date || null;
+        const announcementDate = schedule.announcement_date || null;
+        const now = new Date();
+        const start = openDate ? new Date(openDate) : null;
+        const end = closeDate ? new Date(closeDate) : null;
+        const rawStatus = schedule.status || (start && now < start ? "Segera dibuka" : end && now > end ? "Ditutup" : "Sedang buka");
+        const status = rawStatus === "Sedang buka" ? "Sedang Buka" : rawStatus === "Segera dibuka" ? "Segera Buka" : rawStatus;
+        return {
+          id: String(schedule.id),
+          universityId: university.id,
+          name: university.title || university.name || "Universitas",
+          slug: university.slug,
+          city: university.city || "-",
+          type: university.type || "-",
+          logo: university.logo || university.logo_url || "",
+          openDate,
+          closeDate,
+          announcementDate,
+          status,
+          documents: Array.isArray(schedule.documents) ? schedule.documents : [],
+        };
+      }));
+      setCalendarLoading(false);
+    };
+    loadCalendar();
+    return () => { active = false; };
   }, []);
 
   const handleToggleReminder = (campusId) => {
@@ -199,9 +253,11 @@ export default function UserPortal() {
 
       {activeMenu === "kalender" && (
         <CalendarSection
-          campuses={PORTAL_CAMPUSES}
+          campuses={campuses}
           reminders={reminders}
           onToggleReminder={handleToggleReminder}
+          loading={calendarLoading}
+          error={calendarError}
         />
       )}
 
