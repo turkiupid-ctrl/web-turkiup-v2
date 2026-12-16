@@ -21,6 +21,7 @@ import {
 import { PORTAL_PROMOS, TEST_VOLUMES } from "../data/portalMock";
 
 const DAYS_HEADER = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const countryOptions = ["Indonesia", "Turki", "Malaysia", "Singapura", "Brunei", "Thailand", "Filipina", "Vietnam", "Jepang", "Korea Selatan", "China", "India", "Arab Saudi", "Uni Emirat Arab", "Qatar", "Australia", "Selandia Baru", "Amerika Serikat", "Kanada", "Inggris", "Jerman", "Belanda", "Perancis", "Italia", "Spanyol", "Rusia", "Ukraina", "Mesir", "Afrika Selatan", "Timor-Leste", "Lainnya"];
 
 function buildDecemberGrid() {
   // December 2026 starts on Tuesday (index 2) and has 31 days
@@ -274,6 +275,7 @@ export function ProfileSection({ profile, onSaveProfile }) {
   const [saved, setSaved] = useState(false);
   const [phoneCodeOpen, setPhoneCodeOpen] = useState(false);
   const [phoneCodeSearch, setPhoneCodeSearch] = useState("");
+  const [countryOpen, setCountryOpen] = useState(false);
   const phoneCodes = [["+62", "Indonesia"], ["+90", "Turki"], ["+60", "Malaysia"], ["+65", "Singapura"], ["+673", "Brunei"], ["+66", "Thailand"], ["+63", "Filipina"], ["+84", "Vietnam"], ["+81", "Jepang"], ["+82", "Korea Selatan"], ["+86", "China"], ["+91", "India"], ["+966", "Arab Saudi"], ["+971", "Uni Emirat Arab"], ["+974", "Qatar"], ["+61", "Australia"], ["+64", "Selandia Baru"], ["+1", "Amerika Serikat / Kanada"], ["+44", "Inggris"], ["+49", "Jerman"]];
 
   const updateField = (key, value) => {
@@ -363,15 +365,24 @@ export function ProfileSection({ profile, onSaveProfile }) {
                 className={inputCls}
               />
             </label>
-            <label className="block">
+            <label className="relative block">
               <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">Negara</span>
-              <input
-                type="text"
-                value={form.country}
-                onChange={(e) => updateField("country", e.target.value)}
-                placeholder="Indonesia"
-                className={inputCls}
-              />
+              <div className="relative mt-2">
+                <Search size={16} className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-slate2" />
+                <input
+                  type="text"
+                  value={form.country || ""}
+                  onChange={(e) => updateField("country", e.target.value)}
+                  onFocus={() => setCountryOpen(true)}
+                  onBlur={() => setTimeout(() => setCountryOpen(false), 150)}
+                  placeholder="Cari negara..."
+                  autoComplete="off"
+                  role="combobox"
+                  aria-label="Pilih negara"
+                  className={`${inputCls} !mt-0 pl-11 pr-12`}
+                />
+                {countryOpen && <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-xl border border-line bg-white py-1 shadow-xl">{countryOptions.filter((country) => country.toLowerCase().includes(String(form.country || "").toLowerCase())).map((country) => <button type="button" key={country} onMouseDown={() => { updateField("country", country); setCountryOpen(false); }} className="block w-full px-4 py-2 text-left text-sm text-navy hover:bg-paper">{country}</button>)}</div>}
+              </div>
             </label>
             <label className="block sm:col-span-2">
               <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">Alamat Lengkap</span>
