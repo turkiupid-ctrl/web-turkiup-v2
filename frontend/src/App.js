@@ -84,15 +84,33 @@ function ProtectedPortal() {
       navigate("/login", { replace: true });
       return undefined;
     }
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
-      if (!data.session) navigate("/login", { replace: true });
-      else setSession(data.session);
+      if (!data.session) {
+        navigate("/login", { replace: true });
+        setChecking(false);
+        return;
+      }
+      const { data: staffProfile } = await supabase.from("staff").select("id").eq("auth_user_id", data.session.user.id).maybeSingle();
+      if (staffProfile) {
+        navigate("/admin", { replace: true });
+        setChecking(false);
+        return;
+      }
+      setSession(data.session);
       setChecking(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!nextSession) navigate("/login", { replace: true });
-      else setSession(nextSession);
+    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+      if (!nextSession) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      const { data: staffProfile } = await supabase.from("staff").select("id").eq("auth_user_id", nextSession.user.id).maybeSingle();
+      if (staffProfile) {
+        navigate("/admin", { replace: true });
+        return;
+      }
+      setSession(nextSession);
     });
     return () => {
       active = false;
