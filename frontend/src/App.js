@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate, useParams } from "react-router-dom";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import "@/App.css";
@@ -27,6 +27,7 @@ import { UniversityList, UniversityDetail } from "./lib/Universities";
 import LoginPage from "./pages/LoginPage";
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import UserPortal from "./portal/pages/UserPortal";
+import { supabase } from "./lib/supabaseClient";
 import TesMinatLandingPage from "./tes-minat-bakat/pages/TesMinatLandingPage";
 import TesMinatQuizPage from "./tes-minat-bakat/pages/TesMinatQuizPage";
 import TesMinatResultPage from "./tes-minat-bakat/pages/TesMinatResultPage";
@@ -72,6 +73,37 @@ const Home = () => {
   );
 };
 
+function ProtectedPortal() {
+  const navigate = useNavigate();
+  const [checking, setChecking] = useState(true);
+  const [session, setSession] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!supabase) {
+      navigate("/login", { replace: true });
+      return undefined;
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (!data.session) navigate("/login", { replace: true });
+      else setSession(data.session);
+      setChecking(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!nextSession) navigate("/login", { replace: true });
+      else setSession(nextSession);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [navigate]);
+
+  if (checking || !session) return <main className="grid min-h-screen place-items-center bg-paper text-sm text-slate2">Memeriksa sesi...</main>;
+  return <UserPortal />;
+}
+
 function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
@@ -98,7 +130,7 @@ function AppShell() {
         <Route path="/universitas/:slug" element={<UniversityDetail />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/invoice/:invoiceId" element={<InvoiceVerificationPage />} />
-        <Route path="/portal" element={<UserPortal />} />
+        <Route path="/portal" element={<ProtectedPortal />} />
         <Route path="/tes-minat-bakat" element={<TesMinatLandingPage />} />
         <Route path="/tes-minat-bakat/test" element={<TesMinatQuizPage />} />
         <Route path="/tes-minat-bakat/result" element={<TesMinatResultPage />} />

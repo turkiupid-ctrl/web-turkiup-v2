@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../../lib/supabaseClient";
 import {
   BellRing,
   Building2,
@@ -53,8 +54,9 @@ export default function PortalLayout({
     setDrawerOpen(false);
   };
 
-  const handleExitPortal = () => {
+  const handleExitPortal = async () => {
     setDrawerOpen(false);
+    if (supabase) await supabase.auth.signOut();
     navigate("/");
   };
 
