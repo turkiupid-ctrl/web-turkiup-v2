@@ -15,7 +15,6 @@ import {
   ServiceHistorySection,
 } from "../components/PortalExploreSections";
 import {
-  INITIAL_PROFILE,
   INITIAL_SERVICE_HISTORY,
   INITIAL_TEST_HISTORY,
   PORTAL_CAMPUSES,
@@ -24,7 +23,7 @@ import {
 
 export default function UserPortal() {
   const [activeMenu, setActiveMenu] = useState("dashboard");
-  const [profile, setProfile] = useState(INITIAL_PROFILE);
+  const [profile, setProfile] = useState({});
   const [testQuota, setTestQuota] = useState(1);
   const [testHistory, setTestHistory] = useState(INITIAL_TEST_HISTORY);
   const [reminders, setReminders] = useState(["ankara", "metu"]);
@@ -39,16 +38,20 @@ export default function UserPortal() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || !active) return;
       const { data } = await supabase.from("users").select("*").eq("auth_user_id", user.id).maybeSingle();
-      if (!active || !data) return;
+      if (!active) return;
+      if (!data) {
+        setProfile({ name: user.user_metadata?.name || user.email?.split("@")[0] || "-", email: user.email || "-" });
+        return;
+      }
       setProfile((current) => ({
         ...current,
         ...data,
-        name: data.name || user.user_metadata?.name || user.email?.split("@")[0] || current.name,
-        email: data.email || user.email || current.email,
-        postalCode: data.postal_code || current.postalCode,
-        schoolCity: data.school_city || current.schoolCity,
-        educationStatus: data.education_status || current.educationStatus,
-        sourceOther: data.other_source || current.sourceOther,
+        name: data.name || user.user_metadata?.name || user.email?.split("@")[0] || "-",
+        email: data.email || user.email || "-",
+        postalCode: data.postal_code || "-",
+        schoolCity: data.school_city || "-",
+        educationStatus: data.education_status || "-",
+        sourceOther: data.other_source || "-", 
       }));
     };
     loadProfile();

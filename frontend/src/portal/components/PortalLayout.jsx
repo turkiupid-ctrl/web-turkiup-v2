@@ -44,9 +44,9 @@ export default function PortalLayout({
   const navigate = useNavigate();
   const currentMenu = PORTAL_MENUS.find((item) => item.id === activeMenu) || PORTAL_MENUS[0];
   const bottomMenus = BOTTOM_NAV_IDS.map((id) => PORTAL_MENUS.find((item) => item.id === id)).filter(Boolean);
-  const displayName = profile.name || profile.fullName || "Raka Pratama";
-  const displayLevel = profile.level || profile.targetLevel || "S1";
-  const displayIntake = profile.intake || profile.targetIntake || "Fall 2027";
+  const displayName = profile.name || profile.fullName || "-";
+  const displayLevel = profile.level || profile.targetLevel || "-";
+  const displayIntake = profile.intake || profile.targetIntake || "-";
   const avatarSrc = profile.gender === "Perempuan" ? "/images/av_woman1.webp" : "/images/av_man1.webp";
 
   const handleSelect = (id) => {
