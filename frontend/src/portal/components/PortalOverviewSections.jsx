@@ -795,7 +795,7 @@ export function CalendarSection({ campuses, reminders, onToggleReminder, loading
 
   return (
     <div className="space-y-6">
-      {/* Calendar + Timeline */}}
+      {/* Calendar + Timeline */}
       <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
         <section className="rounded-3xl border border-line bg-white p-6">
           <div className="flex items-start justify-between gap-3">

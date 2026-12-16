@@ -20,8 +20,13 @@ import {
   PORTAL_CAMPUSES,
 } from "../data/portalMock";
 
+const PORTAL_MENU_STORAGE_KEY = "turkiup.portal.activeMenu";
+
 export default function UserPortal() {
-  const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [activeMenu, setActiveMenu] = useState(() => {
+    const savedMenu = window.localStorage.getItem(PORTAL_MENU_STORAGE_KEY);
+    return savedMenu || "dashboard";
+  });
   const [profile, setProfile] = useState({});
   const [testQuota, setTestQuota] = useState(1);
   const [testHistory, setTestHistory] = useState(INITIAL_TEST_HISTORY);
@@ -70,6 +75,10 @@ export default function UserPortal() {
   useEffect(() => {
     document.title = "Portal Siswa | TurkiUp";
   }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(PORTAL_MENU_STORAGE_KEY, activeMenu);
+  }, [activeMenu]);
 
   useEffect(() => {
     let active = true;
