@@ -19,6 +19,7 @@ import { Logo } from "../components/landing/Logo";
 import { Eyebrow, Reveal } from "../components/landing/Reveal";
 import { Squiggle } from "../components/landing/Learn";
 import { WA_URL } from "../data/content";
+import { supabase } from "../lib/supabaseClient";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -28,12 +29,13 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     document.title = "Masuk Akun Siswa | TurkiUp";
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setNotice("");
@@ -46,11 +48,25 @@ export default function LoginPage() {
       setError("Kata sandi minimal 6 karakter.");
       return;
     }
+    if (!supabase) {
+      setError("Layanan login belum terhubung. Silakan hubungi admin TurkiUp.");
+      return;
+    }
 
-    setNotice("Berhasil masuk — mengarahkan ke Tes Minat Bakat...");
-    setTimeout(() => {
-      navigate("/tes-minat-bakat");
-    }, 650);
+    setLoading(true);
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    setLoading(false);
+    if (authError) {
+      setError(authError.message === "Invalid login credentials"
+        ? "Email atau kata sandi tidak sesuai."
+        : `Login gagal: ${authError.message}`);
+      return;
+    }
+    setNotice("Berhasil masuk — mengarahkan ke portal siswa...");
+    setTimeout(() => navigate("/portal"), 400);
   };
 
   return (
@@ -215,11 +231,23 @@ export default function LoginPage() {
                     </label>
                     <button
                       type="button"
-                      onClick={() =>
-                        setNotice(
-                          "Hubungi tim TurkiUp atau gunakan fitur reset kata sandi saat autentikasi backend aktif."
-                        )
-                      }
+                      onClick={async () => {
+                                              setError("");
+                                              setNotice("");
+                                              if (!email.trim() || !email.includes("@")) {
+                                                setError("Masukkan email terlebih dahulu untuk reset kata sandi.");
+                                                return;
+                                              }
+                                              if (!supabase) {
+                                                setError("Layanan autentikasi belum terhubung.");
+                                                return;
+                                              }
+                                              const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+                                                redirectTo: `${window.location.origin}/login`,
+                                              });
+                                              if (resetError) setError(`Reset kata sandi gagal: ${resetError.message}`);
+                                              else setNotice("Tautan reset kata sandi telah dikirim ke email kamu.");
+                                            }}
                       data-testid="login-forgot-btn"
                       className="font-body text-xs font-semibold text-orange transition-colors duration-300 hover:text-navy"
                     >
@@ -271,10 +299,11 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   data-testid="login-submit-btn"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-7 py-3.5 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"
+                  disabled={loading}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-7 py-3.5 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Masuk Sekarang
-                  <ArrowRight size={16} />
+                  {loading ? "Memeriksa..." : "Masuk Sekarang"}
+                  {!loading && <ArrowRight size={16} />}
                 </button>
               </form>
               </div>
