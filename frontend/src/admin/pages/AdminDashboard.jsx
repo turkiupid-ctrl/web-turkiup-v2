@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import { Activity, Bell, Building2, CalendarDays, ChevronDown, Copy, Download, ExternalLink, FileText, GraduationCap, LayoutDashboard, Link, LogOut, Map, Menu, MessageSquareQuote, QrCode, ReceiptText, Search, Settings, ShieldCheck, Tags, UserPlus, Users, WalletCards, Wrench, X } from "lucide-react";
 import { ADMIN_ACTIVITY, ADMIN_NAV, ADMIN_SCHEDULES, ADMIN_STATS, ADMIN_UNIVERSITIES } from "../data/adminMock";
 import ShortlinkPage from "./ShortlinkPage";
@@ -114,8 +115,7 @@ export default function AdminDashboard() {
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
-  if (!supabase) return <AdminAuthGate onAuthenticated={setAdminSession} configError="Supabase belum dikonfigurasi. Periksa REACT_APP_SUPABASE_URL dan REACT_APP_SUPABASE_ANON_KEY." />;
-  if (!adminSession) return <AdminAuthGate onAuthenticated={setAdminSession} />;
+  if (!supabase || !adminSession) return <Navigate to="/admin/login" replace />;
   const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
     `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
     (universityType === "Semua" || university.type === universityType),

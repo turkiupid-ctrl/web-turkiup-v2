@@ -25,6 +25,7 @@ import Majors from "./lib/Majors";
 import SchedulePage from "./lib/SchedulePage";
 import { UniversityList, UniversityDetail } from "./lib/Universities";
 import LoginPage from "./pages/LoginPage";
+import AdminLoginPage from "./pages/AdminLoginPage";
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import UserPortal from "./portal/pages/UserPortal";
 import { supabase } from "./lib/supabaseClient";
@@ -125,12 +126,13 @@ function ProtectedPortal() {
 function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
+  const isAdminLogin = pathname === "/admin/login";
   const isPortal = pathname.startsWith("/portal");
   const isTesMinat = pathname.startsWith("/tes-minat-bakat");
   const isRegister = pathname === "/register";
   const isLogin = pathname === "/login";
   const isServices = pathname === "/layanan";
-  const hideChrome = isAdmin || isPortal || isTesMinat || isRegister || isLogin;
+  const hideChrome = isAdmin || isAdminLogin || isPortal || isTesMinat || isRegister || isLogin;
 
   return (
     <div className="grain overflow-x-clip bg-paper">
@@ -146,6 +148,7 @@ function AppShell() {
         <Route path="/jadwal" element={<SchedulePage />} />
         <Route path="/universitas" element={<UniversityList />} />
         <Route path="/universitas/:slug" element={<UniversityDetail />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/invoice/:invoiceId" element={<InvoiceVerificationPage />} />
         <Route path="/portal" element={<ProtectedPortal />} />
