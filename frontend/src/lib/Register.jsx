@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronDown, Search, UserPlus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "./supabaseClient";
 
 const INITIAL_FORM = {
   name: "",
@@ -751,6 +752,10 @@ function RegionField({ label, name, value, options, onChange, disabled, loading 
 export default function Register() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [submitted, setSubmitted] = useState(false);
+  const [registrationLoading, setRegistrationLoading] = useState(false);
+  const [registrationError, setRegistrationError] = useState("");
+  const [temporaryPassword, setTemporaryPassword] = useState("");
+  const navigate = useNavigate();
   const [regions, setRegions] = useState({ provinces: [], cities: [], districts: [], villages: [] });
   const [regionLoading, setRegionLoading] = useState("");
   const [regionError, setRegionError] = useState("");
@@ -836,9 +841,37 @@ export default function Register() {
     setForm((current) => ({ ...current, village: value }));
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     setSubmitted(true);
+    setRegistrationError("");
+    if (!formReady || !supabase) {
+      if (!supabase) setRegistrationError("Layanan pendaftaran belum terhubung. Silakan hubungi admin TurkiUp.");
+      return;
+    }
+    setRegistrationLoading(true);
+    const password = "TurkiUp2025";
+    try {
+      const { data: authData, error: authError } = await supabase.functions.invoke("create-user", {
+        body: {
+          ...form,
+          action: "create",
+          password,
+          phone: `${form.phoneCode || "+62"}${form.phone}`,
+          postal_code: form.postalCode,
+          school_city: form.schoolCity,
+          education_status: form.educationStatus,
+          other_source: form.sourceOther,
+        },
+      });
+      if (authError || authData?.error) throw new Error(authData?.error || authError?.message || "Pendaftaran gagal");
+      setTemporaryPassword(authData.password || password);
+      setSubmitted(false);
+    } catch (error) {
+      setRegistrationError(error.message);
+    } finally {
+      setRegistrationLoading(false);
+    }
   };
   const locationFieldsReady =
     form.country === "Indonesia"
@@ -1216,12 +1249,20 @@ export default function Register() {
             )}
             <button
               type="submit"
-              disabled={!formReady}
+              disabled={!formReady || registrationLoading}
               className="mt-8 w-full rounded-full bg-navy px-6 py-4 font-body text-sm font-bold text-lime transition-transform duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Buat Akun TurkiUp
+              {registrationLoading ? "Membuat akun..." : "Buat Akun TurkiUp"}
             </button>
-            {submitted && (
+            {registrationError && <p className="mt-4 rounded-xl bg-orange/10 p-4 text-center text-sm font-bold text-orange">{registrationError}</p>}
+            {temporaryPassword && (
+              <div className="mt-4 rounded-xl bg-mint p-4 text-center text-sm text-navy">
+                <p className="font-bold">Akun berhasil dibuat.</p>
+                <p className="mt-1">Password sementara: <strong>{temporaryPassword}</strong></p>
+                <button type="button" onClick={() => navigate("/login")} className="mt-3 rounded-full bg-navy px-4 py-2 text-xs font-bold text-lime">Masuk ke akun</button>
+              </div>
+            )}
+            {submitted && !temporaryPassword && (
               <p className="mt-4 rounded-xl bg-mint p-4 text-center text-sm font-bold text-navy">
                 Data berhasil dikirim. Tim TurkiUp akan menghubungi kamu segera.
               </p>

@@ -73,9 +73,31 @@ Deno.serve(async (request) => {
 
   const { data: authResult, error: authError } = await adminClient.auth.admin.createUser({ email, password, email_confirm: true });
   if (authError || !authResult.user) return json({ error: authError?.message ?? "Gagal membuat user Auth" }, 400);
-  const profile = { ...payload };
-  delete profile.action; delete profile.password; delete profile.auth_user_id; delete profile.database_id;
-  profile.email = email; profile.auth_user_id = authResult.user.id; profile.must_reset_password = true;
+  const profile = {
+    name: payload.name,
+    gender: payload.gender,
+    phone: payload.phone,
+    email,
+    country: payload.country || "Indonesia",
+    address: payload.address,
+    province: payload.province,
+    city: payload.city,
+    district: payload.district,
+    village: payload.village,
+    rt: payload.rt,
+    rw: payload.rw,
+    postal_code: payload.postal_code,
+    school: payload.school,
+    school_city: payload.school_city,
+    education_status: payload.education_status,
+    intake: payload.intake,
+    level: payload.level,
+    source: payload.source,
+    other_source: payload.other_source,
+    status: "Aktif",
+    auth_user_id: authResult.user.id,
+    must_reset_password: true,
+  };
   const { data: created, error: profileError } = await adminClient.from("users").insert(profile).select().single();
   if (profileError) {
     await adminClient.auth.admin.deleteUser(authResult.user.id);
