@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   BellRing,
   Building2,
@@ -7,6 +7,7 @@ import {
   Columns3,
   History,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageCircle,
   ShoppingBag,
@@ -39,6 +40,7 @@ export default function PortalLayout({
   children,
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const navigate = useNavigate();
   const currentMenu = PORTAL_MENUS.find((item) => item.id === activeMenu) || PORTAL_MENUS[0];
   const bottomMenus = BOTTOM_NAV_IDS.map((id) => PORTAL_MENUS.find((item) => item.id === id)).filter(Boolean);
   const displayName = profile.name || profile.fullName || "Raka Pratama";
@@ -49,6 +51,11 @@ export default function PortalLayout({
   const handleSelect = (id) => {
     setActiveMenu(id);
     setDrawerOpen(false);
+  };
+
+  const handleExitPortal = () => {
+    setDrawerOpen(false);
+    navigate("/");
   };
 
   return (
@@ -110,12 +117,14 @@ export default function PortalLayout({
             <MessageCircle size={16} />
             Konsultasi WhatsApp
           </a>
-          <Link
-            to="/"
-            className="block rounded-full border border-line px-4 py-2 text-center text-xs font-bold text-slate2 transition-colors hover:border-navy hover:text-navy"
+          <button
+            type="button"
+            onClick={handleExitPortal}
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-bold text-slate2 transition-colors hover:border-navy hover:text-navy"
           >
-            Kembali ke Beranda
-          </Link>
+            <LogOut size={14} />
+            Keluar Portal
+          </button>
         </div>
       </aside>
 
@@ -190,12 +199,14 @@ export default function PortalLayout({
                 <MessageCircle size={16} />
                 Konsultasi WhatsApp
               </a>
-              <Link
-                to="/"
-                className="block rounded-full border border-line px-4 py-2.5 text-center text-xs font-bold text-slate2"
+              <button
+                type="button"
+                onClick={handleExitPortal}
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 text-xs font-bold text-slate2"
               >
-                Kembali ke Beranda
-              </Link>
+                <LogOut size={14} />
+                Keluar Portal
+              </button>
             </div>
           </aside>
         </div>
