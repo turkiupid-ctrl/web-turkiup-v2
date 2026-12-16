@@ -17,7 +17,6 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { PORTAL_SERVICES } from "../data/portalMock";
 import { WA_URL } from "../../data/content";
 
 export function CampusesMajorsSection({
@@ -29,6 +28,8 @@ export function CampusesMajorsSection({
   onToggleCompareCampus,
   compareMajorIds,
   onToggleCompareMajor,
+  loading = false,
+  error = "",
 }) {
   const [tab, setTab] = useState("kampus");
   const [query, setQuery] = useState("");
@@ -63,6 +64,14 @@ export function CampusesMajorsSection({
     if (res && !res.ok) setLimitNotice(res.message);
     else setLimitNotice("");
   };
+
+  if (loading) {
+    return <div className="rounded-3xl border border-line bg-white p-8 text-sm text-slate2">Memuat data kampus dan jurusan...</div>;
+  }
+
+  if (error) {
+    return <div className="rounded-3xl border border-orange/30 bg-white p-8 text-sm text-orange">{error}</div>;
+  }
 
   return (
     <div className="space-y-6">
@@ -994,7 +1003,7 @@ export function ReminderSection({ campuses, reminders, onToggleReminder }) {
   );
 }
 
-export function OrderServiceSection({ onCreateOrder, onGoToHistory }) {
+export function OrderServiceSection({ services, loading = false, error = "", onCreateOrder, onGoToHistory }) {
   const [selectedService, setSelectedService] = useState(null);
   const [note, setNote] = useState("");
   const [orderedId, setOrderedId] = useState("");
@@ -1007,6 +1016,14 @@ export function OrderServiceSection({ onCreateOrder, onGoToHistory }) {
     setSelectedService(null);
     setNote("");
   };
+
+  if (loading) {
+    return <div className="rounded-3xl border border-line bg-white p-8 text-sm text-slate2">Memuat layanan...</div>;
+  }
+
+  if (error) {
+    return <div className="rounded-3xl border border-orange/30 bg-white p-8 text-sm text-orange">{error}</div>;
+  }
 
   return (
     <div className="space-y-6">
@@ -1037,7 +1054,7 @@ export function OrderServiceSection({ onCreateOrder, onGoToHistory }) {
       )}
 
       <div className="grid gap-5 md:grid-cols-2">
-        {PORTAL_SERVICES.map((service) => (
+        {services.map((service) => (
           <article
             key={service.id}
             className="flex flex-col justify-between rounded-3xl border border-line bg-white p-6"

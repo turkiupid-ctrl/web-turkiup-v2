@@ -18,7 +18,6 @@ import {
   INITIAL_SERVICE_HISTORY,
   INITIAL_TEST_HISTORY,
   PORTAL_CAMPUSES,
-  PORTAL_MAJORS,
 } from "../data/portalMock";
 
 export default function UserPortal() {
@@ -31,6 +30,13 @@ export default function UserPortal() {
   const [compareMajorIds, setCompareMajorIds] = useState(["med-ankara", "ce-metu", "eng-sakarya"]);
   const [serviceHistory, setServiceHistory] = useState(INITIAL_SERVICE_HISTORY);
   const [campuses, setCampuses] = useState([]);
+  const [directoryCampuses, setDirectoryCampuses] = useState([]);
+  const [directoryMajors, setDirectoryMajors] = useState([]);
+  const [directoryLoading, setDirectoryLoading] = useState(true);
+  const [directoryError, setDirectoryError] = useState("");
+  const [services, setServices] = useState([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [servicesError, setServicesError] = useState("");
   const [calendarLoading, setCalendarLoading] = useState(true);
   const [calendarError, setCalendarError] = useState("");
 
@@ -63,6 +69,89 @@ export default function UserPortal() {
 
   useEffect(() => {
     document.title = "Portal Siswa | TurkiUp";
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadServices = async () => {
+      if (!supabase) {
+        if (active) {
+          setServicesLoading(false);
+          setServicesError("Database belum tersedia.");
+        }
+        return;
+      }
+      const { data, error } = await supabase
+        .from("services")
+        .select("id, name, price, note, features, status, created_at")
+        .eq("status", "Aktif")
+        .order("created_at", { ascending: false });
+      if (!active) return;
+      if (error) {
+        setServicesError(`Layanan tidak dapat dimuat: ${error.message}`);
+        setServicesLoading(false);
+        return;
+      }
+      setServices((data || []).map((service) => ({
+        ...service,
+        category: "Layanan TurkiUp",
+        desc: service.note || "Layanan pendampingan TurkiUp.",
+        estimate: "Hubungi kami",
+      })));
+      setServicesLoading(false);
+    };
+    loadServices();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadDirectory = async () => {
+      if (!supabase) {
+        if (active) {
+          setDirectoryLoading(false);
+          setDirectoryError("Database belum tersedia.");
+        }
+        return;
+      }
+      const [{ data: universities, error: universitiesError }, { data: programs, error: programsError }] = await Promise.all([
+        supabase.from("universities").select("id, slug, title, name, city, type, logo_url, turkey_ranking, status").eq("status", "Aktif").order("title"),
+        supabase.from("programs").select("id, university_id, name, faculty, level, language, tuition_semester, currency, status, universities(title, name)").eq("status", "Aktif").order("name"),
+      ]);
+      if (!active) return;
+      if (universitiesError || programsError) {
+        setDirectoryError(`Data kampus dan jurusan tidak dapat dimuat: ${(universitiesError || programsError).message}`);
+        setDirectoryLoading(false);
+        return;
+      }
+      const campusRows = (universities || []).map((university) => ({
+        id: String(university.id),
+        name: university.title || university.name || "Universitas",
+        slug: university.slug,
+        city: university.city || "-",
+        type: university.type || "-",
+        logo: university.logo_url || "",
+        turkeyRank: university.turkey_ranking || "Belum tersedia",
+        livingCostMonthly: 0,
+      }));
+      const campusById = Object.fromEntries(campusRows.map((campus) => [String(campus.id), campus]));
+      const majorRows = (programs || []).map((program) => ({
+        id: String(program.id),
+        name: program.name,
+        faculty: program.faculty || "-",
+        university: program.universities?.title || program.universities?.name || campusById[String(program.university_id)]?.name || "-",
+        campusId: String(program.university_id),
+        level: program.level || "-",
+        language: program.language || "-",
+        tuition: `${program.currency || "TRY"} ${Number(program.tuition_semester || 0).toLocaleString("id-ID")} / semester`,
+        tuitionNum: Number(program.tuition_semester || 0),
+      }));
+      setDirectoryCampuses(campusRows);
+      setDirectoryMajors(majorRows);
+      setDirectoryLoading(false);
+    };
+    loadDirectory();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -263,21 +352,23 @@ export default function UserPortal() {
 
       {activeMenu === "kampus" && (
         <CampusesMajorsSection
-          campuses={PORTAL_CAMPUSES}
-          majors={PORTAL_MAJORS}
+          campuses={directoryCampuses}
+          majors={directoryMajors}
           reminders={reminders}
           onToggleReminder={handleToggleReminder}
           compareCampusIds={compareCampusIds}
           onToggleCompareCampus={handleToggleCompareCampus}
           compareMajorIds={compareMajorIds}
           onToggleCompareMajor={handleToggleCompareMajor}
+          loading={directoryLoading}
+          error={directoryError}
         />
       )}
 
       {activeMenu === "bandingkan" && (
         <ComparisonSection
-          campuses={PORTAL_CAMPUSES}
-          majors={PORTAL_MAJORS}
+          campuses={directoryCampuses}
+          majors={directoryMajors}
           compareCampusIds={compareCampusIds}
           compareMajorIds={compareMajorIds}
           onUpdateCompareSlot={handleUpdateCompareSlot}
@@ -294,6 +385,9 @@ export default function UserPortal() {
 
       {activeMenu === "order" && (
         <OrderServiceSection
+          services={services}
+          loading={servicesLoading}
+          error={servicesError}
           onCreateOrder={handleCreateOrder}
           onGoToHistory={() => setActiveMenu("riwayat")}
         />
