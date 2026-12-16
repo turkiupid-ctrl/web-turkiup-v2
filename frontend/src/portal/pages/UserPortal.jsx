@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import PortalLayout from "../components/PortalLayout";
+import { supabase } from "../../lib/supabaseClient";
 import {
   AptitudeTestSection,
   CalendarSection,
@@ -30,6 +31,29 @@ export default function UserPortal() {
   const [compareCampusIds, setCompareCampusIds] = useState(["ankara", "metu", "sakarya"]);
   const [compareMajorIds, setCompareMajorIds] = useState(["med-ankara", "ce-metu", "eng-sakarya"]);
   const [serviceHistory, setServiceHistory] = useState(INITIAL_SERVICE_HISTORY);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let active = true;
+    const loadProfile = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || !active) return;
+      const { data } = await supabase.from("users").select("*").eq("auth_user_id", user.id).maybeSingle();
+      if (!active || !data) return;
+      setProfile((current) => ({
+        ...current,
+        ...data,
+        name: data.name || user.user_metadata?.name || user.email?.split("@")[0] || current.name,
+        email: data.email || user.email || current.email,
+        postalCode: data.postal_code || current.postalCode,
+        schoolCity: data.school_city || current.schoolCity,
+        educationStatus: data.education_status || current.educationStatus,
+        sourceOther: data.other_source || current.sourceOther,
+      }));
+    };
+    loadProfile();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     document.title = "Portal Siswa | TurkiUp";
