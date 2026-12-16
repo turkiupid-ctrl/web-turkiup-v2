@@ -48,11 +48,26 @@ Deno.serve(async (request) => {
       if (listError) return json({ error: listError.message }, 400);
       authUserId = authUsers.users.find((user) => user.email?.toLowerCase() === email)?.id ?? "";
     }
-    if (!authUserId) return json({ error: "User Auth tidak ditemukan. Buat akun Auth terlebih dahulu." }, 400);
-    const { error } = await adminClient.auth.admin.updateUserById(authUserId, { password });
-    if (error) return json({ error: error.message }, 400);
-    if (payload.database_id) await adminClient.from("users").update({ must_reset_password: true }).eq("id", payload.database_id);
-    if (payload.database_id) await adminClient.from("users").update({ auth_user_id: authUserId, must_reset_password: true }).eq("id", payload.database_id);
+    if (!authUserId) {
+      const { data: createdAuth, error: createAuthError } = await adminClient.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+      });
+      if (createAuthError || !createdAuth.user) {
+        return json({ error: createAuthError?.message ?? "Gagal membuat akun Auth" }, 400);
+      }
+      authUserId = createdAuth.user.id;
+    } else {
+      const { error } = await adminClient.auth.admin.updateUserById(authUserId, { password });
+      if (error) return json({ error: error.message }, 400);
+    }
+    if (payload.database_id) {
+      const { error: linkError } = await adminClient.from("users")
+        .update({ auth_user_id: authUserId, must_reset_password: true })
+        .eq("id", payload.database_id);
+      if (linkError) return json({ error: linkError.message }, 400);
+    }
     return json({ password, auth_user_id: authUserId, reset: true });
   }
 
