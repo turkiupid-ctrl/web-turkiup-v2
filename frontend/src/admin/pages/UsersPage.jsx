@@ -25,6 +25,8 @@ function normalizeUser(user) {
     city: user.city || "",
     joined: user.joined || (user.created_at ? new Date(user.created_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"),
     status: user.status || "Aktif",
+    authUserId: user.auth_user_id || "",
+    mustResetPassword: user.must_reset_password !== false,
   };
 }
 
@@ -176,6 +178,13 @@ function UsersPage() {
     const value = event.target.value.trim();
     setEmailError(value && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? "Format email belum valid. Contoh: nama@email.com" : "");
   };
+  const createAuthUser = async (payload) => {
+    const { data, error } = await supabase.functions.invoke("create-user", { body: payload });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    return data;
+  };
+
   const createUser = async (event) => {
     event.preventDefault();
     if (!newUser.name.trim() || !newUser.phone.trim() || !newUser.email.trim()) return;
@@ -189,14 +198,15 @@ function UsersPage() {
       }
       const result = editingUserId
         ? await supabase.from("users").update(payload).eq("id", editingUserId).select().single()
-        : await supabase.from("users").insert(payload).select().single();
+        : await createAuthUser({ ...payload, password: "TurkiUp2025" });
       if (result.error) {
         setUsersError(`User tidak dapat disimpan: ${result.error.message}`);
         return;
       }
+      const savedUser = editingUserId ? result.data : result.user;
       setUsers((items) => editingUserId
-        ? items.map((user) => user.databaseId === editingUserId ? normalizeUser(result.data) : user)
-        : [normalizeUser(result.data), ...items]);
+        ? items.map((user) => user.databaseId === editingUserId ? normalizeUser(savedUser) : user)
+        : [normalizeUser(savedUser), ...items]);
       setNewUser(emptyNewUser);
       setEditingUserId(null);
       setShowAddUser(false);
@@ -204,6 +214,25 @@ function UsersPage() {
       setIsSavingUser(false);
     }
   };
+  const resetUserPassword = async (user) => {
+    if (!supabase || !window.confirm(`Reset password ${user.name} ke password default?`)) return;
+    setUsersError("");
+    try {
+      const data = await createAuthUser({
+        action: "reset",
+        email: user.email,
+        auth_user_id: user.authUserId,
+        database_id: user.databaseId,
+      });
+      setUsers((items) => items.map((item) => item.databaseId === user.databaseId
+        ? { ...item, authUserId: data.auth_user_id || item.authUserId, mustResetPassword: true }
+        : item));
+      window.alert(`Password sementara untuk ${user.email}: ${data.password}`);
+    } catch (error) {
+      setUsersError(`Password user tidak dapat direset: ${error.message}`);
+    }
+  };
+
   const countryOptions = ["Indonesia", "Turki", "Malaysia", "Singapura", "Brunei", "Thailand", "Filipina", "Vietnam", "Jepang", "Korea Selatan", "China", "India", "Arab Saudi", "Uni Emirat Arab", "Qatar", "Australia", "Selandia Baru", "Amerika Serikat", "Kanada", "Inggris", "Jerman", "Belanda", "Perancis", "Italia", "Spanyol", "Rusia", "Ukraina", "Mesir", "Afrika Selatan", "Lainnya"];
   const formSections = [
     { title: "Data utama", description: "Informasi kontak dan alamat tempat tinggal.", fields: [["name", "Nama Lengkap", "Nama lengkap", "text", true, null, "sm:col-span-2"], ["gender", "Jenis Kelamin", "Pilih jenis kelamin", "gender", true, ["Laki-laki", "Perempuan"]], ["phone", "No. WhatsApp", "81234567890", "phone", true], ["email", "Email", "nama@email.com", "email", true], ["country", "Negara", "Cari negara...", "country", true, countryOptions], ["address", "Alamat Lengkap", "Jalan, nomor rumah, RT/RW", "text", true, null, "sm:col-span-2"], ["province", "Provinsi", "Pilih provinsi", "select", true], ["city", "Kota/Kabupaten", "Pilih kota/kabupaten", "select", true], ["district", "Kecamatan", "Pilih kecamatan", "select", true], ["village", "Kelurahan/Desa", "Masukkan kelurahan/desa", "text", false], ["rt", "RT (opsional)", "Contoh: 001", "text", false], ["rw", "RW (opsional)", "Contoh: 002", "text", false], ["postalCode", "Kode Pos (opsional)", "Contoh: 40123", "text", false]] },
@@ -220,7 +249,7 @@ function UsersPage() {
       <section className="mt-6 rounded-[24px] border border-line bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-orange">Database pengguna</p><h2 className="mt-1 font-display text-[19px] font-bold">Daftar user</h2></div><div className="flex flex-col gap-2 sm:flex-row"><label className="flex items-center gap-2 rounded-full border border-line bg-[#F8F8F3] px-4 py-2.5 sm:w-72"><Search size={15} className="text-slate2" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama, email, atau ID..." className="min-w-0 flex-1 bg-transparent text-[10px] outline-none placeholder:text-slate2" aria-label="Cari user" data-testid="user-search" /></label></div></div>
         {usersError && <p className="mt-4 rounded-xl bg-orange/10 px-4 py-3 text-[11px] text-orange">{usersError}</p>}
-        <div className="mt-5 overflow-x-auto">{usersLoading ? <p className="py-10 text-center text-[11px] text-slate2">Memuat data user...</p> : <><table className="w-full min-w-[860px] text-left"><thead><tr className="border-b border-line text-[9px] uppercase tracking-[0.12em] text-slate2"><th className="pb-3 font-bold">Pengguna</th><th className="pb-3 font-bold">Email</th><th className="pb-3 font-bold">No. WA</th><th className="pb-3 font-bold">Kota</th><th className="pb-3 font-bold">Bergabung</th><th className="pb-3 text-right font-bold">Aksi</th></tr></thead><tbody className="divide-y divide-line">{filteredUsers.map((user) => <tr key={user.id} className="text-[10px]"><td className="py-4"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-navy font-bold text-[9px] text-lime">{user.name.split(' ').map((word) => word[0]).slice(0, 2).join('')}</span><div><p className="font-bold text-[11px]">{user.name}</p><p className="mt-0.5 text-[9px] text-slate2">{user.id}</p></div></div></td><td className="py-4 text-slate2">{user.email}</td><td className="py-4 font-bold text-slate2">{`${user.phoneCode || "+62"}${user.phone}`}</td><td className="py-4 text-slate2">{user.city}</td><td className="py-4 text-slate2">{user.joined}</td><td className="py-4 text-right"><div className="flex justify-end gap-1"><button type="button" onClick={() => setSelectedUser(user)} className="inline-flex items-center justify-center rounded-full border border-line p-2 text-navy transition-colors hover:border-navy hover:bg-paper" aria-label={`Lihat profil ${user.name}`}><Users size={13} /></button><button className="inline-flex items-center justify-center rounded-full border border-line p-2 text-navy transition-colors hover:border-navy hover:bg-paper" aria-label={`Reset password ${user.name}`}><ShieldCheck size={13} /></button></div></td></tr>)}</tbody></table>{filteredUsers.length === 0 && <p className="py-10 text-center text-[11px] text-slate2">User tidak ditemukan.</p>}</>}</div>
+        <div className="mt-5 overflow-x-auto">{usersLoading ? <p className="py-10 text-center text-[11px] text-slate2">Memuat data user...</p> : <><table className="w-full min-w-[860px] text-left"><thead><tr className="border-b border-line text-[9px] uppercase tracking-[0.12em] text-slate2"><th className="pb-3 font-bold">Pengguna</th><th className="pb-3 font-bold">Email</th><th className="pb-3 font-bold">No. WA</th><th className="pb-3 font-bold">Kota</th><th className="pb-3 font-bold">Bergabung</th><th className="pb-3 text-right font-bold">Aksi</th></tr></thead><tbody className="divide-y divide-line">{filteredUsers.map((user) => <tr key={user.id} className="text-[10px]"><td className="py-4"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-navy font-bold text-[9px] text-lime">{user.name.split(' ').map((word) => word[0]).slice(0, 2).join('')}</span><div><p className="font-bold text-[11px]">{user.name}</p><p className="mt-0.5 text-[9px] text-slate2">{user.id}</p></div></div></td><td className="py-4 text-slate2">{user.email}</td><td className="py-4 font-bold text-slate2">{`${user.phoneCode || "+62"}${user.phone}`}</td><td className="py-4 text-slate2">{user.city}</td><td className="py-4 text-slate2">{user.joined}</td><td className="py-4 text-right"><div className="flex justify-end gap-1"><button type="button" onClick={() => setSelectedUser(user)} className="inline-flex items-center justify-center rounded-full border border-line p-2 text-navy transition-colors hover:border-navy hover:bg-paper" aria-label={`Lihat profil ${user.name}`}><Users size={13} /></button><button type="button" onClick={() => resetUserPassword(user)} className="inline-flex items-center justify-center rounded-full border border-line p-2 text-navy transition-colors hover:border-navy hover:bg-paper" aria-label={`Reset password ${user.name}`}><ShieldCheck size={13} /></button></div></td></tr>)}</tbody></table>{filteredUsers.length === 0 && <p className="py-10 text-center text-[11px] text-slate2">User tidak ditemukan.</p>}</>}</div>
       </section>
       {selectedUser && <div className="fixed inset-0 z-50 grid place-items-center bg-navy/60 p-4" role="dialog" aria-modal="true" aria-label={`Profil ${selectedUser.name}`}><div data-lenis-prevent onWheel={(event) => event.stopPropagation()} onTouchMove={(event) => event.stopPropagation()} className="max-h-[90vh] w-full max-w-4xl touch-pan-y overflow-y-auto overscroll-contain rounded-[28px] border border-line bg-white p-5 shadow-[0_20px_60px_-35px_rgba(11,13,26,0.5)] scrollbar-none sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-orange">Profil user</p><h2 className="mt-1 font-display text-2xl font-bold">{selectedUser.name}</h2></div><div className="flex items-center gap-2"><button type="button" onClick={() => { setEditingUserId(selectedUser.databaseId); setNewUser((current) => ({ ...current, ...selectedUser })); setSelectedUser(null); setShowAddUser(true); }} className="rounded-full bg-navy px-4 py-2 text-[10px] font-bold text-lime">Edit</button><button type="button" onClick={() => setSelectedUser(null)} className="grid h-9 w-9 place-items-center rounded-full border border-line text-lg" aria-label="Tutup profil"><X size={17} /></button></div></div><section className="mt-6"><div className="mt-6 grid gap-5 sm:grid-cols-2">{[["Nama Lengkap", selectedUser.name, "sm:col-span-2"], ["Jenis Kelamin", selectedUser.gender], ["No. WhatsApp", `${selectedUser.phoneCode || "+62"}${selectedUser.phone}`], ["Email", selectedUser.email], ["Negara", selectedUser.country], ["Alamat Lengkap", selectedUser.address, "sm:col-span-2"], ["Provinsi", selectedUser.province], ["Kota/Kabupaten", selectedUser.city], ["Kecamatan", selectedUser.district], ["Kelurahan/Desa", selectedUser.village], ["RT", selectedUser.rt], ["RW", selectedUser.rw], ["Kode Pos", selectedUser.postalCode]].map(([label, value, span]) => <div key={label} className={`rounded-xl border border-line bg-white px-4 py-3 ${span || ""}`}><p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate2">{label}</p><p className="mt-1 text-sm font-bold text-navy">{value || "-"}</p></div>)}</div></section><section className="mt-10 border-t border-line pt-8"><div className="mt-6 grid gap-5 sm:grid-cols-2">{[["Nama Sekolah/Universitas", selectedUser.school, "sm:col-span-2"], ["Kota Sekolah/Universitas", selectedUser.schoolCity], ["Status Pendidikan", selectedUser.educationStatus], ["Target Intake", selectedUser.intake], ["Jenjang", selectedUser.level], ["Tau TurkiUp dari mana?", selectedUser.source], ["Sumber lainnya", selectedUser.otherSource]].map(([label, value, span]) => <div key={label} className={`rounded-xl border border-line bg-white px-4 py-3 ${span || ""}`}><p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate2">{label}</p><p className="mt-1 text-sm font-bold text-navy">{value || "-"}</p></div>)}</div></section></div></div>}
     </main>
