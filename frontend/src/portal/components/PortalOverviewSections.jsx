@@ -295,8 +295,13 @@ export function ProfileSection({ profile, onSaveProfile }) {
   const inputCls =
     "mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-sm font-medium text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime";
   const phoneValue = String(form.phone || "");
-  const phoneCode = phoneValue.startsWith("+") ? phoneValue.match(/^\+\d{1,3}/)?.[0] || "+62" : "62";
-  const phoneNumber = phoneValue.startsWith(phoneCode) ? phoneValue.slice(phoneCode.length) : phoneValue.replace(/^\+/, "");
+  const normalizedPhone = phoneValue.startsWith("+") ? phoneValue : `+${phoneValue}`;
+  const phoneCode = [...phoneCodes]
+    .sort((a, b) => b[0].length - a[0].length)
+    .find(([code]) => normalizedPhone.startsWith(code))?.[0] || "+62";
+  const phoneNumber = normalizedPhone.startsWith(phoneCode)
+    ? normalizedPhone.slice(phoneCode.length)
+    : normalizedPhone.replace(/^\+/, "");
   const filteredPhoneCodes = phoneCodes.filter(([code, country]) => `${code} ${country}`.toLowerCase().includes(phoneCodeSearch.toLowerCase()));
 
   return (
