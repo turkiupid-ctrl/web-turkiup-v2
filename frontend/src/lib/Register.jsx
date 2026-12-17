@@ -724,28 +724,51 @@ function SelectField({
   );
 }
 
-const REGIONAL_API_BASE = "https://api-services.sumopod.com";
-const REGIONAL_API_KEY = process.env.REACT_APP_REGIONAL_API_KEY || "";
 
-function toOptions(payload) {
-  const items = Array.isArray(payload) ? payload : payload?.data;
-  return Array.isArray(items)
-    ? items.map((item) => ({ label: item.nama, value: item.kode })).filter((item) => item.label && item.value)
-    : [];
-}
+function RegionField({ label, name, value, onChange, disabled, parentCode }) {
+  const [query, setQuery] = useState(value || "");
+  const [options, setOptions] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-function RegionField({ label, name, value, options, onChange, disabled, loading }) {
+  useEffect(() => setQuery(value || ""), [value]);
+  useEffect(() => {
+    if (!supabase || disabled || query.trim().length < 3 || (name !== "province" && !parentCode)) {
+      setOptions([]);
+      return undefined;
+    }
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      let request = supabase.from("regions").select("code, name").eq("level", name === "province" ? "province" : name === "city" ? "city" : "district").ilike("name", `%${query.trim()}%`).order("name").limit(10);
+      if (parentCode) request = request.eq("parent_code", parentCode);
+      const { data } = await request;
+      setOptions(data || []);
+      setLoading(false);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query, name, parentCode, disabled]);
+
   return (
-    <SelectField
-      label={label}
-      name={name}
-      value={value}
-      onChange={onChange}
-      options={options}
-      placeholder={disabled ? "Pilih wilayah sebelumnya" : "Pilih..."}
-      disabled={disabled}
-      loading={loading}
-    />
+    <label className="relative block">
+      <span className="font-body text-sm font-bold text-navy">{label}</span>
+      <div className="relative mt-2">
+        <input
+          value={query}
+          disabled={disabled}
+          onChange={(event) => { setQuery(event.target.value); onChange({ target: { name, value: toTitleCase(event.target.value), code: "" } }); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          placeholder={disabled ? "Pilih wilayah sebelumnya" : "Ketik minimal 3 karakter..."}
+          autoComplete="off"
+          className={`${inputClass} !mt-0 ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+        />
+        {open && !disabled && query.trim().length >= 3 && (loading || options.length > 0) && (
+          <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg">
+            {loading ? <p className="px-3 py-2 text-sm text-slate2">Mencari...</p> : options.map((option) => <button key={option.code} type="button" onMouseDown={() => { setQuery(option.name); onChange({ target: { name, value: option.name, code: option.code } }); setOpen(false); }} className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-mint">{option.name}</button>)}
+          </div>
+        )}
+      </div>
+    </label>
   );
 }
 
@@ -756,10 +779,7 @@ export default function Register() {
   const [registrationError, setRegistrationError] = useState("");
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const navigate = useNavigate();
-  const [regions, setRegions] = useState({ provinces: [], cities: [], districts: [], villages: [] });
-  const [regionLoading, setRegionLoading] = useState("");
-  const [regionError, setRegionError] = useState("");
-  const regionRequestRef = useRef(0);
+  const [regionCodes, setRegionCodes] = useState({ province: "", city: "", district: "" });
   const update = (event) => {
     const { name, value, type, checked } = event.target;
     const nextValue = type === "checkbox" ? checked : value;
@@ -769,71 +789,20 @@ export default function Register() {
     }));
   };
 
-  const fetchRegions = async (path, key, showError = true) => {
-    const requestId = regionRequestRef.current + 1;
-    regionRequestRef.current = requestId;
-    setRegionLoading(key);
-    setRegionError("");
-    try {
-      const response = await fetch(`${REGIONAL_API_BASE}${path}`, {
-        headers: { "x-api-key": REGIONAL_API_KEY },
-      });
-      if (!response.ok) throw new Error(`Regional API error (${response.status})`);
-      const payload = await response.json();
-      if (requestId === regionRequestRef.current) {
-        setRegions((current) => ({ ...current, [key]: toOptions(payload) }));
-      }
-    } catch (error) {
-      if (showError && requestId === regionRequestRef.current) {
-        setRegionError("Data wilayah belum dapat dimuat. Silakan coba lagi.");
-      }
-    } finally {
-      if (requestId === regionRequestRef.current) setRegionLoading("");
-    }
-  };
-
   useEffect(() => {
-    regionRequestRef.current += 1;
-    setRegions({ provinces: [], cities: [], districts: [], villages: [] });
-    setRegionError("");
-    setRegionLoading("");
-    setForm((current) => ({
-      ...current,
-      province: "",
-      city: "",
-      district: "",
-    }));
+    setRegionCodes({ province: "", city: "", district: "" });
+    setForm((current) => ({ ...current, province: "", city: "", district: "" }));
   }, [form.country]);
-
-  useEffect(() => {
-    if (form.country === "Indonesia" && !regions.provinces.length && !regionLoading) {
-      fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces", false);
-    }
-  }, [form.country]);
-
-  useEffect(() => {
-    if (form.country === "Indonesia" && form.province) {
-      fetchRegions(`/api/v1/wilayah/provinsi/${form.province}/kota?per_page=100`, "cities");
-    }
-  }, [form.country, form.province]);
-
-  useEffect(() => {
-    if (form.country === "Indonesia" && form.city) {
-      fetchRegions(`/api/v1/wilayah/kota/${form.city}/kecamatan?per_page=100`, "districts");
-    }
-  }, [form.country, form.city]);
 
   const updateRegion = (event) => {
-    const { name, value } = event.target;
+    const { name, value, code } = event.target;
     const resets = {
       province: { city: "", district: "", village: "" },
       city: { district: "", village: "" },
       district: { village: "" },
     };
     setForm((current) => ({ ...current, [name]: value, ...(resets[name] || {}) }));
-    if (name === "province") setRegions((current) => ({ ...current, cities: [], districts: [], villages: [] }));
-    if (name === "city") setRegions((current) => ({ ...current, districts: [], villages: [] }));
-    if (name === "district") setRegions((current) => ({ ...current, villages: [] }));
+    setRegionCodes((current) => ({ ...current, [name]: code || "", ...(name === "province" ? { city: "", district: "" } : name === "city" ? { district: "" } : {}) }));
   };
 
   const updateVillage = (event) => {
@@ -977,11 +946,6 @@ export default function Register() {
                 Informasi kontak dan alamat tempat tinggal.
               </p>
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                {regionError && (
-                  <p className="sm:col-span-2 rounded-xl bg-orange/10 px-4 py-3 text-sm text-navy">
-                    {regionError}
-                  </p>
-                )}
                 <div className="sm:col-span-2">
                   <Field
                     label="Nama"
@@ -1023,42 +987,23 @@ export default function Register() {
                       label="Provinsi"
                       name="province"
                       value={form.province}
-                      options={regions.provinces}
                       onChange={updateRegion}
-                      onOpen={() => {
-                        if (!regions.provinces.length && !regionLoading) {
-                          fetchRegions("/api/v1/wilayah/provinsi?per_page=100", "provinces");
-                        }
-                      }}
-                      loading={regionLoading === "provinces"}
                     />
                     <RegionField
                       label="Kota/Kabupaten"
                       name="city"
                       value={form.city}
-                      options={regions.cities}
                       onChange={updateRegion}
-                      disabled={!form.province}
-                                            onOpen={() => {
-                                              if (form.province && !regions.cities.length && !regionLoading) {
-                                                fetchRegions(`/api/v1/wilayah/provinsi/${form.province}/kota?per_page=100`, "cities");
-                                              }
-                                            }}
-                      loading={regionLoading === "cities"}
+                      disabled={!regionCodes.province}
+                      parentCode={regionCodes.province}
                     />
                     <RegionField
                       label="Kecamatan"
                       name="district"
                       value={form.district}
-                      options={regions.districts}
                       onChange={updateRegion}
-                      disabled={!form.city}
-                                            onOpen={() => {
-                                              if (form.city && !regions.districts.length && !regionLoading) {
-                                                fetchRegions(`/api/v1/wilayah/kota/${form.city}/kecamatan?per_page=100`, "districts");
-                                              }
-                                            }}
-                      loading={regionLoading === "districts"}
+                      disabled={!regionCodes.city}
+                      parentCode={regionCodes.city}
                     />
                   </>
                 ) : (

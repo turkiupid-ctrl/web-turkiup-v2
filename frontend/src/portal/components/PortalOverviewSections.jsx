@@ -21,6 +21,7 @@ import {
   User,
 } from "lucide-react";
 import { PORTAL_PROMOS, TEST_VOLUMES } from "../data/portalMock";
+import RegionAutocomplete from "./RegionAutocomplete";
 
 const DAYS_HEADER = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const countryOptions = ["Indonesia", "Turki", "Malaysia", "Singapura", "Brunei", "Thailand", "Filipina", "Vietnam", "Jepang", "Korea Selatan", "China", "India", "Arab Saudi", "Uni Emirat Arab", "Qatar", "Australia", "Selandia Baru", "Amerika Serikat", "Kanada", "Inggris", "Jerman", "Belanda", "Perancis", "Italia", "Spanyol", "Rusia", "Ukraina", "Mesir", "Afrika Selatan", "Timor-Leste", "Lainnya"];
@@ -279,6 +280,10 @@ export function ProfileSection({ profile, onSaveProfile }) {
   const [phoneCodeOpen, setPhoneCodeOpen] = useState(false);
   const [phoneCodeSearch, setPhoneCodeSearch] = useState("");
   const [countryOpen, setCountryOpen] = useState(false);
+  const [regionOptions, setRegionOptions] = useState({ provinces: [], cities: [], districts: [] });
+  const [regionLoading, setRegionLoading] = useState("");
+  const [regionError, setRegionError] = useState("");
+  const [regionCodes, setRegionCodes] = useState({ province: "", city: "", district: "" });
   const phoneCodes = [["+62", "Indonesia"], ["+90", "Turki"], ["+60", "Malaysia"], ["+65", "Singapura"], ["+673", "Brunei"], ["+66", "Thailand"], ["+63", "Filipina"], ["+84", "Vietnam"], ["+81", "Jepang"], ["+82", "Korea Selatan"], ["+86", "China"], ["+91", "India"], ["+966", "Arab Saudi"], ["+971", "Uni Emirat Arab"], ["+974", "Qatar"], ["+61", "Australia"], ["+64", "Selandia Baru"], ["+1", "Amerika Serikat / Kanada"], ["+44", "Inggris"], ["+49", "Jerman"]];
 
   const updateField = (key, value) => {
@@ -402,36 +407,41 @@ export function ProfileSection({ profile, onSaveProfile }) {
                 className={inputCls}
               />
             </label>
-            <label className="block">
-              <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">Provinsi</span>
-              <input
-                type="text"
-                value={form.province}
-                onChange={(e) => updateField("province", e.target.value)}
-                placeholder="Provinsi"
-                className={inputCls}
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">Kota/Kabupaten</span>
-              <input
-                type="text"
-                value={form.city}
-                onChange={(e) => updateField("city", e.target.value)}
-                placeholder="Kota/Kabupaten"
-                className={inputCls}
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">Kecamatan</span>
-              <input
-                type="text"
-                value={form.district}
-                onChange={(e) => updateField("district", e.target.value)}
-                placeholder="Kecamatan"
-                className={inputCls}
-              />
-            </label>
+            <RegionAutocomplete
+              label="Provinsi"
+              value={form.province}
+              level="province"
+              inputCls={inputCls}
+              onChange={({ value, code }) => {
+                updateField("province", value);
+                setRegionCodes((current) => ({ ...current, province: code, city: "", district: "" }));
+                updateField("city", "");
+                updateField("district", "");
+              }}
+            />
+            <RegionAutocomplete
+              label="Kota/Kabupaten"
+              value={form.city}
+              level="city"
+              parentCode={regionCodes.province}
+              inputCls={inputCls}
+              onChange={({ value, code }) => {
+                updateField("city", value);
+                setRegionCodes((current) => ({ ...current, city: code, district: "" }));
+                updateField("district", "");
+              }}
+            />
+            <RegionAutocomplete
+              label="Kecamatan"
+              value={form.district}
+              level="district"
+              parentCode={regionCodes.city}
+              inputCls={inputCls}
+              onChange={({ value, code }) => {
+                updateField("district", value);
+                setRegionCodes((current) => ({ ...current, district: code }));
+              }}
+            />
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-[0.1em] text-slate2">Kelurahan/Desa</span>
               <input
