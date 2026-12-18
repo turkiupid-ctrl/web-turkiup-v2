@@ -64,7 +64,9 @@
     "vaul": "1.1.2",
     "xlsx": "^0.18.5",
     "zod": "^3.25.76",
-    "@turkiup/supabase": "file:../../packages/supabase"
+    "@turkiup/supabase": "file:../../packages/supabase",
+    "@turkiup/auth": "file:../../packages/auth",
+    "@supabase/supabase-js": "^2.120.0"
   },
   "private": true,
   "scripts": {

@@ -7,6 +7,7 @@ import Lenis from "lenis";
 import LoginPage from "./pages/LoginPage";
 import UserPortal from "./portal/pages/UserPortal";
 import { supabase } from "./lib/supabaseClient";
+import { getAuthRedirectUrl, getCurrentAppUrl } from "@turkiup/auth";
 
 let lenis;
 
@@ -24,7 +25,8 @@ function ProtectedPortal() {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!active) return;
       if (!data.session) {
-        navigate("/login", { replace: true });
+        const authUrl = process.env.REACT_APP_AUTH_URL;
+        window.location.assign(authUrl ? getAuthRedirectUrl(`${getCurrentAppUrl()}/`) : "/login");
         setChecking(false);
         return;
       }
@@ -39,7 +41,7 @@ function ProtectedPortal() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
       if (!nextSession) {
-        navigate("/login", { replace: true });
+        window.location.assign(getAuthRedirectUrl(`${getCurrentAppUrl()}/`));
         return;
       }
       const { data: staffProfile } = await supabase.from("staff").select("id").eq("auth_user_id", nextSession.user.id).maybeSingle();
