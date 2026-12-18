@@ -1,0 +1,13 @@
+{
+  "name": "@turkiup/supabase",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.js",
+  "module": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "peerDependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  }
+}
