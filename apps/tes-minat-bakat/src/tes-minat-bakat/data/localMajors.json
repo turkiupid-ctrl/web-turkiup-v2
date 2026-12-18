@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Teknik Informatika / Ilmu Komputer",
+    "category": "Teknologi & Rekayasa",
+    "riasec_code": "I-R-C",
+    "key_subjects": ["Algoritma & Struktur Data", "Matematika Diskrit", "Sistem Operasi", "Basis Data", "Kecerdasan Buatan"],
+    "ideal_for": "Siswa yang suka memecahkan teka-teki logika, membangun sistem digital, dan nyaman belajar mandiri di depan komputer.",
+    "red_flags": "Tidak cocok jika sangat membenci matematika logika, debugging kode berjam-jam, atau duduk lama menghadapi error teknis.",
+    "career_prospects": ["Software Engineer", "Data Scientist", "AI/ML Engineer", "Cloud Architect"]
+  },
+  {
+    "name": "Sistem Informasi",
+    "category": "Teknologi & Bisnis",
+    "riasec_code": "I-E-C",
+    "key_subjects": ["Analisis & Perancangan Sistem", "Manajemen Proyek TI", "Basis Data", "Enterprise Resource Planning", "UI/UX"],
+    "ideal_for": "Siswa yang tertarik menjembatani teknologi dan kebutuhan bisnis, suka analisis proses kerja, dan kolaborasi tim.",
+    "red_flags": "Tidak cocok jika menghindari dokumentasi sistem, presentasi bisnis, atau dasar-dasar pemrograman.",
+    "career_prospects": ["System Analyst", "IT Product Manager", "Business Intelligence Analyst", "IT Consultant"]
+  },
+  {
+    "name": "Desain Komunikasi Visual (DKV)",
+    "category": "Seni & Desain",
+    "riasec_code": "A-E-I",
+    "key_subjects": ["Tipografi", "Desain Grafis & Branding", "Ilustrasi Digital", "UI/UX Design", "Fotografi & Videografi"],
+    "ideal_for": "Siswa yang ekspresif secara visual, peka terhadap estetika, dan senang menyampaikan pesan lewat karya kreatif.",
+    "red_flags": "Tidak cocok jika tidak tahan revisi berulang dari klien, deadline ketat, atau enggan menerima kritik subjektif atas karya.",
+    "career_prospects": ["UI/UX Designer", "Brand Strategist", "Art Director", "Motion Designer"]
+  },
+  {
+    "name": "Arsitektur",
+    "category": "Desain & Rekayasa",
+    "riasec_code": "A-R-I",
+    "key_subjects": ["Studio Perancangan Arsitektur", "Struktur & Konstruksi Bangunan", "Sejarah Arsitektur", "Pemodelan 3D/CAD", "Fisika Bangunan"],
+    "ideal_for": "Siswa yang menggabungkan imajinasi ruang, estetika visual, dan pemahaman teknis bangunan nyata.",
+    "red_flags": "Tidak cocok jika tidak siap dengan tugas studio begadang, maket fisik, revisi desain intensif, dan perhitungan struktur dasar.",
+    "career_prospects": ["Arsitek", "Urban Designer", "Interior Architect", "BIM Specialist"]
+  },
+  {
+    "name": "Psikologi",
+    "category": "Sosial & Humaniora",
+    "riasec_code": "S-I-A",
+    "key_subjects": ["Psikologi Perkembangan", "Statistika Psikologi", "Psikodiagnostika", "Psikologi Klinis", "Metode Penelitian"],
+    "ideal_for": "Siswa yang empatik, suka mendengarkan cerita orang lain, penasaran dengan perilaku manusia, dan tekun membaca riset.",
+    "red_flags": "Tidak cocok jika menghindari statistika penelitian, bacaan jurnal ilmiah yang padat, atau mudah kewalahan secara emosional.",
+    "career_prospects": ["HR People Partner", "UX Researcher", "Konselor Pendidikan", "Psikolog Klinis (dengan profesi)"]
+  },
+  {
+    "name": "Ilmu Komunikasi",
+    "category": "Sosial & Media",
+    "riasec_code": "A-S-E",
+    "key_subjects": ["Public Relations", "Jurnalistik & Penulisan Kreatif", "Komunikasi Massa", "Strategi Kampanye Digital", "Produksi Media"],
+    "ideal_for": "Siswa yang artikulatif, suka bercerita, aktif berdiskusi, dan tertarik pada media, branding, atau hubungan masyarakat.",
+    "red_flags": "Tidak cocok jika sangat menghindari berbicara di depan umum, kerja cepat mengikuti tren media, atau wawancara lapangan.",
+    "career_prospects": ["Public Relations Specialist", "Content Strategist", "Media Planner", "Corporate Communications"]
+  },
+  {
+    "name": "Manajemen Bisnis",
+    "category": "Ekonomi & Bisnis",
+    "riasec_code": "E-C-S",
+    "key_subjects": ["Manajemen Pemasaran", "Akuntansi Manajemen", "Perilaku Organisasi", "Manajemen Keuangan", "Strategi Bisnis"],
+    "ideal_for": "Siswa yang komunikatif, senang memimpin tim, tertarik membaca peluang pasar, dan nyaman mengambil keputusan.",
+    "red_flags": "Tidak cocok jika sangat menghindari presentasi di depan umum, negosiasi, atau analisis laporan keuangan dasar.",
+    "career_prospects": ["Product Manager", "Business Development", "Management Trainee", "Entrepreneur"]
+  },
+  {
+    "name": "Akuntansi",
+    "category": "Ekonomi & Bisnis",
+    "riasec_code": "C-I-E",
+    "key_subjects": ["Akuntansi Keuangan", "Audit & Asuransi", "Perpajakan", "Sistem Informasi Akuntansi", "Analisis Laporan Keuangan"],
+    "ideal_for": "Siswa yang teliti terhadap angka, menyukai aturan yang jelas, terstruktur, dan rapi dalam mengelola data.",
+    "red_flags": "Tidak cocok jika cepat bosan dengan pekerjaan detail, regulasi yang terus berubah, atau alergi terhadap angka dan spreadsheet.",
+    "career_prospects": ["Auditor", "Tax Consultant", "Financial Controller", "Corporate Finance Analyst"]
+  },
+  {
+    "name": "Teknik Sipil",
+    "category": "Teknologi & Rekayasa",
+    "riasec_code": "R-I-C",
+    "key_subjects": ["Mekanika Teknik", "Struktur Beton & Baja", "Geoteknik", "Hidrologi", "Manajemen Konstruksi"],
+    "ideal_for": "Siswa yang suka hal konkret di lapangan, fisika terapan, dan melihat hasil rancangan berdiri nyata.",
+    "red_flags": "Tidak cocok jika menghindari fisika mekanika, kalkulus teknik, atau tidak siap dengan kondisi kerja proyek lapangan.",
+    "career_prospects": ["Structural Engineer", "Project Manager Konstruksi", "Site Engineer", "Quantity Surveyor"]
+  },
+  {
+    "name": "Kedokteran / Kesehatan Masyarakat",
+    "category": "Kesehatan & Sains",
+    "riasec_code": "I-S-R",
+    "key_subjects": ["Anatomi & Fisiologi", "Biokimia", "Farmakologi", "Epidemiologi", "Keterampilan Klinis"],
+    "ideal_for": "Siswa yang kuat di Biologi/Kimia, memiliki empati tinggi untuk menolong pasien, dan tahan belajar jangka panjang.",
+    "red_flags": "Tidak cocok jika menghindari hafalan istilah medis yang masif, jadwal praktik padat, atau tidak nyaman dengan kondisi klinis.",
+    "career_prospects": ["Dokter Umum/Spesialis", "Peneliti Kesehatan", "Health Policy Analyst", "Hospital Manager"]
+  },
+  {
+    "name": "Ilmu Hukum",
+    "category": "Hukum & Kebijakan",
+    "riasec_code": "E-S-C",
+    "key_subjects": ["Hukum Perdata", "Hukum Pidana", "Hukum Tata Negara", "Hukum Bisnis", "Argumentasi & Perancangan Kontrak"],
+    "ideal_for": "Siswa yang kritis, suka berdebat berbasis argumen logis, teliti membaca aturan, dan tertarik membela keadilan atau bisnis.",
+    "red_flags": "Tidak cocok jika sangat membenci membaca teks regulasi panjang, hafalan pasal/doktrin, dan analisis kasus tertulis.",
+    "career_prospects": ["Corporate Lawyer", "Legal Counsel", "Notaris", "Diplomat / Analis Kebijakan"]
+  },
+  {
+    "name": "Hubungan Internasional",
+    "category": "Sosial & Politik",
+    "riasec_code": "E-S-A",
+    "key_subjects": ["Politik Global", "Diplomasi & Negosiasi", "Ekonomi Politik Internasional", "Hukum Internasional", "Bahasa Asing"],
+    "ideal_for": "Siswa yang tertarik isu global, budaya lintas negara, negosiasi, dan fasih berkomunikasi dalam bahasa asing.",
+    "red_flags": "Tidak cocok jika menghindari membaca berita/jurnal politik global dalam bahasa Inggris dan menulis esai analisis panjang.",
+    "career_prospects": ["Diplomat", "International NGO Specialist", "Global Trade Analyst", "Policy Researcher"]
+  }
+]
