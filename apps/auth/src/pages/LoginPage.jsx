@@ -82,7 +82,7 @@ export default function LoginPage() {
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-5 lg:px-8">
           <Logo />
           <Link
-            to="/"
+            to={process.env.REACT_APP_PUBLIC_URL || "https://www.turkiup.id/"}
             data-testid="login-back-home"
             className="group inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime sm:px-5 sm:py-2.5"
           >
