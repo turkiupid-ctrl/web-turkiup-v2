@@ -19,14 +19,14 @@ function ProtectedAdmin() {
     let active = true;
     const verify = async (session) => {
       if (!session) {
-        navigate("/login", { replace: true });
+        navigate("/admin/login", { replace: true });
         if (active) setChecking(false);
         return;
       }
       const { data: staffProfile } = await supabase.from("staff").select("id").eq("auth_user_id", session.user.id).maybeSingle();
       if (!active) return;
       if (!staffProfile) {
-        navigate("/login", { replace: true });
+        navigate("/admin/login", { replace: true });
         setChecking(false);
         return;
       }

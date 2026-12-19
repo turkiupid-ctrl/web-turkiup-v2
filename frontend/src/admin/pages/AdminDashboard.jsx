@@ -70,7 +70,7 @@ function AdminAuthGate({ onAuthenticated, configError = "" }) {
 
 export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [adminSession, setAdminSession] = useState(null);
+  const [adminSession, setAdminSession] = useState(undefined);
   const [adminProfile, setAdminProfile] = useState(null);
   const [active, setActive] = useState(() => window.sessionStorage.getItem("admin-active-menu") || "Dashboard");
   const [totalUsers, setTotalUsers] = useState(null);
@@ -115,7 +115,8 @@ export default function AdminDashboard() {
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
-  if (!supabase || !adminSession) return <Navigate to="/admin/login" replace />;
+  if (!supabase || adminSession === null) return <Navigate to="/admin/login" replace />;
+  if (adminSession === undefined) return <main className="grid min-h-screen place-items-center bg-paper text-sm text-slate2">Memeriksa sesi admin...</main>;
   const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
     `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
     (universityType === "Semua" || university.type === universityType),

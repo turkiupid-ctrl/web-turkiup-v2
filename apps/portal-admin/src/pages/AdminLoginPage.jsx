@@ -31,10 +31,22 @@ export default function AdminLoginPage() {
       setLoading(false);
       return;
     }
-    const { data: staff } = await supabase.from("staff").select("id, is_active").eq("auth_user_id", data.user.id).maybeSingle();
+    const { data: staff, error: staffError } = await supabase.from("staff").select("id, is_active").eq("auth_user_id", data.user.id).maybeSingle();
+    if (staffError) {
+      await supabase.auth.signOut();
+      setError(`Profil admin tidak dapat diperiksa: ${staffError.message}`);
+      setLoading(false);
+      return;
+    }
     if (!staff?.is_active) {
       await supabase.auth.signOut();
-      setError("Akun ini tidak memiliki akses admin aktif.");
+      setError("Akun ini tidak memiliki akses admin aktif. Pastikan email tersebut terdaftar di tabel staff dan is_active bernilai true.");
+      setLoading(false);
+      return;
+    }
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) {
+      setError("Sesi admin tidak tersimpan. Periksa konfigurasi Supabase dan coba lagi.");
       setLoading(false);
       return;
     }
