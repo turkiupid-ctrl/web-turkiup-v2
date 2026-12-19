@@ -30,3 +30,13 @@ export const getPostLoginRedirect = (search, fallback = getCurrentAppUrl()) => {
   return getSafeRedirect(params.get("redirect"), fallback);
 };
 
+export const getAllowedAuthOrigins = () => [window.location.origin, ...configuredAppUrls]
+  .map((entry) => new URL(entry).origin);
+
+export const openAuthCenter = (targetUrl = getCurrentAppUrl()) => {
+  const authUrl = process.env.REACT_APP_AUTH_URL;
+  if (!authUrl) return null;
+  const url = `${authUrl.replace(/\/$/, "")}/?redirect=${encodeURIComponent(getSafeRedirect(targetUrl))}&sourceOrigin=${encodeURIComponent(window.location.origin)}`;
+  return window.open(url, "turkiup-auth", "width=480,height=720,resizable=yes");
+};
+
