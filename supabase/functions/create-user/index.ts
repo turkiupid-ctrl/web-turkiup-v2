@@ -38,7 +38,7 @@ Deno.serve(async (request) => {
   const action = payload.action === "reset" ? "reset" : "create";
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
   const password = typeof payload.password === "string" && payload.password.length >= 8
-    ? payload.password : Deno.env.get("DEFAULT_USER_PASSWORD") || "TurkiUp2025";
+    ? payload.password : Deno.env.get("DEFAULT_USER_PASSWORD") || "TurkiUp2026";
   if (!email) return json({ error: "Email wajib diisi" }, 400);
 
   if (action === "reset") {

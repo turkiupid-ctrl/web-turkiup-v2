@@ -66,7 +66,8 @@ export default function LoginPage() {
       return;
     }
     setNotice("Berhasil masuk — mengarahkan ke portal siswa...");
-    setTimeout(() => navigate("/portal"), 400);
+    const portalUrl = process.env.REACT_APP_PORTAL_URL || "https://my.turkiup.id/";
+    setTimeout(() => window.location.replace(portalUrl), 400);
   };
 
   return (
