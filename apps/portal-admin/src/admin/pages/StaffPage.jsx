@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Plus, ShieldCheck, X } from "lucide-react";
 import { supabase } from "../../lib/supabaseClient";
 
-const emptyForm = { name: "", email: "", role: "Staff", password: "TurkiUp2025" };
+const emptyForm = { name: "", email: "", role: "Staff", password: "TurkiUp2026" };
 
 export default function StaffPage() {
   const [staff, setStaff] = useState([]);

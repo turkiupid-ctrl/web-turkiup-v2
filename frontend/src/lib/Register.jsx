@@ -819,7 +819,7 @@ export default function Register() {
       return;
     }
     setRegistrationLoading(true);
-    const password = "TurkiUp2025";
+    const password = "TurkiUp2026";
     try {
       const { data: authData, error: authError } = await supabase.functions.invoke("create-user", {
         body: {
