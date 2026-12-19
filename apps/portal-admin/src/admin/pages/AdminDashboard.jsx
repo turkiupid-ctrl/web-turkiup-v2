@@ -4,6 +4,7 @@ import { Activity, Bell, Building2, CalendarDays, ChevronDown, Copy, Download, E
 import { ADMIN_ACTIVITY, ADMIN_NAV, ADMIN_SCHEDULES, ADMIN_STATS, ADMIN_UNIVERSITIES } from "../data/adminMock";
 import ShortlinkPage from "./ShortlinkPage";
 import QrCodePage from "./QrCodePage";
+import QrisConfigPage from "./QrisConfigPage";
 import UsersPage from "./UsersPage";
 import ServicesPage from "./ServicesPage";
 import ProgramsPage from "./ProgramsPage";
@@ -136,6 +137,7 @@ export default function AdminDashboard() {
     Staff: { eyebrow: "Manajemen akses", title: "Staff" },
     "Shortlink": { eyebrow: "Tools", title: "Shortlink" },
     "QR Code": { eyebrow: "Tools", title: "QR Code" },
+    "Cfg. QRIS": { eyebrow: "Tools", title: "Cfg. QRIS" },
     Finance: { eyebrow: "Keuangan", title: "Finance" },
     Invoice: { eyebrow: "Keuangan", title: "Invoice" },
   };
@@ -230,6 +232,8 @@ export default function AdminDashboard() {
           <ShortlinkPage />
         ) : active === "QR Code" ? (
           <QrCodePage />
+        ) : active === "Cfg. QRIS" ? (
+        <QrisConfigPage />
         ) : active === "Layanan" ? (
           <ServicesPage />
         ) : active === "Transaksi" ? (

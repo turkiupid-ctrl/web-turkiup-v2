@@ -63,6 +63,7 @@ export const ADMIN_NAV = [
     children: [
       { label: "Shortlink", icon: "Link" },
       { label: "QR Code", icon: "QrCode" },
+      { label: "Cfg. QRIS", icon: "QrCode" },
     ],
   },
   {
