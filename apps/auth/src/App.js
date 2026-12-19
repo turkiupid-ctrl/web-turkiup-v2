@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { BrowserRouter, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, CheckCircle2, LockKeyhole, LogOut, Mail } from "lucide-react";
 import "@/App.css";
 import "@/index.css";
 import { supabase } from "./lib/supabaseClient";
+import LoginPage from "./pages/LoginPage";
 
 const ALLOWED_ORIGINS = new Set(
   (process.env.REACT_APP_ALLOWED_APP_URLS || "")
@@ -84,5 +85,5 @@ function LoginCenter() {
 }
 
 export default function App() {
-  return <BrowserRouter><LoginCenter /></BrowserRouter>;
+  return <BrowserRouter><Routes><Route path="/" element={<LoginPage />} /><Route path="/login" element={<LoginPage />} /><Route path="*" element={<LoginPage />} /></Routes></BrowserRouter>;
 }
