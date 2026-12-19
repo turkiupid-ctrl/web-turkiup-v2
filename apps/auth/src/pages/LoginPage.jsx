@@ -314,13 +314,13 @@ export default function LoginPage() {
               <div className="mt-7 space-y-5 border-t border-line pt-6">
                 <p className="text-center font-body text-xs text-slate2 sm:text-sm">
                   Belum punya akun TurkiUp?{" "}
-                  <Link
-                    to="/register"
+                  <a
+                    href={process.env.REACT_APP_REGISTER_URL || "https://www.turkiup.id/register"}
                     data-testid="login-register-link"
                     className="font-bold text-navy underline decoration-orange decoration-2 underline-offset-4 transition-colors duration-300 hover:text-orange"
                   >
                     Daftar di sini
-                  </Link>
+                  </a>
                 </p>
 
                 <div
