@@ -33,9 +33,20 @@ export default function LoginPage() {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const redirectTarget = getPostLoginRedirect(location.search, "https://my.turkiup.id/");
+  const isWaCrmRedirect = (() => {
+    try {
+      return new URL(redirectTarget).hostname === "wa.turkiup.id";
+    } catch {
+      return false;
+    }
+  })();
+
   useEffect(() => {
-    document.title = "Masuk Akun Siswa | TurkiUp";
-  }, []);
+    document.title = isWaCrmRedirect
+      ? "Masuk Staff WhatsApp CRM | TurkiUp"
+      : "Masuk Akun Siswa | TurkiUp";
+  }, [isWaCrmRedirect]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -102,17 +113,24 @@ export default function LoginPage() {
           <Reveal className="order-2 flex lg:order-1">
             <div className="flex w-full flex-col justify-between rounded-[28px] bg-navy p-7 sm:p-10">
               <div>
-                <Eyebrow>Portal Siswa &amp; Pendaftar</Eyebrow>
+                <Eyebrow>
+                  {isWaCrmRedirect
+                    ? "TurkiUp Connect · Omnichat"
+                    : "Portal Siswa & Pendaftar"}
+                </Eyebrow>
                 <h1 className="mt-3 font-display text-[32px] font-bold leading-[1.08] tracking-tight text-paper sm:text-[42px]">
-                  Masuk ke perjalanan kuliah Turkimu.
+                  {isWaCrmRedirect
+                    ? "Kelola WhatsApp CRM TurkiUp."
+                    : "Masuk ke perjalanan kuliah Turkimu."}
                 </h1>
                 <p className="-mt-1 font-script text-[40px] font-bold leading-none text-lime sm:text-[46px]">
-                  Lebih terarah.
+                  {isWaCrmRedirect ? "Tanpa ribet." : "Lebih terarah."}
                 </p>
                 <Squiggle className="mt-3 h-3 w-20" color="#FF6B35" />
                 <p className="mt-5 font-body text-sm leading-relaxed text-zinc-300">
-                  Akses hasil Tes Minat Bakat ArahKuliah AI, layanan pendampingan
-                  pendaftaran, dan progres persiapan kuliahmu di Turki.
+                  {isWaCrmRedirect
+                    ? "Masuk menggunakan akun staff TurkiUp yang telah diberi izin akses untuk membalas pesan, mengelola leads, dan mengirim template WhatsApp."
+                    : "Akses hasil Tes Minat Bakat ArahKuliah AI, layanan pendampingan pendaftaran, dan progres persiapan kuliahmu di Turki."}
                 </p>
               </div>
 
@@ -168,13 +186,17 @@ export default function LoginPage() {
               <div>
                 <div className="mb-6">
                 <span className="rounded-full bg-lime px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.12em] text-navy">
-                  Masuk Akun Siswa
+                  {isWaCrmRedirect ? "Masuk Akun Staff" : "Masuk Akun Siswa"}
                 </span>
                 <h2 className="mt-3 font-display text-[28px] font-bold leading-tight text-navy">
-                  Selamat datang kembali
+                  {isWaCrmRedirect
+                    ? "Masuk ke WhatsApp CRM"
+                    : "Selamat datang kembali"}
                 </h2>
                 <p className="mt-1 font-body text-sm text-slate2">
-                  Masukkan email dan kata sandi akun pendaftar TurkiUp kamu.
+                  {isWaCrmRedirect
+                    ? "Gunakan email dan kata sandi staff TurkiUp untuk mengakses wa.turkiup.id."
+                    : "Masukkan email dan kata sandi akun pendaftar TurkiUp kamu."}
                 </p>
               </div>
 
