@@ -1,0 +1,130 @@
+import { supabase } from "./supabaseClient";
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export function isPushSupported() {
+  return (
+    typeof window !== "undefined" &&
+    "Notification" in window &&
+    "serviceWorker" in navigator
+  );
+}
+
+export async function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return null;
+  try {
+    const registration = await navigator.serviceWorker.register("/sw.js");
+    return registration;
+  } catch {
+    return null;
+  }
+}
+
+export async function showSystemNotification({ title, body, tag }) {
+  if (!isPushSupported() || Notification.permission !== "granted") return;
+
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration) {
+      await registration.showNotification(title, {
+        body,
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: tag || "wa-crm-msg",
+        renotify: true,
+        vibrate: [200, 100, 200],
+        silent: false,
+      });
+      return;
+    }
+  } catch {
+    // Fallback to Notification constructor
+  }
+
+  try {
+    new Notification(title, {
+      body,
+      icon: "/icon-192.png",
+      tag: tag || "wa-crm-msg",
+    });
+  } catch {
+    // Ignore if blocked
+  }
+}
+
+export async function enableWebPush(staffId) {
+  if (!isPushSupported()) {
+    throw new Error("Browser/perangkat ini tidak mendukung notifikasi sistem.");
+  }
+
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") {
+    throw new Error("Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan browser/HP.");
+  }
+
+  const registration = await registerServiceWorker();
+  const vapidPublicKey = process.env.REACT_APP_VAPID_PUBLIC_KEY;
+
+  if (!registration || !("PushManager" in window) || !vapidPublicKey) {
+    return { mode: "local-only" };
+  }
+
+  await navigator.serviceWorker.ready;
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+    });
+  }
+
+  const jsonSub = subscription.toJSON();
+  const endpoint = jsonSub.endpoint;
+  const p256dh = jsonSub.keys?.p256dh || "";
+  const auth = jsonSub.keys?.auth || "";
+
+  if (!endpoint || !p256dh || !auth) {
+    throw new Error("Data push subscription tidak lengkap.");
+  }
+
+  const { error } = await supabase.from("wa_push_subscriptions").upsert(
+    {
+      staff_id: staffId,
+      endpoint,
+      p256dh,
+      auth,
+      user_agent: navigator.userAgent || "",
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "endpoint" }
+  );
+
+  if (error) throw error;
+  return { mode: "web-push" };
+}
+
+export async function disableWebPush() {
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const subscription = await registration?.pushManager?.getSubscription();
+    if (subscription) {
+      await supabase
+        .from("wa_push_subscriptions")
+        .delete()
+        .eq("endpoint", subscription.endpoint);
+      await subscription.unsubscribe();
+    }
+  } catch {
+    // Non-blocking
+  }
+}

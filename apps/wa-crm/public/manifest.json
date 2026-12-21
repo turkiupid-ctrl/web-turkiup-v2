@@ -1,0 +1,29 @@
+{
+  "short_name": "TurkiUp WA",
+  "name": "TurkiUp Chat — WhatsApp CRM",
+  "description": "Aplikasi WhatsApp CRM TurkiUp terintegrasi dengan Omnichat.",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0B0D1A",
+  "background_color": "#F6F6F0"
+}

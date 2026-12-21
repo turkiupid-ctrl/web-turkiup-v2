@@ -6,6 +6,7 @@ const validApps = new Set([
   'portal-admin',
   'portal-user',
   'tes-minat-bakat',
+  'wa-crm',
   'web-public',
 ]);
 
