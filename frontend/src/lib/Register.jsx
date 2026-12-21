@@ -778,6 +778,10 @@ export default function Register() {
   const [registrationLoading, setRegistrationLoading] = useState(false);
   const [registrationError, setRegistrationError] = useState("");
   const [temporaryPassword, setTemporaryPassword] = useState("");
+  const [whatsappCode, setWhatsappCode] = useState("");
+  const [whatsappVerified, setWhatsappVerified] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
   const navigate = useNavigate();
   const [regionCodes, setRegionCodes] = useState({ province: "", city: "", district: "" });
   const update = (event) => {
@@ -810,12 +814,28 @@ export default function Register() {
     setForm((current) => ({ ...current, village: value }));
   };
 
+  const requestOtp = async () => {
+    if (!supabase || form.phone.length < 7) return;
+    setOtpLoading(true); setRegistrationError("");
+    const { data, error } = await supabase.functions.invoke("request-whatsapp-otp", { body: { phone: `${form.phoneCode || "+62"}${form.phone}` } });
+    if (error || data?.error) setRegistrationError(data?.error || error.message); else setOtpSent(true);
+    setOtpLoading(false);
+  };
+  const verifyOtp = async () => {
+    if (!supabase || !/^\d{4}$/.test(whatsappCode)) return;
+    setOtpLoading(true); setRegistrationError("");
+    const { data, error } = await supabase.functions.invoke("request-whatsapp-otp", { body: { action: "verify", phone: `${form.phoneCode || "+62"}${form.phone}`, code: whatsappCode } });
+    if (error || data?.error) setRegistrationError(data?.error || error.message); else setWhatsappVerified(true);
+    setOtpLoading(false);
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setSubmitted(true);
     setRegistrationError("");
-    if (!formReady || !supabase) {
+    if (!formReady || !whatsappVerified || !supabase) {
       if (!supabase) setRegistrationError("Layanan pendaftaran belum terhubung. Silakan hubungi admin TurkiUp.");
+      else if (!whatsappVerified) setRegistrationError("Verifikasi nomor WhatsApp terlebih dahulu.");
       return;
     }
     setRegistrationLoading(true);
@@ -854,6 +874,7 @@ export default function Register() {
     missingFields.length === 0 &&
     locationFieldsReady &&
     form.phone.length >= 7 &&
+    whatsappVerified &&
     form.personalData &&
     form.marketing &&
     hasValidEmail &&
@@ -1182,6 +1203,7 @@ export default function Register() {
                 ))}
               </div>
             </section>
+            <div className="mt-5 rounded-2xl border border-line bg-[#F8F8F3] p-4"><p className="text-sm font-bold">Verifikasi WhatsApp</p><p className="mt-1 text-xs text-slate2">Kami akan mengirim kode 4 angka ke nomor yang dimasukkan.</p><div className="mt-3 flex flex-col gap-2 sm:flex-row"><button type="button" onClick={requestOtp} disabled={otpLoading || form.phone.length < 7} className="rounded-full bg-navy px-4 py-2 text-xs font-bold text-lime disabled:opacity-50">{otpLoading ? "Mengirim..." : otpSent ? "Kirim ulang kode" : "Kirim kode WhatsApp"}</button><input inputMode="numeric" maxLength="4" value={whatsappCode} onChange={(event) => setWhatsappCode(event.target.value.replace(/\D/g, ""))} placeholder="4 digit kode" className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2 text-center text-sm tracking-[0.3em]" /><button type="button" onClick={verifyOtp} disabled={!otpSent || otpLoading || whatsappCode.length !== 4} className="rounded-full border border-navy px-4 py-2 text-xs font-bold text-navy disabled:opacity-50">Verifikasi</button></div>{whatsappVerified && <p className="mt-2 text-xs font-bold text-green-700">Nomor WhatsApp terverifikasi.</p>}</div>
             {!formReady && (
               <div className="mt-6 rounded-xl bg-orange/10 px-4 py-3 text-sm text-navy">
                 <p className="font-bold">Lengkapi data berikut sebelum membuat akun:</p>

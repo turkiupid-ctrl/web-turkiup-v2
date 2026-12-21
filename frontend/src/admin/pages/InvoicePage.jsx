@@ -22,7 +22,7 @@ function InvoicePage() {
       return;
     }
     Promise.all([
-      supabase.from("invoices").select("*, invoice_items(*)").order("created_at", { ascending: false }),
+      supabase.from("invoices").select("*, invoice_items(*), payments(*)").order("created_at", { ascending: false }),
       supabase.from("customers").select("name").order("name"),
     ]).then(async ([invoiceResult, customerResult]) => {
       const { data, error } = invoiceResult;
@@ -57,8 +57,8 @@ function InvoicePage() {
   const total = Math.max(0, subtotal - parseMoney(form.dp) - discountValue(form.discount, subtotal));
   const updateItem = (index, field, value) => setItems((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item));
   const resetForm = () => { setForm({ customer: "", customCustomer: "", notes: "", due: "", dp: "", discount: "" }); setItems([{ detail: "", quantity: "1", price: "", discount: "" }]); setShowCreateForm(false); };
-  const openInvoiceDetail = (invoice) => { setSelectedInvoice(invoice); setPaymentForm({ amount: "", date: new Date().toISOString().slice(0, 10) }); };
-  const savePayment = (event) => { event.preventDefault(); if (!selectedInvoice || !parseMoney(paymentForm.amount)) return; const payment = { amount: parseMoney(paymentForm.amount), date: paymentForm.date }; const payments = [...(selectedInvoice.payments || []), payment]; const paidTotal = payments.reduce((sum, entry) => sum + parseMoney(entry.amount), 0); const status = paidTotal >= parseMoney(selectedInvoice.amount) ? "Lunas" : "Belum lunas"; setInvoices((current) => current.map((invoice) => invoice.id === selectedInvoice.id ? { ...invoice, status, payments } : invoice)); setSelectedInvoice((invoice) => invoice ? { ...invoice, status, payments } : invoice); setPaymentForm({ amount: "", date: new Date().toISOString().slice(0, 10) }); };
+  const openInvoiceDetail = (invoice) => { setSelectedInvoice({ ...invoice, items: invoice.items?.map((item) => ({ ...item })) }); setPaymentForm({ amount: "", date: new Date().toISOString().slice(0, 10) }); };
+  const savePayment = async (event) => { event.preventDefault(); if (!selectedInvoice || !parseMoney(paymentForm.amount) || !supabase) return; const payment = { invoice_id: selectedInvoice.id, amount: parseMoney(paymentForm.amount), payment_date: paymentForm.date, status: "Menunggu verifikasi" }; const { data, error } = await supabase.from("payments").insert(payment).select().single(); if (error) { setInvoiceError(`Pembayaran tidak dapat disimpan: ${error.message}`); return; } const payments = [...(selectedInvoice.payments || []), data]; const paidTotal = payments.filter((entry) => entry.status === "Terverifikasi").reduce((sum, entry) => sum + parseMoney(entry.amount), 0); const status = paidTotal >= parseMoney(selectedInvoice.amount) ? "Lunas" : paidTotal > 0 ? "Sebagian dibayar" : "Menunggu"; await supabase.from("invoices").update({ status }).eq("id", selectedInvoice.id); setInvoices((current) => current.map((invoice) => invoice.id === selectedInvoice.id ? { ...invoice, status, payments } : invoice)); setSelectedInvoice((invoice) => invoice ? { ...invoice, status, payments } : invoice); setPaymentForm({ amount: "", date: new Date().toISOString().slice(0, 10) }); };
   const filtered = invoices.filter((invoice) => `${invoice.id} ${invoice.customer} ${invoice.service}`.toLowerCase().includes(search.toLowerCase()));
 
   const buildInvoicePdf = async (invoice) => {
@@ -173,6 +173,15 @@ function InvoicePage() {
       await supabase.from("invoices").delete().eq("id", data.id);
       setInvoiceError(`Item invoice tidak dapat disimpan: ${itemError.message}`);
       return;
+    }
+    if (parseMoney(form.dp) > 0) {
+      const { error: dpError } = await supabase.from("payments").insert({ invoice_id: data.id, amount: parseMoney(form.dp), payment_date: new Date().toISOString().slice(0, 10), status: "Menunggu verifikasi", note: "DP dari pembuatan invoice" });
+      if (dpError) {
+        await supabase.from("invoice_items").delete().eq("invoice_id", data.id);
+        await supabase.from("invoices").delete().eq("id", data.id);
+        setInvoiceError(`DP invoice tidak dapat disimpan: ${dpError.message}`);
+        return;
+      }
     }
     const savedInvoice = { ...data, createdAt: new Date(data.created_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }), due: data.due || "Belum ditentukan", amount: formatMoney(data.amount) };
     setInvoices((current) => [savedInvoice, ...current]);
