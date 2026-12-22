@@ -544,21 +544,22 @@ export default function CrmWorkspace({ staff }) {
     try {
       const publicUrl = await uploadAttachment(activeContact.id, file);
       const caption = messageInput.trim();
-      const fullText = caption
-        ? `${caption}\n${publicUrl}`
-        : `Lampiran (${file.name}):\n${publicUrl}`;
       const msgType = file.type.startsWith("image/")
         ? "image"
-        : file.type.startsWith("audio/")
-          ? "audio"
-          : "document";
+        : file.type.startsWith("video/")
+          ? "video"
+          : file.type.startsWith("audio/")
+            ? "audio"
+            : "document";
 
       const res = await sendOmnichatMessage({
         contactId: activeContact.id,
         method: "text",
-        text: fullText,
+        text: caption,
         mediaUrl: publicUrl,
         msgType,
+        filename: file.name,
+        mimetype: file.type || "application/octet-stream",
       });
 
       setMessageInput("");
@@ -1344,23 +1345,49 @@ export default function CrmWorkspace({ staff }) {
                               </p>
                             )}
 
-                            {msg.media_url && (
-                              <a
-                                href={msg.media_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={`mb-2 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${
-                                  isMe
-                                    ? "border-white/20 bg-white/10 text-lime"
-                                    : "border-line bg-paper text-navy"
-                                }`}
-                              >
-                                <FileText className="h-4 w-4 shrink-0" />
-                                <span className="truncate">
-                                  Buka Lampiran ({msg.type})
-                                </span>
-                              </a>
-                            )}
+                            {msg.media_url &&
+                              (msg.type === "image" ||
+                              /\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(msg.media_url) ? (
+                                <a
+                                  href={msg.media_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="mb-2 block overflow-hidden rounded-xl border border-line/40"
+                                >
+                                  <img
+                                    src={msg.media_url}
+                                    alt={msg.text || "Gambar lampiran"}
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = "none";
+                                      const fallback = e.currentTarget.nextElementSibling;
+                                      if (fallback) fallback.classList.remove("hidden");
+                                    }}
+                                    className="max-h-64 w-full object-cover"
+                                  />
+                                  <div className="hidden flex items-center gap-2 bg-paper px-3 py-2.5 text-xs font-bold text-slate2">
+                                    <FileText className="h-4 w-4 shrink-0 text-orange" />
+                                    <span className="truncate">
+                                      Media dibatasi server Omnichat (403) · Klik untuk buka
+                                    </span>
+                                  </div>
+                                </a>
+                              ) : (
+                                <a
+                                  href={msg.media_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className={`mb-2 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${
+                                    isMe
+                                      ? "border-white/20 bg-white/10 text-lime"
+                                      : "border-line bg-paper text-navy"
+                                  }`}
+                                >
+                                  <FileText className="h-4 w-4 shrink-0" />
+                                  <span className="truncate">
+                                    Buka Lampiran ({msg.type})
+                                  </span>
+                                </a>
+                              ))}
 
                             <p
                               className={`whitespace-pre-wrap font-body text-sm leading-relaxed ${
@@ -1719,7 +1746,7 @@ export default function CrmWorkspace({ staff }) {
               <input
                 ref={attachmentInputRef}
                 type="file"
-                accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,audio/*"
+                accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,audio/*"
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];

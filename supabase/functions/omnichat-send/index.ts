@@ -86,6 +86,8 @@ Deno.serve(async (request) => {
     text?: string;
     mediaUrl?: string | null;
     msgType?: string;
+    filename?: string;
+    mimetype?: string;
     templateId?: string;
     variables?: Record<string, string>;
     replyToId?: string | null;
@@ -100,11 +102,16 @@ Deno.serve(async (request) => {
 
   const method = body.method === "template" ? "template" : "text";
   const text = (body.text ?? "").trim();
+  const mediaUrl = (body.mediaUrl ?? "").trim() || null;
+  const mediaType =
+    body.msgType && ["image", "document", "audio", "video"].includes(body.msgType)
+      ? body.msgType
+      : null;
   const templateId = (body.templateId ?? "").trim();
   const variables = body.variables ?? {};
 
-  if (method === "text" && !text) {
-    return json({ error: "Isi pesan tidak boleh kosong" }, 400);
+  if (method === "text" && !text && !mediaUrl) {
+    return json({ error: "Isi pesan atau lampiran tidak boleh kosong" }, 400);
   }
   if (method === "template" && !templateId) {
     return json({ error: "Template ID wajib diisi untuk method template" }, 400);
@@ -155,25 +162,46 @@ Deno.serve(async (request) => {
     return json({ error: "contactId atau phone wajib diisi" }, 400);
   }
 
-  const omnichatPayload =
-    method === "template"
-      ? {
-          phone: targetPhone,
-          device_key: deviceKey,
-          api_key: apiKey,
-          method: "template",
-          template: templateId,
-          is_group: isGroup,
-          variables,
-        }
-      : {
-          phone: targetPhone,
-          device_key: deviceKey,
-          api_key: apiKey,
-          method: "text",
-          text,
-          is_group: isGroup,
-        };
+  let omnichatPayload: Record<string, unknown>;
+  if (method === "template") {
+    omnichatPayload = {
+      phone: targetPhone,
+      device_key: deviceKey,
+      api_key: apiKey,
+      method: "template",
+      template: templateId,
+      is_group: isGroup,
+      variables,
+    };
+  } else if (mediaUrl && mediaType) {
+    omnichatPayload = {
+      phone: targetPhone,
+      device_key: deviceKey,
+      api_key: apiKey,
+      type: mediaType,
+      url: mediaUrl,
+      is_group: isGroup,
+      ...(text ? { caption: text } : {}),
+      ...(mediaType === "document"
+        ? {
+            filename: body.filename || "dokumen",
+            mimetype: body.mimetype || "application/pdf",
+          }
+        : {}),
+      ...(mediaType === "audio"
+        ? { mimetype: body.mimetype || "audio/mp4" }
+        : {}),
+    };
+  } else {
+    omnichatPayload = {
+      phone: targetPhone,
+      device_key: deviceKey,
+      api_key: apiKey,
+      method: "text",
+      text,
+      is_group: isGroup,
+    };
+  }
 
   let sendStatus: "sent" | "failed" = "sent";
   let errorMessage: string | null = null;
@@ -207,19 +235,27 @@ Deno.serve(async (request) => {
   const displayText =
     method === "template"
       ? text || `[Template: ${templateId}]`
-      : text;
+      : mediaUrl && mediaType
+        ? text || body.filename || `[${mediaType.toUpperCase()}]`
+        : text;
+
+  const externalMessageId =
+    typeof omnichatResponse.message_id === "string" && omnichatResponse.message_id.trim()
+      ? omnichatResponse.message_id.trim()
+      : null;
 
   const nowIso = new Date().toISOString();
   const { data: savedMessage, error: insertErr } = await adminClient
     .from("wa_messages")
     .insert({
       contact_id: contactId,
+      external_message_id: externalMessageId,
       direction: "outbound",
       sender_name: staff.name || "Staff",
       staff_id: staff.id,
-      type: body.msgType || method,
+      type: mediaType || method,
       text: displayText,
-      media_url: body.mediaUrl ?? null,
+      media_url: mediaUrl,
       template_id: method === "template" ? templateId : null,
       template_variables: method === "template" ? variables : null,
       reply_to_id: body.replyToId ?? null,

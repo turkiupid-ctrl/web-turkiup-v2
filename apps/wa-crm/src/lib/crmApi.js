@@ -146,6 +146,36 @@ export async function upsertContact({ phone, name, role = "", isGroup = false })
 }
 
 export async function uploadAttachment(contactId, file) {
+  const r2UploadUrl = process.env.REACT_APP_R2_UPLOAD_URL;
+
+  if (r2UploadUrl) {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    const token = session?.access_token;
+    if (!token) {
+      throw new Error("Sesi login tidak ditemukan untuk upload ke Cloudflare R2.");
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const response = await fetch(r2UploadUrl, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": file.type || "application/octet-stream",
+        "X-File-Name": safeName,
+        "X-Upload-Folder": `wa-crm/${contactId}`,
+      },
+      body: file,
+    });
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.publicUrl) {
+      throw new Error(result.error || "Gagal mengupload lampiran ke Cloudflare R2");
+    }
+    return result.publicUrl;
+  }
+
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const filePath = `${contactId}/${Date.now()}-${safeName}`;
 
@@ -155,7 +185,7 @@ export async function uploadAttachment(contactId, file) {
 
   if (uploadError) {
     throw new Error(
-      `Gagal upload lampiran: ${uploadError.message}. Pastikan migration bucket wa-attachments sudah dijalankan.`
+      `Gagal upload lampiran: ${uploadError.message}. Konfigurasikan REACT_APP_R2_UPLOAD_URL atau bucket wa-attachments.`
     );
   }
 
@@ -171,6 +201,8 @@ export async function sendOmnichatMessage({
   text = "",
   mediaUrl = null,
   msgType = null,
+  filename = null,
+  mimetype = null,
   templateId = "",
   variables = {},
   replyToId = null,
@@ -200,6 +232,8 @@ export async function sendOmnichatMessage({
       text,
       mediaUrl,
       msgType,
+      filename,
+      mimetype,
       templateId,
       variables,
       replyToId,

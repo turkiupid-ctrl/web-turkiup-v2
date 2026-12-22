@@ -61,3 +61,13 @@ npm --prefix apps/wa-crm start
 4. Simpan `Public Key` dan `Private Key` ke Supabase Edge Function Secrets (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT=mailto:admin@turkiup.id`), lalu deploy ulang `omnichat-webhook --no-verify-jwt`.
 5. Buka menu **Profil & Webhook → Preferensi → Aktifkan Notifikasi HP / Browser**.
 
+## 6. Penyimpanan Lampiran di Cloudflare R2
+
+1. Deploy worker di `cloudflare-r2-upload/`:
+   ```powershell
+   cd cloudflare-r2-upload
+   npx wrangler deploy
+   ```
+2. Isi URL worker ke `REACT_APP_R2_UPLOAD_URL` di `apps/wa-crm/.env` dan Vercel Environment Variables (`wa.turkiup.id`).
+
+
