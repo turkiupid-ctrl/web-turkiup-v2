@@ -72,19 +72,36 @@ export async function enableWebPush(staffId) {
   }
 
   const registration = await registerServiceWorker();
-  const vapidPublicKey = process.env.REACT_APP_VAPID_PUBLIC_KEY;
+  const vapidPublicKey = (process.env.REACT_APP_VAPID_PUBLIC_KEY || "").trim();
 
   if (!registration || !("PushManager" in window) || !vapidPublicKey) {
     return { mode: "local-only" };
   }
 
+  const applicationServerKey = urlBase64ToUint8Array(vapidPublicKey);
+  if (applicationServerKey.length !== 65 || applicationServerKey[0] !== 4) {
+    throw new Error(
+      "REACT_APP_VAPID_PUBLIC_KEY tidak valid (harus Public Key 65-byte ~87 karakter, bukan Private Key 43 karakter)."
+    );
+  }
+
   await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
   if (!subscription) {
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-    });
+    try {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey,
+      });
+    } catch (subErr) {
+      const msg = subErr instanceof Error ? subErr.message : String(subErr);
+      if (msg.toLowerCase().includes("permission denied")) {
+        throw new Error(
+          "Push ditolak browser: pastikan tidak memakai mode Incognito, izin Notifikasi di ikon gembok address bar bernilai Allow, dan layanan push browser (FCM/Google Services) aktif."
+        );
+      }
+      throw subErr;
+    }
   }
 
   const jsonSub = subscription.toJSON();
