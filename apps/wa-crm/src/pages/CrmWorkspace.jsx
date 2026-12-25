@@ -703,10 +703,14 @@ export default function CrmWorkspace({ staff }) {
           <button
             type="button"
             onClick={() => setActiveTab("chats")}
-            className="grid h-11 w-11 place-items-center rounded-2xl bg-lime font-display text-lg font-extrabold tracking-tight text-navy transition-transform duration-300 hover:-translate-y-0.5"
+            className="grid h-11 w-11 place-items-center overflow-hidden rounded-2xl bg-navy transition-transform duration-300 hover:-translate-y-0.5"
             title="TurkiUp WhatsApp CRM"
           >
-            TU
+            <img
+              src="/icon.svg"
+              alt="TurkiUp WhatsApp CRM"
+              className="h-11 w-11 object-cover"
+            />
           </button>
 
           <nav className="flex flex-col items-center gap-2" aria-label="Navigasi utama">
@@ -781,9 +785,11 @@ export default function CrmWorkspace({ staff }) {
         <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-line bg-paper px-5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-lime font-display text-xs font-extrabold text-navy md:hidden">
-                TU
-              </span>
+              <img
+                src="/icon.svg"
+                alt="TurkiUp WhatsApp CRM"
+                className="h-8 w-8 shrink-0 rounded-xl object-cover md:hidden"
+              />
               <h1 className="truncate font-display text-xl font-bold tracking-tight text-navy">
                 {sidebarTitle}
               </h1>

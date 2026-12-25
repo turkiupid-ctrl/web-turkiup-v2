@@ -225,6 +225,8 @@ Deno.serve(async (request) => {
       sendStatus = "failed";
       errorMessage =
         (typeof omnichatResponse.message === "string" && omnichatResponse.message) ||
+        (typeof omnichatResponse.error === "string" && omnichatResponse.error) ||
+        (typeof omnichatResponse.raw === "string" && omnichatResponse.raw.slice(0, 120)) ||
         `HTTP ${resp.status} dari Omnichat`;
     }
   } catch (err) {
