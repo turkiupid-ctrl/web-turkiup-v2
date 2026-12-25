@@ -158,12 +158,19 @@ export default function ProfileSettingsPanel({
               Notifikasi Bar HP / Browser
             </span>
             <span className="font-body text-[11px] font-bold text-orange">
-              {pushStatus === "granted" ? "Aktif" : "Belum aktif"}
+              {pushStatus === "active"
+                ? "Aktif (Push Server)"
+                : pushStatus === "local-only"
+                  ? "Lokal Saja (Belum Push)"
+                  : pushStatus === "checking"
+                    ? "Memeriksa..."
+                    : "Belum aktif"}
             </span>
           </div>
           <p className="font-body text-[11px] leading-relaxed text-slate2">
-            Aktifkan agar pesan masuk tetap muncul di notification bar saat
-            tab di-minimize, aplikasi ditutup, atau layar terkunci.
+            {pushStatus === "local-only"
+              ? "Izin browser sudah aktif, tetapi Push Subscription server belum terdaftar (pastikan REACT_APP_VAPID_PUBLIC_KEY terpasang di Vercel lalu klik tombol di bawah)."
+              : "Aktifkan agar pesan masuk tetap muncul di notification bar saat tab di-minimize, aplikasi ditutup, atau layar terkunci."}
           </p>
           <button
             type="button"
@@ -171,7 +178,7 @@ export default function ProfileSettingsPanel({
             className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-2 font-body text-xs font-bold text-navy hover:opacity-90"
           >
             <BellRing className="h-3.5 w-3.5" />
-            {pushStatus === "granted"
+            {pushStatus === "active"
               ? "Sinkronkan Ulang Notifikasi"
               : "Aktifkan Notifikasi HP / Browser"}
           </button>

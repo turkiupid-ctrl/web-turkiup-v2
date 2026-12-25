@@ -141,6 +141,38 @@ export async function enableWebPush(staffId) {
   return { mode: "web-push" };
 }
 
+export async function getPushStatusDetail() {
+  if (!isPushSupported()) {
+    return { permission: "unsupported", hasSubscription: false, hasVapidKey: false };
+  }
+  const permission = Notification.permission;
+  const hasVapidKey = Boolean((process.env.REACT_APP_VAPID_PUBLIC_KEY || "").trim());
+  let hasSubscription = false;
+  if (permission === "granted") {
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const sub = await registration?.pushManager?.getSubscription();
+      hasSubscription = Boolean(sub);
+    } catch {
+      hasSubscription = false;
+    }
+  }
+  return { permission, hasSubscription, hasVapidKey };
+}
+
+export async function syncPushSubscriptionIfGranted(staffId) {
+  if (!staffId || !isPushSupported() || Notification.permission !== "granted") {
+    return null;
+  }
+  const vapidPublicKey = (process.env.REACT_APP_VAPID_PUBLIC_KEY || "").trim();
+  if (!vapidPublicKey || !("PushManager" in window)) return null;
+  try {
+    return await enableWebPush(staffId);
+  } catch {
+    return null;
+  }
+}
+
 export async function disableWebPush() {
   if (!("serviceWorker" in navigator)) return;
   try {

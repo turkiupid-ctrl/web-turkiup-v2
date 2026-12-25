@@ -56,8 +56,10 @@ import {
 import {
   disableWebPush,
   enableWebPush,
+  getPushStatusDetail,
   isPushSupported,
   showSystemNotification,
+  syncPushSubscriptionIfGranted,
 } from "../lib/pushNotifications";
 import NewChatModal from "../components/NewChatModal";
 import TemplateModal from "../components/TemplateModal";
@@ -119,7 +121,11 @@ export default function CrmWorkspace({ staff }) {
     () => localStorage.getItem("wa_crm_sound_name") || ""
   );
   const [pushStatus, setPushStatus] = useState(() =>
-    isPushSupported() ? Notification.permission : "unsupported"
+    isPushSupported()
+      ? Notification.permission === "granted"
+        ? "checking"
+        : Notification.permission
+      : "unsupported"
   );
   const [toast, setToast] = useState("");
 
@@ -230,6 +236,28 @@ export default function CrmWorkspace({ staff }) {
   useEffect(() => {
     loadInitialData();
   }, [loadInitialData]);
+
+  useEffect(() => {
+    let active = true;
+    const refreshPush = async () => {
+      if (notificationsEnabled && staff?.id) {
+        await syncPushSubscriptionIfGranted(staff.id);
+      }
+      const detail = await getPushStatusDetail();
+      if (!active) return;
+      if (detail.permission !== "granted") {
+        setPushStatus(detail.permission);
+      } else if (detail.hasSubscription && detail.hasVapidKey) {
+        setPushStatus("active");
+      } else {
+        setPushStatus("local-only");
+      }
+    };
+    refreshPush();
+    return () => {
+      active = false;
+    };
+  }, [notificationsEnabled, staff?.id]);
 
   const activeContact = useMemo(
     () => contacts.find((c) => c.id === activeChatId) || null,
@@ -1054,11 +1082,16 @@ export default function CrmWorkspace({ staff }) {
             onEnablePush={async () => {
               try {
                 const res = await enableWebPush(staff.id);
-                setPushStatus(Notification.permission);
+                const detail = await getPushStatusDetail();
+                setPushStatus(
+                  detail.hasSubscription && detail.hasVapidKey
+                    ? "active"
+                    : "local-only"
+                );
                 showToast(
                   res.mode === "web-push"
                     ? "Notifikasi Push HP & Browser aktif"
-                    : "Notifikasi browser aktif (isi VAPID key untuk mode aplikasi tertutup)"
+                    : "Notifikasi browser aktif (REACT_APP_VAPID_PUBLIC_KEY belum terpasang di build)"
                 );
               } catch (err) {
                 setPushStatus(
