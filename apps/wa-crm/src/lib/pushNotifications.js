@@ -87,6 +87,18 @@ export async function enableWebPush(staffId) {
 
   await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
+  if (subscription) {
+    const existingKeyBuffer = subscription.options?.applicationServerKey;
+    const existingKey = existingKeyBuffer ? new Uint8Array(existingKeyBuffer) : null;
+    const keyMismatch =
+      !existingKey ||
+      existingKey.length !== applicationServerKey.length ||
+      existingKey.some((byte, idx) => byte !== applicationServerKey[idx]);
+    if (keyMismatch) {
+      await subscription.unsubscribe();
+      subscription = null;
+    }
+  }
   if (!subscription) {
     try {
       subscription = await registration.pushManager.subscribe({
