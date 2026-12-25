@@ -107,9 +107,15 @@ export async function enableWebPush(staffId) {
       });
     } catch (subErr) {
       const msg = subErr instanceof Error ? subErr.message : String(subErr);
-      if (msg.toLowerCase().includes("permission denied")) {
+      const lower = msg.toLowerCase();
+      if (lower.includes("permission denied")) {
         throw new Error(
           "Push ditolak browser: pastikan tidak memakai mode Incognito, izin Notifikasi di ikon gembok address bar bernilai Allow, dan layanan push browser (FCM/Google Services) aktif."
+        );
+      }
+      if (lower.includes("push service error")) {
+        throw new Error(
+          "Gagal mendaftar ke layanan Push HP (FCM): pastikan tidak memakai DNS/AdBlocker pemblokir FCM, Google Play Services aktif, dan coba bersihkan cache/site data browser untuk wa.turkiup.id lalu sinkronkan ulang."
         );
       }
       throw subErr;

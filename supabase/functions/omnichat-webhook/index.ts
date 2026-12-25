@@ -299,9 +299,9 @@ Deno.serve(async (request) => {
     return json({ error: msgErr.message }, 500);
   }
 
-  const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY");
-  const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY");
-  const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@turkiup.id";
+  const vapidPublicKey = (Deno.env.get("VAPID_PUBLIC_KEY") || "").trim();
+  const vapidPrivateKey = (Deno.env.get("VAPID_PRIVATE_KEY") || "").trim();
+  const vapidSubject = (Deno.env.get("VAPID_SUBJECT") || "mailto:admin@turkiup.id").trim();
 
   if (!isMuted && vapidPublicKey && vapidPrivateKey) {
     try {
@@ -342,6 +342,8 @@ Deno.serve(async (request) => {
                   .from("wa_push_subscriptions")
                   .delete()
                   .eq("id", sub.id);
+              } else {
+                console.error("Web Push sendNotification error:", statusCode, pushErr);
               }
             }
           }),
