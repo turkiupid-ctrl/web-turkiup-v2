@@ -69,7 +69,23 @@ export default function Services() {
                 </div>
                 <p className="mt-2 font-body text-sm text-slate2">{service.note}</p>
                 <ul className="mt-7 flex-1 space-y-3">{service.features.map((feature) => <li key={feature} className="flex gap-2 font-body text-sm"><Icons.Check size={16} className="mt-0.5 shrink-0 text-orange" />{feature}</li>)}</ul>
-                <a href={service.href} target="_blank" rel="noopener noreferrer" className={`mt-8 rounded-full py-3 text-center font-body text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 ${service.popular ? "bg-lime text-navy hover:bg-navy hover:text-lime" : "border border-line text-navy hover:border-navy hover:bg-navy hover:text-lime"}`}>{service.cta}</a>
+                {service.href.startsWith("/") ? (
+                  <Link
+                    to={service.href}
+                    className={`mt-8 rounded-full py-3 text-center font-body text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 ${service.popular ? "bg-lime text-navy hover:bg-navy hover:text-lime" : "border border-line text-navy hover:border-navy hover:bg-navy hover:text-lime"}`}
+                  >
+                    {service.cta}
+                  </Link>
+                ) : (
+                  <a
+                    href={service.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-8 rounded-full py-3 text-center font-body text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 ${service.popular ? "bg-lime text-navy hover:bg-navy hover:text-lime" : "border border-line text-navy hover:border-navy hover:bg-navy hover:text-lime"}`}
+                  >
+                    {service.cta}
+                  </a>
+                )}
               </article>
             );
           })}

@@ -25,6 +25,7 @@ import Majors from "./lib/Majors";
 import SchedulePage from "./lib/SchedulePage";
 import { UniversityList, UniversityDetail } from "./lib/Universities";
 import LoginPage from "./pages/LoginPage";
+import CheckoutPage from "./pages/CheckoutPage";
 import { supabase } from "./lib/supabaseClient";
 import { useParams } from "react-router-dom";
 
@@ -55,7 +56,7 @@ const Home = () => {
 
 function AppShell() {
   const { pathname } = useLocation();
-  return <div className="grain overflow-x-clip bg-paper"><Navbar /><Routes><Route path="/" element={<Home />} /><Route path="/berita" element={<NewsList />} /><Route path="/berita/:slug" element={<NewsDetail />} /><Route path="/register" element={<Register />} /><Route path="/login" element={<LoginPage />} /><Route path="/layanan" element={<Services />} /><Route path="/jurusan" element={<Majors />} /><Route path="/jadwal" element={<SchedulePage />} /><Route path="/universitas" element={<UniversityList />} /><Route path="/universitas/:slug" element={<UniversityDetail />} /><Route path="/invoice/:invoiceId" element={<InvoiceVerificationPage />} /><Route path="*" element={<Home />} /></Routes><Footer /><FloatingCta /></div>;
+  return <div className="grain overflow-x-clip bg-paper"><Navbar /><Routes><Route path="/" element={<Home />} /><Route path="/berita" element={<NewsList />} /><Route path="/berita/:slug" element={<NewsDetail />} /><Route path="/register" element={<Register />} /><Route path="/login" element={<LoginPage />} /><Route path="/layanan" element={<Services />} /><Route path="/checkout" element={<CheckoutPage />} /><Route path="/jurusan" element={<Majors />} /><Route path="/jadwal" element={<SchedulePage />} /><Route path="/universitas" element={<UniversityList />} /><Route path="/universitas/:slug" element={<UniversityDetail />} /><Route path="/invoice/:invoiceId" element={<InvoiceVerificationPage />} /><Route path="*" element={<Home />} /></Routes><Footer /><FloatingCta /></div>;
 }
 
 function App() {
