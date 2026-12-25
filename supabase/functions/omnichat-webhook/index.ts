@@ -337,7 +337,7 @@ Deno.serve(async (request) => {
                 typeof pushErr === "object" && pushErr !== null && "statusCode" in pushErr
                   ? Number((pushErr as { statusCode?: number }).statusCode)
                   : 0;
-              if (statusCode === 404 || statusCode === 410) {
+              if (statusCode === 401 || statusCode === 403 || statusCode === 404 || statusCode === 410) {
                 await adminClient
                   .from("wa_push_subscriptions")
                   .delete()
