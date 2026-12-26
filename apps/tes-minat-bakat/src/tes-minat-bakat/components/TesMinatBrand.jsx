@@ -1,8 +1,21 @@
-﻿import { Link } from "react-router-dom";
+﻿import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
+import { supabase } from "../../lib/supabaseClient";
 import { LogoMark } from "../../components/landing/Logo";
 
 export function TesMinatBrand() {
+  const [userName, setUserName] = useState("");
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active) setUserName(data.user?.user_metadata?.name || data.user?.email?.split("@")[0] || "");
+    });
+    return () => { active = false; };
+  }, []);
+
   return (
     <div className="flex items-center gap-2 sm:gap-3" data-testid="tes-minat-brand">
       <Link
@@ -17,6 +30,8 @@ export function TesMinatBrand() {
           ArahKuliah <span className="text-orange">AI</span>
         </span>
       </Link>
+
+      {userName && <span className="hidden rounded-full bg-lime px-3 py-1 font-body text-[11px] font-bold text-navy sm:inline">Halo, {userName}</span>}
 
       <div className="flex items-center gap-1.5 border-l border-line pl-2 sm:gap-2 sm:pl-3">
         <span className="hidden font-body text-[11px] font-medium text-slate2 sm:inline">
