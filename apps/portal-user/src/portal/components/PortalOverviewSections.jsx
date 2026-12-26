@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, Search } from "lucide-react";
 import {
@@ -812,9 +812,24 @@ export function CalendarSection({ campuses, reminders, onToggleReminder, loading
     return new Date(today.getFullYear(), today.getMonth(), 1);
   });
   const [selectedDay, setSelectedDay] = useState(null);
+  const timelineRef = useRef(null);
+  const [hasMoreTimelineBelow, setHasMoreTimelineBelow] = useState(false);
+
+  const checkTimelineScroll = () => {
+    const el = timelineRef.current;
+    if (!el) return;
+    setHasMoreTimelineBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 6);
+  };
+
+  useEffect(() => {
+    checkTimelineScroll();
+    window.addEventListener("resize", checkTimelineScroll);
+    return () => window.removeEventListener("resize", checkTimelineScroll);
+  }, [campuses]);
   const today = new Date();
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth();
+  const currentDay = today.getDate();
   const calendarYear = calendarDate.getFullYear();
   const calendarMonth = calendarDate.getMonth();
   const calendarCells = useMemo(
@@ -842,7 +857,12 @@ export function CalendarSection({ campuses, reminders, onToggleReminder, loading
         if (d.getMonth() === calendarMonth && d.getFullYear() === calendarYear) {
           const day = d.getDate();
           map[day] = map[day] || [];
-          map[day].push({ campus: c.name, type });
+          map[day].push({
+            campusId: c.id,
+            campus: c.name,
+            logo: c.logo || "",
+            type,
+          });
         }
       });
     });
@@ -922,23 +942,72 @@ export function CalendarSection({ campuses, reminders, onToggleReminder, loading
             {calendarCells.map((day, idx) => {
               if (!day) return <span key={`cal-empty-${idx}`} />;
               const events = eventsByDay[day] || [];
+              const openEvents = events.filter((ev) => ev.type === "Buka");
+              const visibleOpenBadges =
+                openEvents.length > 2 ? openEvents.slice(0, 2) : openEvents;
+              const hasMoreOpen = openEvents.length > 2;
               const isSelected = selectedDay === day;
+              const isToday =
+                calendarYear === currentYear &&
+                calendarMonth === currentMonth &&
+                day === currentDay;
               return (
                 <button
                   key={day}
                   type="button"
                   onClick={() => setSelectedDay(day)}
-                  className={`relative flex h-11 flex-col items-center justify-center rounded-xl text-xs font-bold transition-colors ${
+                  title={isToday ? "Hari ini" : undefined}
+                  className={`relative flex h-12 flex-col items-center justify-center rounded-xl text-xs font-bold transition-colors ${
                     isSelected
                       ? "bg-navy text-lime"
+                      : isToday
+                      ? "bg-lime text-navy ring-2 ring-navy"
                       : events.length > 0
                       ? "bg-mint text-navy ring-1 ring-lime"
                       : "bg-paper text-navy hover:bg-mint/60"
                   }`}
                 >
+                  {isToday && (
+                    <span
+                      aria-label="Hari ini"
+                      className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-orange"
+                    />
+                  )}
                   <span>{day}</span>
-                  {events.length > 0 && (
-                    <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-orange" />
+                  {openEvents.length > 0 ? (
+                    <span className="mt-0.5 flex items-center justify-center -space-x-1">
+                      {visibleOpenBadges.map((ev, badgeIdx) => (
+                        <span
+                          key={`${ev.campusId || ev.campus}-${badgeIdx}`}
+                          title={`Buka: ${ev.campus}`}
+                          className="grid h-3.5 w-3.5 shrink-0 place-items-center overflow-hidden rounded-full border border-white bg-white shadow-sm"
+                        >
+                          {ev.logo ? (
+                            <img
+                              src={ev.logo}
+                              alt={ev.campus}
+                              className="h-full w-full object-contain"
+                            />
+                          ) : (
+                            <span className="text-[8px] font-bold leading-none text-navy">
+                              {ev.campus.slice(0, 1).toUpperCase()}
+                            </span>
+                          )}
+                        </span>
+                      ))}
+                      {hasMoreOpen && (
+                        <span
+                          title={`+${openEvents.length - 2} kampus lainnya`}
+                          className="grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border border-white bg-orange text-[9px] font-bold leading-none text-white shadow-sm"
+                        >
+                          +
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    events.length > 0 && (
+                      <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-orange" />
+                    )
                   )}
                 </button>
               );
@@ -967,36 +1036,57 @@ export function CalendarSection({ campuses, reminders, onToggleReminder, loading
         </section>
 
         {/* Timeline Kampus */}
-        <section className="rounded-3xl border border-line bg-white p-6">
+        <section className="relative flex flex-col rounded-3xl border border-line bg-white p-6">
           <div className="flex items-center gap-2.5">
             <Clock size={20} className="text-orange" />
             <h3 className="font-display text-xl font-bold">Timeline Kampus Terdekat</h3>
           </div>
-          <div className="mt-5 space-y-3">
-            {campuses.slice(0, 5).map((campus) => (
-              <div key={campus.id} className="rounded-2xl border border-line bg-paper p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-display text-sm font-bold text-navy">{campus.name}</p>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-orange">
-                    {campus.status}
-                  </span>
+          <div className="relative mt-5 flex-1">
+            <div
+              ref={timelineRef}
+              onScroll={checkTimelineScroll}
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+              className="max-h-[340px] space-y-3 overflow-y-auto pr-0.5 [&::-webkit-scrollbar]:hidden"
+            >
+              {campuses.map((campus) => (
+                <div key={campus.id} className="rounded-2xl border border-line bg-paper p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-display text-sm font-bold text-navy">{campus.name}</p>
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-orange">
+                      {campus.status}
+                    </span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-slate2">
+                    <div>
+                      <p>Buka</p>
+                      <p className="font-bold text-navy">{fmtDate(campus.openDate)}</p>
+                    </div>
+                    <div>
+                      <p>Tutup</p>
+                      <p className="font-bold text-navy">{fmtDate(campus.closeDate)}</p>
+                    </div>
+                    <div>
+                      <p>Pengumuman</p>
+                      <p className="font-bold text-navy">{fmtDate(campus.announcementDate)}</p>
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-slate2">
-                  <div>
-                    <p>Buka</p>
-                    <p className="font-bold text-navy">{fmtDate(campus.openDate)}</p>
-                  </div>
-                  <div>
-                    <p>Tutup</p>
-                    <p className="font-bold text-navy">{fmtDate(campus.closeDate)}</p>
-                  </div>
-                  <div>
-                    <p>Pengumuman</p>
-                    <p className="font-bold text-navy">{fmtDate(campus.announcementDate)}</p>
-                  </div>
-                </div>
+              ))}
+            </div>
+            {hasMoreTimelineBelow && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-white via-white/90 to-transparent pt-6 pb-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    timelineRef.current?.scrollBy({ top: 140, behavior: "smooth" })
+                  }
+                  aria-label="Lihat kampus lainnya di bawah"
+                  className="pointer-events-auto grid h-7 w-7 place-items-center rounded-full border border-line bg-white text-navy shadow-sm transition-transform hover:translate-y-0.5 hover:border-navy"
+                >
+                  <ChevronDown size={15} />
+                </button>
               </div>
-            ))}
+            )}
           </div>
         </section>
       </div>
