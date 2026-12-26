@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -12,6 +12,7 @@ import {
 import { TesMinatBrand } from "../components/TesMinatBrand";
 import { Eyebrow, Reveal } from "../../components/landing/Reveal";
 import { Squiggle } from "../../components/landing/Learn";
+import { supabase } from "../../lib/supabaseClient";
 
 const AVAILABLE_TESTS = [
   {
@@ -53,8 +54,16 @@ const AVAILABLE_TESTS = [
 ];
 
 export default function TesMinatSelectPage() {
+  const [userName, setUserName] = useState("");
+
   useEffect(() => {
     document.title = "Pilih Jenis Tes | TurkiUp";
+    if (!supabase) return undefined;
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active) setUserName(data.user?.user_metadata?.name || data.user?.email?.split("@")[0] || "");
+    });
+    return () => { active = false; };
   }, []);
 
   return (
@@ -65,13 +74,16 @@ export default function TesMinatSelectPage() {
       <header className="sticky top-0 z-20 h-[72px] border-b border-line bg-paper/90 backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 lg:px-8">
           <TesMinatBrand />
-          <Link
+          <div className="flex items-center gap-2">
+            {userName && <span className="hidden rounded-full bg-lime px-3 py-1 font-body text-[11px] font-bold text-navy sm:inline">Halo, {userName}</span>}
+            <Link
             to="/tes-minat-bakat"
             className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 font-body text-xs font-bold text-navy transition-colors hover:border-navy"
           >
             <ArrowLeft size={14} />
             Kembali
           </Link>
+          </div>
         </div>
       </header>
 

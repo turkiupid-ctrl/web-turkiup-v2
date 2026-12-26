@@ -1,21 +1,8 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
-import { supabase } from "../../lib/supabaseClient";
 import { LogoMark } from "../../components/landing/Logo";
 
-export function TesMinatBrand() {
-  const [userName, setUserName] = useState("");
-
-  useEffect(() => {
-    if (!supabase) return undefined;
-    let active = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (active) setUserName(data.user?.user_metadata?.name || data.user?.email?.split("@")[0] || "");
-    });
-    return () => { active = false; };
-  }, []);
-
+export function TesMinatBrand({ userName = "" }) {
   return (
     <div className="flex items-center gap-2 sm:gap-3" data-testid="tes-minat-brand">
       <Link
