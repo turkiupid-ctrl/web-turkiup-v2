@@ -583,6 +583,8 @@ export default function UserPortal() {
     }
     const orderId =
       paymentInfo?.orderCode || `ORD-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    const orderPrice = Number(paymentInfo?.price) || 49000;
+    const formattedPrice = `Rp ${orderPrice.toLocaleString("id-ID")}`;
     const newOrder = {
       id: orderId,
       serviceName: "Paket Tambahan Kuota Tes Minat (3x)",
@@ -592,7 +594,7 @@ export default function UserPortal() {
         month: "short",
         year: "numeric",
       }),
-      price: "Rp 49.000",
+      price: formattedPrice,
       status: paymentInfo?.skipQuotaIncrement ? "Lunas (Konfirmasi WA)" : "Lunas",
       note: paymentInfo?.skipQuotaIncrement
         ? "Dikonfirmasi Admin Keuangan via WhatsApp (+3 kuota)"

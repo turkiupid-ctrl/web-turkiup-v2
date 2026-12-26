@@ -27,6 +27,7 @@ export default function QuotaQrisModal({
 }) {
   const [loading, setLoading] = useState(false);
   const [qrisPayload, setQrisPayload] = useState("");
+  const [displayAmount, setDisplayAmount] = useState(QUOTA_PACKAGE_PRICE);
   const [orderRecord, setOrderRecord] = useState(null);
   const [isConfirmedByAdmin, setIsConfirmedByAdmin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -42,7 +43,11 @@ export default function QuotaQrisModal({
     setSecondsLeft(QRIS_EXPIRY_SECONDS);
 
     const orderCode = `TMB-${Date.now().toString(36).toUpperCase().slice(-6)}`;
-    let finalPayload = buildAutoQrisPayload(QUOTA_PACKAGE_PRICE, orderCode);
+    const initialAmount = QUOTA_PACKAGE_PRICE + 1;
+    setDisplayAmount(initialAmount);
+
+    let baseStaticQris = "";
+    let finalPayload = buildAutoQrisPayload(initialAmount, orderCode);
 
     if (!supabase) {
       if (isActiveRef.current) {
@@ -62,17 +67,13 @@ export default function QuotaQrisModal({
       if (!isActiveRef.current) return;
 
       if (!qrisErr && qrisRow?.payload) {
+        baseStaticQris = qrisRow.payload;
         try {
-          finalPayload = buildDynamicQrisPayload(
-            qrisRow.payload,
-            QUOTA_PACKAGE_PRICE
-          );
+          finalPayload = buildDynamicQrisPayload(baseStaticQris, initialAmount);
         } catch {
           // keep auto-generated payload
         }
       }
-
-      setQrisPayload(finalPayload);
 
       const { data: fnData, error: fnError } = await supabase.functions.invoke(
         "create-tmb-quota-order",
@@ -80,7 +81,6 @@ export default function QuotaQrisModal({
           body: {
             orderCode,
             quotaAmount: QUOTA_PACKAGE_AMOUNT,
-            amount: QUOTA_PACKAGE_PRICE,
             qrisPayload: finalPayload,
           },
         }
@@ -89,8 +89,25 @@ export default function QuotaQrisModal({
       if (!isActiveRef.current) return;
 
       if (!fnError && fnData?.order) {
+        const finalAmt = Number(fnData.order.amount) || initialAmount;
+        setDisplayAmount(finalAmt);
+        if (finalAmt !== initialAmount) {
+          try {
+            finalPayload = baseStaticQris
+              ? buildDynamicQrisPayload(baseStaticQris, finalAmt)
+              : buildAutoQrisPayload(finalAmt, orderCode);
+          } catch {
+            finalPayload = buildAutoQrisPayload(finalAmt, orderCode);
+          }
+          await supabase
+            .from("tmb_quota_orders")
+            .update({ qris_payload: finalPayload })
+            .eq("id", fnData.order.id);
+        }
         setOrderRecord(fnData.order);
       }
+
+      setQrisPayload(finalPayload);
     } catch {
       if (isActiveRef.current) {
         setQrisPayload(finalPayload);
@@ -202,7 +219,7 @@ export default function QuotaQrisModal({
         orderCode: orderRecord?.order_code,
         packageName: `Paket Tambahan Kuota Tes Minat (+${QUOTA_PACKAGE_AMOUNT}x)`,
         quotaAdded: QUOTA_PACKAGE_AMOUNT,
-        price: QUOTA_PACKAGE_PRICE,
+        price: displayAmount,
       });
       onClose();
     } catch (err) {
@@ -262,9 +279,9 @@ export default function QuotaQrisModal({
             <span className="font-bold text-navy">+{QUOTA_PACKAGE_AMOUNT}x Tes</span>
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-sm">
-            <span className="text-slate2">Total Pembayaran</span>
+            <span className="text-slate2">Total Pembayaran (Kode Unik)</span>
             <span className="font-display text-lg font-bold text-navy">
-              Rp {QUOTA_PACKAGE_PRICE.toLocaleString("id-ID")}
+              Rp {displayAmount.toLocaleString("id-ID")}
             </span>
           </div>
         </div>

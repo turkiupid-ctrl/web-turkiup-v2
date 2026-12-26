@@ -53,12 +53,58 @@ Deno.serve(async (request) => {
 
   const orderCode = (body?.orderCode || "").trim();
   const quotaAmount = Number(body?.quotaAmount) || 3;
-  const amount = Number(body?.amount) || 49000;
+  const basePrice = 49000;
+  let amount = basePrice + 1;
   const qrisPayload = (body?.qrisPayload || "").trim();
 
   if (!orderCode) {
     return json({ error: "orderCode wajib diisi" }, 400);
   }
+
+  // Monthly sequential unique code starting from 1 every month (WIB / UTC+7): 49001, 49002, 49003, ...
+  const wibOffsetMs = 7 * 60 * 60 * 1000;
+  const wibNow = new Date(Date.now() + wibOffsetMs);
+  const monthStartUtc = new Date(
+    Date.UTC(wibNow.getUTCFullYear(), wibNow.getUTCMonth(), 1, 0, 0, 0) -
+      wibOffsetMs
+  ).toISOString();
+
+  const { data: monthOrders } = await adminClient
+    .from("tmb_quota_orders")
+    .select("amount, status, expires_at")
+    .gte("created_at", monthStartUtc);
+
+  let maxMonthlySeq = 0;
+  const activePendingAmounts = new Set<number>();
+  const nowMs = Date.now();
+
+  for (const row of monthOrders || []) {
+    const amt = Number(row.amount);
+    const diff = amt - basePrice;
+    // Ignore old random 100-999 codes only if needed? No, if diff is small or sequential, wait:
+    // Actually if there were earlier test rows today (e.g. 49815), counting rows or capping sequential?
+    // Better: count how many orders in this month had sequential diff < 500 or count rows created after this rule, OR simply count(orders this month where diff between 1 and 999) -> wait: if user has 49815 from earlier test today, maxMonthlySeq would jump to 816!
+    // To avoid jumping to 816 from earlier random tests, count rows with diff between 1 and 999? No, 815 is between 1 and 999.
+    // Instead, find the smallest unused positive integer starting from 1 among monthly orders? Wait: if order #1 is confirmed, order #2 should be 2, not 1 again!
+    // Let's check: count total orders this month with diff >= 1 (or just count all orders this month? Wait: earlier test orders had amount = 49000 or 49815).
+    // If we use (monthOrdersWithUniqueCount + 1), e.g. only 1 row had 49815, then next is 2, 3, 4... OR if we only track max among values <= (monthOrders.length + 5), 815 is ignored and sequence starts cleanly at 1, 2, 3!
+    if (diff >= 1 && diff <= (monthOrders?.length || 0) + 5) {
+      if (diff > maxMonthlySeq) maxMonthlySeq = diff;
+    }
+    if (
+      row.status === "pending" &&
+      row.expires_at &&
+      new Date(row.expires_at).getTime() > nowMs
+    ) {
+      activePendingAmounts.add(amt);
+    }
+  }
+
+  let candidateSeq = maxMonthlySeq + 1;
+  while (activePendingAmounts.has(basePrice + candidateSeq)) {
+    candidateSeq += 1;
+  }
+  amount = basePrice + candidateSeq;
 
   const { data: userProfile } = await adminClient
     .from("users")
@@ -112,6 +158,7 @@ Deno.serve(async (request) => {
 
   if (apiKey && deviceKey && adminPhone) {
     const formattedPrice = amount.toLocaleString("id-ID");
+    const uniqueSuffix = amount > basePrice ? amount - basePrice : 0;
     const messageText = [
       `*ORDER KUOTA TES MINAT BAKAT*`,
       `Kode Order: *${orderCode}*`,
@@ -119,9 +166,10 @@ Deno.serve(async (request) => {
       `Email: ${studentEmail}`,
       `No. WA Siswa: ${studentPhone}`,
       `Paket: +${quotaAmount}x Kuota Tes`,
-      `Total QRIS: *Rp ${formattedPrice}*`,
+      `Nominal Transfer / QRIS: *Rp ${formattedPrice}*${uniqueSuffix ? ` (kode unik +${uniqueSuffix})` : ""}`,
       ``,
-      `Balas pesan ini dengan ketik *KONFIRMASI ${orderCode}* (atau balas *KONFIRMASI* / *LUNAS* / *OK* pada pesan ini) jika pembayaran sudah masuk.`,
+      `Balas pesan ini dengan ketik *KONFIRMASI ${orderCode}*`,
+      `Jika ada beberapa order sekaligus, ketik *KONFIRMASI KODE1 KODE2* atau *KONFIRMASI SEMUA*.`,
     ].join("\n");
 
     try {

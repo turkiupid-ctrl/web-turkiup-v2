@@ -311,23 +311,40 @@ Deno.serve(async (request) => {
     ) || /\bTMB-[A-Z0-9-]+\b/i.test(trimmedReply);
 
   if (trimmedReply && isConfirmKeyword) {
-    const codeMatch = trimmedReply.match(/\b(TMB-[A-Z0-9-]+)\b/i);
+    const codeMatches = Array.from(
+      new Set(
+        (trimmedReply.match(/\bTMB-[A-Z0-9-]+\b/gi) || []).map((c) =>
+          c.toUpperCase()
+        )
+      )
+    );
+    const isConfirmAll = /\bsemua\b/i.test(trimmedReply);
     const quotedId =
       (typeof payload.quoted_message_id === "string" && payload.quoted_message_id.trim()) ||
       (typeof payload.reply_to_message_id === "string" && payload.reply_to_message_id.trim()) ||
       (typeof payload.context_message_id === "string" && payload.context_message_id.trim()) ||
       null;
 
-    let targetOrder: Record<string, unknown> | null = null;
+    let targetOrders: Array<Record<string, unknown>> = [];
+    const isAdminSender =
+      phone === defaultAdminPhone || phone.endsWith(defaultAdminPhone);
 
-    if (codeMatch?.[1]) {
-      const { data: byCode } = await adminClient
+    if (codeMatches.length > 0) {
+      const { data: byCodes } = await adminClient
         .from("tmb_quota_orders")
         .select("*")
-        .eq("order_code", codeMatch[1].toUpperCase())
+        .in("order_code", codeMatches)
+        .eq("status", "pending");
+      targetOrders = byCodes || [];
+    } else if (isConfirmAll && isAdminSender) {
+      const { data: allPending } = await adminClient
+        .from("tmb_quota_orders")
+        .select("*")
+        .eq("admin_phone", phone)
         .eq("status", "pending")
-        .maybeSingle();
-      targetOrder = byCode;
+        .gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: true });
+      targetOrders = allPending || [];
     } else if (quotedId) {
       const { data: byMsgId } = await adminClient
         .from("tmb_quota_orders")
@@ -335,23 +352,53 @@ Deno.serve(async (request) => {
         .eq("wa_message_id", quotedId)
         .eq("status", "pending")
         .maybeSingle();
-      targetOrder = byMsgId;
-    }
-
-    // Fallback: if the finance admin replied without quoting ID or order code, match latest pending order for this admin phone
-    if (!targetOrder && (phone === defaultAdminPhone || phone.endsWith(defaultAdminPhone))) {
-      const { data: latestPending } = await adminClient
+      if (byMsgId) targetOrders = [byMsgId];
+    } else if (isAdminSender) {
+      const { data: activePending } = await adminClient
         .from("tmb_quota_orders")
         .select("*")
         .eq("admin_phone", phone)
         .eq("status", "pending")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      targetOrder = latestPending;
+        .gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: false });
+
+      if (activePending && activePending.length === 1) {
+        targetOrders = [activePending[0]];
+      } else if (activePending && activePending.length > 1) {
+        const apiKey = Deno.env.get("OMNICHAT_API_KEY");
+        const deviceKey = Deno.env.get("OMNICHAT_DEVICE_KEY");
+        if (apiKey && deviceKey) {
+          const listLines = activePending.map(
+            (o) =>
+              `• *${o.order_code}* — ${o.user_name} (*Rp ${Number(o.amount).toLocaleString("id-ID")}*)`
+          );
+          await fetch(
+            Deno.env.get("OMNICHAT_SEND_URL") ||
+              "https://app.omnichat.id/api/whatsapp/send-message",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                api_key: apiKey,
+                device_key: deviceKey,
+                phone,
+                type: "text",
+                text: [
+                  `Ada *${activePending.length} order* yang sedang menunggu konfirmasi:`,
+                  ...listLines,
+                  ``,
+                  `Balas dengan *KONFIRMASI KODE1 KODE2* atau ketik *KONFIRMASI SEMUA* agar tidak tertukar.`,
+                ].join("\n"),
+              }),
+            }
+          ).catch(() => {});
+        }
+      }
     }
 
-    if (targetOrder) {
+    const confirmedSummaries: string[] = [];
+
+    for (const targetOrder of targetOrders) {
       const targetUserId = String(targetOrder.user_id);
       const quotaAdd = Number(targetOrder.quota_amount) || 3;
       const orderCode = String(targetOrder.order_code);
@@ -389,25 +436,35 @@ Deno.serve(async (request) => {
           });
         }
 
-        const apiKey = Deno.env.get("OMNICHAT_API_KEY");
-        const deviceKey = Deno.env.get("OMNICHAT_DEVICE_KEY");
-        if (apiKey && deviceKey) {
-          await fetch(
-            Deno.env.get("OMNICHAT_SEND_URL") ||
-              "https://app.omnichat.id/api/whatsapp/send-message",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                api_key: apiKey,
-                device_key: deviceKey,
-                phone,
-                type: "text",
-                text: `Konfirmasi berhasil! Order *${orderCode}* atas nama *${targetOrder.user_name}* telah disetujui dan kuota +${quotaAdd}x langsung aktif di Portal Siswa.`,
-              }),
-            }
-          ).catch(() => {});
-        }
+        confirmedSummaries.push(
+          `• *${orderCode}* (${targetOrder.user_name}) — Rp ${Number(targetOrder.amount).toLocaleString("id-ID")} (+${quotaAdd}x)`
+        );
+      }
+    }
+
+    if (confirmedSummaries.length > 0) {
+      const apiKey = Deno.env.get("OMNICHAT_API_KEY");
+      const deviceKey = Deno.env.get("OMNICHAT_DEVICE_KEY");
+      if (apiKey && deviceKey) {
+        await fetch(
+          Deno.env.get("OMNICHAT_SEND_URL") ||
+            "https://app.omnichat.id/api/whatsapp/send-message",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              api_key: apiKey,
+              device_key: deviceKey,
+              phone,
+              type: "text",
+              text: [
+                `Konfirmasi berhasil untuk *${confirmedSummaries.length} order*:`,
+                ...confirmedSummaries,
+                `Kuota tes sudah otomatis aktif di Portal Siswa.`,
+              ].join("\n"),
+            }),
+          }
+        ).catch(() => {});
       }
     }
   }
