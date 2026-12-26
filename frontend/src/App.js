@@ -124,6 +124,35 @@ function ProtectedPortal() {
   return <UserPortal />;
 }
 
+function ProtectedAssessment({ children }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [checking, setChecking] = useState(true);
+  const [session, setSession] = useState(null);
+
+  useEffect(() => {
+    if (!supabase) {
+      navigate(`/login?redirect=${encodeURIComponent(location.pathname)}`, { replace: true });
+      return undefined;
+    }
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setSession(data.session);
+      setChecking(false);
+      if (!data.session) navigate(`/login?redirect=${encodeURIComponent(location.pathname)}`, { replace: true });
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      if (!nextSession) navigate(`/login?redirect=${encodeURIComponent(location.pathname)}`, { replace: true });
+    });
+    return () => { active = false; listener.subscription.unsubscribe(); };
+  }, [navigate, location.pathname]);
+
+  if (checking) return <main className="grid min-h-screen place-items-center bg-paper text-sm text-slate2">Memeriksa sesi...</main>;
+  return session ? children : null;
+}
+
 function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
@@ -155,8 +184,8 @@ function AppShell() {
         <Route path="/portal" element={<ProtectedPortal />} />
         <Route path="/tes-minat-bakat" element={<TesMinatLandingPage />} />
         <Route path="/tes-minat-bakat/pilih-tes" element={<TesMinatSelectPage />} />
-        <Route path="/tes-minat-bakat/test" element={<TesMinatQuizPage />} />
-        <Route path="/tes-minat-bakat/result" element={<TesMinatResultPage />} />
+        <Route path="/tes-minat-bakat/test" element={<ProtectedAssessment><TesMinatQuizPage /></ProtectedAssessment>} />
+        <Route path="/tes-minat-bakat/result" element={<ProtectedAssessment><TesMinatResultPage /></ProtectedAssessment>} />
         <Route path="*" element={<Home />} />
       </Routes>
       {!hideChrome && <Footer />}

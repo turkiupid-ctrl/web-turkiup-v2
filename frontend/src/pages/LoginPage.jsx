@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
@@ -23,6 +23,7 @@ import { supabase } from "../lib/supabaseClient";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -65,8 +66,9 @@ export default function LoginPage() {
         : `Login gagal: ${authError.message}`);
       return;
     }
-    setNotice("Berhasil masuk — mengarahkan ke portal siswa...");
-    setTimeout(() => navigate("/portal"), 400);
+    const redirect = new URLSearchParams(location.search).get("redirect") || "/portal";
+    setNotice("Berhasil masuk — mengarahkan...");
+    setTimeout(() => navigate(redirect), 400);
   };
 
   return (
