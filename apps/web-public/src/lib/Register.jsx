@@ -841,18 +841,7 @@ export default function Register() {
     setRegistrationLoading(true);
     const password = "TurkiUp2026";
     try {
-      const { data: authData, error: authError } = await supabase.functions.invoke("create-user", {
-        body: {
-          ...form,
-          action: "create",
-          password,
-          phone: `${form.phoneCode || "+62"}${form.phone}`,
-          postal_code: form.postalCode,
-          school_city: form.schoolCity,
-          education_status: form.educationStatus,
-          other_source: form.sourceOther,
-        },
-      });
+      const { data: authData, error: authError } = await supabase.functions.invoke("register-user", { body: { ...form, phone: `${form.phoneCode || "+62"}${form.phone}`, postal_code: form.postalCode, school_city: form.schoolCity, education_status: form.educationStatus, other_source: form.sourceOther } });
       if (authError || authData?.error) throw new Error(authData?.error || authError?.message || "Pendaftaran gagal");
       setTemporaryPassword(authData.password || password);
       setSubmitted(false);
