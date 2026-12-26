@@ -5,6 +5,7 @@ import "lenis/dist/lenis.css";
 import "@/App.css";
 import "@/index.css";
 import TesMinatLandingPage from "./tes-minat-bakat/pages/TesMinatLandingPage";
+import TesMinatSelectPage from "./tes-minat-bakat/pages/TesMinatSelectPage";
 import TesMinatQuizPage from "./tes-minat-bakat/pages/TesMinatQuizPage";
 import TesMinatResultPage from "./tes-minat-bakat/pages/TesMinatResultPage";
 import LoginPage from "./pages/LoginPage";
@@ -58,7 +59,7 @@ function App() {
     id = requestAnimationFrame(raf);
     return () => { cancelAnimationFrame(id); lenis.destroy(); };
   }, []);
-  return <BrowserRouter><Routes><Route path="/login" element={<LoginPage />} /><Route path="/" element={<TesMinatLandingPage />} /><Route path="/test" element={<ProtectedAssessment><TesMinatQuizPage /></ProtectedAssessment>} /><Route path="/result" element={<ProtectedAssessment><TesMinatResultPage /></ProtectedAssessment>} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></BrowserRouter>;
+  return <BrowserRouter><Routes><Route path="/login" element={<LoginPage />} /><Route path="/" element={<TesMinatLandingPage />} /><Route path="/pilih-tes" element={<TesMinatSelectPage />} /><Route path="/test" element={<ProtectedAssessment><TesMinatQuizPage /></ProtectedAssessment>} /><Route path="/result" element={<ProtectedAssessment><TesMinatResultPage /></ProtectedAssessment>} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></BrowserRouter>;
 }
 
 export default App;

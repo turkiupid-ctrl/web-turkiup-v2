@@ -28,7 +28,7 @@ export default function TesMinatLandingPage() {
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 lg:px-8">
           <TesMinatBrand />
           <Link
-            to="/tes-minat-bakat/test"
+            to="/tes-minat-bakat/pilih-tes"
             data-testid="tes-minat-nav-cta"
             className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 font-body text-xs font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"
           >
@@ -67,7 +67,7 @@ export default function TesMinatLandingPage() {
 
               <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                 <Link
-                  to="/tes-minat-bakat/test"
+                  to="/tes-minat-bakat/pilih-tes"
                   data-testid="tes-minat-start-btn"
                   className="inline-flex items-center gap-2.5 rounded-full bg-lime px-7 py-3.5 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"
                 >

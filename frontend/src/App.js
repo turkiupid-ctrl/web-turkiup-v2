@@ -30,6 +30,7 @@ import AdminDashboard from "./admin/pages/AdminDashboard";
 import UserPortal from "./portal/pages/UserPortal";
 import { supabase } from "./lib/supabaseClient";
 import TesMinatLandingPage from "./tes-minat-bakat/pages/TesMinatLandingPage";
+import TesMinatSelectPage from "./tes-minat-bakat/pages/TesMinatSelectPage";
 import TesMinatQuizPage from "./tes-minat-bakat/pages/TesMinatQuizPage";
 import TesMinatResultPage from "./tes-minat-bakat/pages/TesMinatResultPage";
 
@@ -153,6 +154,7 @@ function AppShell() {
         <Route path="/invoice/:invoiceId" element={<InvoiceVerificationPage />} />
         <Route path="/portal" element={<ProtectedPortal />} />
         <Route path="/tes-minat-bakat" element={<TesMinatLandingPage />} />
+        <Route path="/tes-minat-bakat/pilih-tes" element={<TesMinatSelectPage />} />
         <Route path="/tes-minat-bakat/test" element={<TesMinatQuizPage />} />
         <Route path="/tes-minat-bakat/result" element={<TesMinatResultPage />} />
         <Route path="*" element={<Home />} />
