@@ -1212,16 +1212,13 @@ export default function Register() {
             </button>
             {registrationError && <p className="mt-4 rounded-xl bg-orange/10 p-4 text-center text-sm font-bold text-orange">{registrationError}</p>}
             {temporaryPassword && (
-              <div className="mt-4 rounded-xl bg-mint p-4 text-center text-sm text-navy">
-                <p className="font-bold">Akun berhasil dibuat.</p>
-                <p className="mt-1">Password sementara: <strong>{temporaryPassword}</strong></p>
-                <button type="button" onClick={() => navigate("/login")} className="mt-3 rounded-full bg-navy px-4 py-2 text-xs font-bold text-lime">Masuk ke akun</button>
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 px-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="registration-success-title">
+                <div className="w-full max-w-md rounded-3xl bg-mint p-6 text-center text-navy shadow-2xl">
+                  <p id="registration-success-title" className="text-lg font-bold">Akun berhasil dibuat.</p>
+                  <p className="mt-2 text-sm">Silakan cek WhatsApp Anda untuk mendapatkan informasi akses akun TurkiUp.</p>
+                  <button type="button" onClick={() => navigate("/login")} className="mt-5 rounded-full bg-navy px-5 py-3 text-xs font-bold text-lime">Masuk ke akun</button>
+                </div>
               </div>
-            )}
-            {submitted && !temporaryPassword && (
-              <p className="mt-4 rounded-xl bg-mint p-4 text-center text-sm font-bold text-navy">
-                Data berhasil dikirim. Tim TurkiUp akan menghubungi kamu segera.
-              </p>
             )}
           </form>
         </div>
