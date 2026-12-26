@@ -71,7 +71,7 @@ export default function Navbar() {
             const isArahKuliah = n.label === "ArahKuliah AI";
             const label = (
               <>
-                <span className={isArahKuliah ? "font-script text-[20px] font-bold leading-none text-orange transition-colors duration-300 group-hover:text-navy" : undefined}>
+                <span className={isArahKuliah ? "font-script text-[20px] font-bold leading-none text-orange transition-colors duration-300 group-hover:text-lime" : undefined}>
                   {n.label}
                 </span>
                 {n.children && <ChevronDown size={14} className="ml-1" />}
