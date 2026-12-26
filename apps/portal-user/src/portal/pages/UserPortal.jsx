@@ -14,10 +14,7 @@ import {
   ReminderSection,
   ServiceHistorySection,
 } from "../components/PortalExploreSections";
-import {
-  INITIAL_SERVICE_HISTORY,
-  PORTAL_CAMPUSES,
-} from "../data/portalMock";
+import { INITIAL_SERVICE_HISTORY } from "../data/portalMock";
 import { computeCityLivingCost } from "../../lib/livingCost";
 
 const RIASEC_NAMES = {
@@ -43,9 +40,10 @@ export default function UserPortal() {
   const [testHistory, setTestHistory] = useState([]);
   const [testHistoryLoading, setTestHistoryLoading] = useState(true);
   const [testHistoryError, setTestHistoryError] = useState("");
-  const [reminders, setReminders] = useState(["ankara", "metu"]);
-  const [compareCampusIds, setCompareCampusIds] = useState(["ankara", "metu", "sakarya"]);
-  const [compareMajorIds, setCompareMajorIds] = useState(["med-ankara", "ce-metu", "eng-sakarya"]);
+  const [reminders, setReminders] = useState([]);
+  const [remindersLoading, setRemindersLoading] = useState(true);
+  const [compareCampusIds, setCompareCampusIds] = useState([]);
+  const [compareMajorIds, setCompareMajorIds] = useState([]);
   const [serviceHistory, setServiceHistory] = useState(INITIAL_SERVICE_HISTORY);
   const [campuses, setCampuses] = useState([]);
   const [directoryCampuses, setDirectoryCampuses] = useState([]);
@@ -123,21 +121,34 @@ export default function UserPortal() {
         return;
       }
 
-      const [{ data: quotaRow, error: quotaError }, { data: historyRows, error: historyError }] =
-        await Promise.all([
-          supabase
-            .from("tmb_user_quotas")
-            .select("quota, next_reset_at")
-            .eq("user_id", user.id)
-            .maybeSingle(),
-          supabase
-            .from("tmb_test_results")
-            .select("id, test_type, holland_code, analysis, created_at")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false }),
-        ]);
+      const [
+        { data: quotaRow, error: quotaError },
+        { data: historyRows, error: historyError },
+        { data: reminderRows, error: reminderError },
+      ] = await Promise.all([
+        supabase
+          .from("tmb_user_quotas")
+          .select("quota, next_reset_at")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("tmb_test_results")
+          .select("id, test_type, holland_code, analysis, created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("portal_university_reminders")
+          .select("campus_id")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: true }),
+      ]);
 
       if (!active) return;
+
+      if (!reminderError && Array.isArray(reminderRows)) {
+        setReminders(reminderRows.map((row) => String(row.campus_id)));
+      }
+      setRemindersLoading(false);
 
       if (!quotaError) {
         if (!quotaRow) {
@@ -381,9 +392,17 @@ export default function UserPortal() {
     return () => { active = false; };
   }, []);
 
-  const handleToggleReminder = (campusId) => {
-    if (reminders.includes(campusId)) {
-      setReminders((prev) => prev.filter((id) => id !== campusId));
+  const handleToggleReminder = async (campusId) => {
+    const id = String(campusId);
+    if (reminders.includes(id)) {
+      setReminders((prev) => prev.filter((item) => item !== id));
+      if (supabase && authUserId) {
+        await supabase
+          .from("portal_university_reminders")
+          .delete()
+          .eq("user_id", authUserId)
+          .eq("campus_id", id);
+      }
       return { ok: true };
     }
     if (reminders.length >= 5) {
@@ -392,7 +411,17 @@ export default function UserPortal() {
         message: "Batas maksimal 5 universitas untuk reminder sudah tercapai. Hapus salah satu untuk menambah kampus baru.",
       };
     }
-    setReminders((prev) => [...prev, campusId]);
+    setReminders((prev) => [...prev, id]);
+    if (supabase && authUserId) {
+      const hasSchedule = campuses.some(
+        (sc) => String(sc.universityId) === id || String(sc.id) === id,
+      );
+      await supabase.from("portal_university_reminders").insert({
+        user_id: authUserId,
+        campus_id: id,
+        had_schedule_on_create: hasSchedule,
+      });
+    }
     return { ok: true };
   };
 
@@ -584,9 +613,20 @@ export default function UserPortal() {
 
       {activeMenu === "reminder" && (
         <ReminderSection
-          campuses={PORTAL_CAMPUSES}
+          campuses={directoryCampuses.map((uni) => {
+            const schedule = campuses.find(
+              (sc) => String(sc.universityId) === String(uni.id),
+            );
+            return {
+              ...uni,
+              closeDate: schedule?.closeDate || "",
+              status: schedule?.status || "Jadwal belum tersedia",
+            };
+          })}
           reminders={reminders}
           onToggleReminder={handleToggleReminder}
+          loading={directoryLoading || remindersLoading}
+          error={directoryError}
         />
       )}
 

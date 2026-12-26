@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { jsPDF } from "jspdf";
 import {
@@ -16,8 +16,159 @@ import {
   ShoppingBag,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { WA_URL } from "../../data/content";
+
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ı/g, "i")
+    .replace(/İ/g, "i")
+    .replace(/ş/g, "s")
+    .replace(/Ş/g, "s")
+    .replace(/ğ/g, "g")
+    .replace(/Ğ/g, "g")
+    .replace(/ç/g, "c")
+    .replace(/Ç/g, "c")
+    .replace(/ö/g, "o")
+    .replace(/Ö/g, "o")
+    .replace(/ü/g, "u")
+    .replace(/Ü/g, "u")
+    .toLowerCase();
+}
+
+function CompareAutocompleteInput({
+  label,
+  placeholder,
+  valueId,
+  options,
+  disabled = false,
+  onSelect,
+  emptyMatchText = "Tidak ada data yang cocok.",
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  const selectedOption = useMemo(
+    () => options.find((opt) => opt.id === valueId) || null,
+    [options, valueId],
+  );
+
+  useEffect(() => {
+    setQuery(selectedOption ? selectedOption.label : "");
+  }, [selectedOption]);
+
+  useEffect(() => {
+    const handleOutside = (event) => {
+      if (!containerRef.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, []);
+
+  const trimmed = query.trim();
+  const isSelectedText = selectedOption && trimmed === selectedOption.label;
+  const searchTerm = isSelectedText ? "" : trimmed;
+  const showSuggestions = !disabled && open && searchTerm.length >= 3;
+
+  const filteredOptions = useMemo(() => {
+    if (searchTerm.length < 3) return [];
+    const needle = normalizeSearchText(searchTerm);
+    return options.filter((opt) =>
+      normalizeSearchText(
+        `${opt.label} ${opt.sublabel || ""} ${opt.searchExtra || ""}`,
+      ).includes(needle),
+    );
+  }, [options, searchTerm]);
+
+  return (
+    <div className="relative block" ref={containerRef}>
+      <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate2">
+        {label}
+      </span>
+      <div className="relative mt-2">
+        <Search
+          size={15}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate2"
+        />
+        <input
+          type="text"
+          value={query}
+          disabled={disabled}
+          placeholder={placeholder}
+          onFocus={() => {
+            if (!disabled) setOpen(true);
+          }}
+          onChange={(e) => {
+            const nextVal = e.target.value;
+            setQuery(nextVal);
+            setOpen(true);
+            if (!nextVal.trim() && valueId) {
+              onSelect("");
+            }
+          }}
+          className="w-full rounded-xl border border-line bg-white py-2.5 pl-9 pr-9 text-sm font-bold text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime disabled:cursor-not-allowed disabled:opacity-60"
+        />
+        {!disabled && (query || valueId) && (
+          <button
+            type="button"
+            aria-label={`Hapus pilihan ${label}`}
+            onClick={() => {
+              setQuery("");
+              setOpen(false);
+              onSelect("");
+            }}
+            className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-slate2 hover:bg-paper hover:text-navy"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
+
+      {!disabled && open && searchTerm.length > 0 && searchTerm.length < 3 && (
+        <div className="absolute z-30 mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs text-slate2 shadow-lg">
+          Ketik minimal 3 huruf untuk memunculkan sugesti...
+        </div>
+      )}
+
+      {showSuggestions && (
+        <ul className="absolute z-30 mt-1.5 max-h-56 w-full overflow-y-auto rounded-xl border border-line bg-white p-1.5 shadow-xl">
+          {filteredOptions.length > 0 ? (
+            filteredOptions.map((opt) => (
+              <li key={opt.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(opt.id);
+                    setQuery(opt.label);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full flex-col rounded-lg px-3 py-2 text-left transition-colors ${
+                    opt.id === valueId
+                      ? "bg-lime/40 text-navy"
+                      : "hover:bg-paper text-navy"
+                  }`}
+                >
+                  <span className="text-sm font-bold">{opt.label}</span>
+                  {opt.sublabel && (
+                    <span className="text-[11px] text-slate2">{opt.sublabel}</span>
+                  )}
+                </button>
+              </li>
+            ))
+          ) : (
+            <li className="px-3 py-2 text-xs text-slate2">{emptyMatchText}</li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export function CampusesMajorsSection({
   campuses,
@@ -686,50 +837,45 @@ export function ComparisonSection({
             const campusId = compareCampusIds[slotIndex] || "";
             const majorId = compareMajorIds[slotIndex] || "";
             const campusMajors = majors.filter((m) => m.campusId === campusId);
+            const campusOptions = campuses.map((c) => ({
+              id: c.id,
+              label: c.name,
+              sublabel: `${c.city} · ${c.type}`,
+              searchExtra: c.slug || "",
+            }));
+            const majorOptions = campusMajors.map((m) => ({
+              id: m.id,
+              label: m.name,
+              sublabel: `${m.level} · ${m.language} · ${m.tuition}`,
+            }));
 
             return (
               <div
                 key={slotIndex}
                 className="grid gap-4 rounded-2xl border border-line bg-paper p-4 md:grid-cols-2"
               >
-                <label className="block">
-                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate2">
-                    Kampus {slotIndex + 1}
-                  </span>
-                  <select
-                    value={campusId}
-                    onChange={(e) => handleCampusSlotChange(slotIndex, e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-bold text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime"
-                  >
-                    <option value="">-- Pilih Kampus {slotIndex + 1} --</option>
-                    {campuses.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <CompareAutocompleteInput
+                  label={`Kampus ${slotIndex + 1}`}
+                  placeholder={`Ketik min. 3 huruf nama Kampus ${slotIndex + 1}...`}
+                  valueId={campusId}
+                  options={campusOptions}
+                  onSelect={(nextCampusId) => handleCampusSlotChange(slotIndex, nextCampusId)}
+                  emptyMatchText="Kampus tidak ditemukan."
+                />
 
-                <label className="block">
-                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate2">
-                    Jurusan
-                  </span>
-                  <select
-                    value={majorId}
-                    disabled={!campusId}
-                    onChange={(e) => handleMajorSlotChange(slotIndex, e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm font-bold text-navy outline-none focus:border-navy focus:ring-2 focus:ring-lime disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <option value="">
-                      {campusId ? "-- Pilih Jurusan --" : "Pilih kampus terlebih dahulu"}
-                    </option>
-                    {campusMajors.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name} ({m.tuition})
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <CompareAutocompleteInput
+                  label="Jurusan"
+                  placeholder={
+                    campusId
+                      ? "Ketik min. 3 huruf nama jurusan..."
+                      : "Pilih kampus terlebih dahulu"
+                  }
+                  valueId={majorId}
+                  options={majorOptions}
+                  disabled={!campusId}
+                  onSelect={(nextMajorId) => handleMajorSlotChange(slotIndex, nextMajorId)}
+                  emptyMatchText="Jurusan tidak ditemukan di kampus ini."
+                />
               </div>
             );
           })}
@@ -923,16 +1069,38 @@ export function ComparisonSection({
   );
 }
 
-export function ReminderSection({ campuses, reminders, onToggleReminder }) {
+export function ReminderSection({
+  campuses,
+  reminders,
+  onToggleReminder,
+  loading = false,
+  error = "",
+}) {
   const [notice, setNotice] = useState("");
   const activeCampuses = campuses.filter((c) => reminders.includes(c.id));
   const availableCampuses = campuses.filter((c) => !reminders.includes(c.id));
 
-  const handleAdd = (id) => {
-    const res = onToggleReminder(id);
+  const handleAdd = async (id) => {
+    const res = await onToggleReminder(id);
     if (res && !res.ok) setNotice(res.message);
     else setNotice("");
   };
+
+  if (loading) {
+    return (
+      <div className="rounded-3xl border border-line bg-white p-8 text-sm text-slate2">
+        Memuat daftar reminder universitas...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-3xl border border-orange/30 bg-white p-8 text-sm text-orange">
+        {error}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -976,7 +1144,7 @@ export function ReminderSection({ campuses, reminders, onToggleReminder }) {
                   <div>
                     <p className="font-display text-base font-bold text-navy">{campus.name}</p>
                     <p className="text-xs text-slate2">
-                      Deadline: {campus.closeDate} · Status: <strong className="text-orange">{campus.status}</strong>
+                      Deadline: {campus.closeDate || "Belum tersedia"} · Status: <strong className="text-orange">{campus.status}</strong>
                     </p>
                   </div>
                 </div>
