@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, Search } from "lucide-react";
 import {
   ArrowRight,
@@ -20,8 +20,9 @@ import {
   Trophy,
   User,
 } from "lucide-react";
-import { PORTAL_PROMOS, TEST_VOLUMES } from "../data/portalMock";
+import { PORTAL_PROMOS } from "../data/portalMock";
 import RegionAutocomplete from "./RegionAutocomplete";
+import QuotaQrisModal from "./QuotaQrisModal";
 
 const DAYS_HEADER = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const countryOptions = ["Indonesia", "Turki", "Malaysia", "Singapura", "Brunei", "Thailand", "Filipina", "Vietnam", "Jepang", "Korea Selatan", "China", "India", "Arab Saudi", "Uni Emirat Arab", "Qatar", "Australia", "Selandia Baru", "Amerika Serikat", "Kanada", "Inggris", "Jerman", "Belanda", "Perancis", "Italia", "Spanyol", "Rusia", "Ukraina", "Mesir", "Afrika Selatan", "Timor-Leste", "Lainnya"];
@@ -616,18 +617,27 @@ export function AptitudeTestSection({
   testQuota,
   nextResetDate,
   testHistory,
-  onStartVolumeTest,
+  loading = false,
+  error = "",
+  onStartTest,
   onOrderQuota,
 }) {
+  const navigate = useNavigate();
   const [notice, setNotice] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [qrisModalOpen, setQrisModalOpen] = useState(false);
 
-  const handleStart = (volume) => {
+  const handleStart = async () => {
     if (testQuota <= 0) {
       setNotice("Kuota tes habis. Silakan order kuota tambahan atau tunggu reset 2 minggu sekali.");
       return;
     }
-    onStartVolumeTest(volume);
-    setNotice(`Tes ${volume.volume} selesai dicatat ke riwayat! Kuota tersisa ${testQuota - 1}x.`);
+    setStarting(true);
+    const allowed = await onStartTest();
+    setStarting(false);
+    if (allowed) {
+      navigate("/tes-minat-bakat/test");
+    }
   };
 
   return (
@@ -650,10 +660,7 @@ export function AptitudeTestSection({
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => {
-                onOrderQuota();
-                setNotice("Order Paket Kuota Tes (3x) ditambahkan ke Riwayat Layanan & kuota +3 aktif.");
-              }}
+              onClick={() => setQrisModalOpen(true)}
               className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-3 text-xs font-bold text-navy transition-transform hover:-translate-y-0.5"
             >
               <ShoppingBag size={15} /> Order Kuota Tes (+3x)
@@ -673,86 +680,120 @@ export function AptitudeTestSection({
         )}
       </section>
 
-      {/* Volume Cards */}
+      {/* Active Test Card (Database-connected RIASEC + Refleksi) */}
       <section>
-        <h3 className="font-display text-xl font-bold">Pilih Volume Tes Minat Bakat</h3>
-        <div className="mt-4 grid gap-5 md:grid-cols-3">
-          {TEST_VOLUMES.map((vol) => (
-            <article
-              key={vol.id}
-              className="flex flex-col justify-between rounded-3xl border border-line bg-white p-6"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-mint px-3 py-1 text-xs font-bold text-navy">
-                    {vol.volume}
-                  </span>
-                  <span className="flex items-center gap-1 text-xs text-slate2">
-                    <Clock size={13} /> {vol.duration}
-                  </span>
-                </div>
-                <h4 className="mt-4 font-display text-lg font-bold text-navy">{vol.title}</h4>
-                <p className="mt-2 text-sm leading-relaxed text-slate2">{vol.desc}</p>
-                <p className="mt-3 text-xs font-bold text-slate2">{vol.questions} pertanyaan</p>
+        <h3 className="font-display text-xl font-bold">Tes Minat Bakat Tersedia</h3>
+        <div className="mt-4 grid gap-5 md:grid-cols-2">
+          <article className="flex flex-col justify-between rounded-3xl border border-line bg-white p-6">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-mint px-3 py-1 text-xs font-bold text-navy">
+                  RIASEC + Refleksi AI
+                </span>
+                <span className="flex items-center gap-1 text-xs text-slate2">
+                  <Clock size={13} /> ±10–15 menit
+                </span>
               </div>
-              <button
-                type="button"
-                onClick={() => handleStart(vol)}
-                disabled={testQuota <= 0}
-                className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-xs font-bold transition-colors ${
-                  testQuota > 0
-                    ? "bg-navy text-lime hover:bg-navy/90"
-                    : "cursor-not-allowed bg-slate-100 text-slate2"
-                }`}
-              >
-                {testQuota > 0 ? "Mulai Tes (1 Kuota)" : "Kuota Habis"}
-              </button>
-            </article>
-          ))}
+              <h4 className="mt-4 font-display text-lg font-bold text-navy">
+                Pemetaan Minat, Kepribadian &amp; Rekomendasi Jurusan
+              </h4>
+              <p className="mt-2 text-sm leading-relaxed text-slate2">
+                Mengukur 6 dimensi RIASEC dan 3 refleksi personal untuk menghasilkan 3 jurusan
+                terbaik, 3 alternatif, dan Red Flag Filter langsung dari database.
+              </p>
+              <p className="mt-3 text-xs font-bold text-slate2">
+                30 pertanyaan RIASEC + 3 refleksi terbuka
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleStart}
+              disabled={testQuota <= 0 || starting}
+              className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-xs font-bold transition-colors ${
+                testQuota > 0 && !starting
+                  ? "bg-navy text-lime hover:bg-navy/90"
+                  : "cursor-not-allowed bg-slate-100 text-slate2"
+              }`}
+            >
+              {starting
+                ? "Membuka Tes..."
+                : testQuota > 0
+                  ? "Mulai Tes Sekarang (1 Kuota)"
+                  : "Kuota Habis"}
+            </button>
+          </article>
         </div>
       </section>
 
-      {/* Test History */}
+      {/* Test History from Database */}
       <section className="rounded-3xl border border-line bg-white p-6 sm:p-7">
         <div className="flex items-center gap-2.5">
           <Trophy size={20} className="text-orange" />
           <h3 className="font-display text-xl font-bold">Riwayat Hasil Tes</h3>
         </div>
-        <div className="mt-5 space-y-3">
-          {testHistory.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-lime px-2.5 py-0.5 text-[11px] font-bold text-navy">
-                    {item.volume}
-                  </span>
-                  <span className="text-xs font-bold text-slate2">{item.date}</span>
-                  <span className="text-xs text-slate2">· {item.id}</span>
+        {loading ? (
+          <p className="mt-5 text-sm text-slate2">Memuat riwayat tes dari database...</p>
+        ) : error ? (
+          <p className="mt-5 text-sm text-orange">{error}</p>
+        ) : testHistory.length === 0 ? (
+          <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper p-6 text-center">
+            <p className="font-display text-base font-bold text-navy">
+              Belum ada riwayat tes tersimpan
+            </p>
+            <p className="mt-1 text-xs text-slate2">
+              Selesaikan tes RIASEC + Refleksi untuk melihat hasil dan rekomendasi jurusanmu di sini.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 space-y-3">
+            {testHistory.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-lime px-2.5 py-0.5 text-[11px] font-bold text-navy">
+                      {item.testLabel}
+                    </span>
+                    <span className="text-xs font-bold text-slate2">{item.date}</span>
+                    <span className="text-xs text-slate2">· #{item.shortId}</span>
+                  </div>
+                  <p className="mt-2 font-display text-base font-bold text-navy">{item.title}</p>
+                  <p className="mt-1 text-xs font-bold text-orange">{item.resultCode}</p>
+                  {item.topMajors.length > 0 && (
+                    <p className="mt-1 text-xs text-slate2">
+                      Rekomendasi: {item.topMajors.join(", ")}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-2 font-display text-base font-bold text-navy">{item.title}</p>
-                <p className="mt-1 text-xs font-bold text-orange">{item.resultCode}</p>
-                <p className="mt-1 text-xs text-slate2">
-                  Rekomendasi: {item.topMajors.join(", ")}
-                </p>
+                <div className="flex items-center gap-3 sm:flex-col sm:items-end">
+                  <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-lime">
+                    {item.score}
+                  </span>
+                  <Link
+                    to={`/tes-minat-bakat/result?id=${encodeURIComponent(item.id)}`}
+                    className="text-xs font-bold text-navy underline-offset-4 hover:underline"
+                  >
+                    Lihat detail hasil
+                  </Link>
+                </div>
               </div>
-              <div className="flex items-center gap-3 sm:flex-col sm:items-end">
-                <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-lime">
-                  {item.score}
-                </span>
-                <Link
-                  to="/tes-minat-bakat/result"
-                  className="text-xs font-bold text-navy underline-offset-4 hover:underline"
-                >
-                  Lihat detail hasil
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
+
+      <QuotaQrisModal
+        open={qrisModalOpen}
+        onClose={() => setQrisModalOpen(false)}
+        onConfirmPayment={async (paymentInfo) => {
+          await onOrderQuota(paymentInfo);
+          setNotice(
+            "Konfirmasi pembayaran QRIS diterima! Kuota +3x aktif & tercatat di Riwayat Layanan."
+          );
+        }}
+      />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { TesMinatBrand } from "../components/TesMinatBrand";
 import { Eyebrow } from "../../components/landing/Reveal";
 import { Squiggle } from "../../components/landing/Learn";
 import { LIKERT_OPTIONS, RIASEC_QUESTIONS } from "../data/questions";
+import { saveAptitudeTestResult } from "../api/testResultsService";
 
 const QUESTIONS_PER_PAGE = 5;
 const TOTAL_PAGES = Math.ceil(RIASEC_QUESTIONS.length / QUESTIONS_PER_PAGE);
@@ -180,20 +181,36 @@ export default function TesMinatQuizPage() {
         throw new Error(data.error || "Gagal menganalisis hasil tes.");
       }
 
-      const storedPayload = {
+      const trimmedReflections = {
+        favorites: reflections.favorites.trim(),
+        avoided: reflections.avoided.trim(),
+        workEnvironment: reflections.workEnvironment.trim(),
+      };
+
+      const savedRecord = await saveAptitudeTestResult({
         scores,
         hollandCode,
-        reflections: {
-          favorites: reflections.favorites.trim(),
-          avoided: reflections.avoided.trim(),
-          workEnvironment: reflections.workEnvironment.trim(),
-        },
+        answers,
+        reflections: trimmedReflections,
         analysis: data,
-        createdAt: new Date().toISOString(),
+      });
+
+      const storedPayload = {
+        id: savedRecord.id,
+        scores,
+        hollandCode,
+        reflections: trimmedReflections,
+        analysis: data,
+        createdAt: savedRecord.createdAt || new Date().toISOString(),
+        savedToDb: savedRecord.savedToDb,
       };
 
       sessionStorage.setItem("arahkuliah_result", JSON.stringify(storedPayload));
-      navigate("/tes-minat-bakat/result");
+      navigate(
+        savedRecord.id
+          ? `/tes-minat-bakat/result?id=${encodeURIComponent(savedRecord.id)}`
+          : "/tes-minat-bakat/result"
+      );
     } catch (err) {
       const message =
         err instanceof Error

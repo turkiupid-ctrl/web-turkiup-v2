@@ -52,6 +52,27 @@ const analysisSchema = z.object({
     )
     .length(3)
     .describe('Tepat 3 rekomendasi jurusan terbaik'),
+  alternativeMajors: z
+    .array(
+      z.object({
+        majorName: z.string().describe('Nama jurusan alternatif'),
+        category: z.string().describe('Rumpun/kategori jurusan'),
+        matchPercentage: z
+          .number()
+          .min(0)
+          .max(100)
+          .describe('Persentase kecocokan 0-100'),
+        shortReason: z
+          .string()
+          .describe(
+            'Ringkasan 1-2 kalimat mengapa jurusan ini layak dipertimbangkan sebagai alternatif'
+          ),
+      })
+    )
+    .length(3)
+    .describe(
+      'Tepat 3 jurusan alternatif lainnya yang masih relevan dan berbeda dari 3 jurusan utama maupun jurusan yang dihindari'
+    ),
   avoidedMajors: z
     .array(
       z.object({
@@ -121,7 +142,7 @@ export async function analyzeRiasecProfile(body: unknown) {
       const orFilter = riasecCodes.map((code) => `riasec_code.ilike.%${code}%`).join(',');
 
       const { data, error } = await supabase
-        .from('majors')
+        .from('tmb_majors')
         .select('name, category, riasec_code, key_subjects, ideal_for, red_flags, career_prospects')
         .or(orFilter)
         .limit(20);
@@ -132,7 +153,7 @@ export async function analyzeRiasecProfile(body: unknown) {
 
       if (!data || data.length === 0) {
         const { data: fallbackData, error: fallbackError } = await supabase
-          .from('majors')
+          .from('tmb_majors')
           .select('name, category, riasec_code, key_subjects, ideal_for, red_flags, career_prospects')
           .limit(15);
 

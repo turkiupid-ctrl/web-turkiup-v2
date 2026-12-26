@@ -62,6 +62,27 @@ const analysisSchema = z.object({
     )
     .length(3)
     .describe("Tepat 3 rekomendasi jurusan terbaik"),
+  alternativeMajors: z
+    .array(
+      z.object({
+        majorName: z.string().describe("Nama jurusan alternatif"),
+        category: z.string().describe("Rumpun/kategori jurusan"),
+        matchPercentage: z
+          .number()
+          .min(0)
+          .max(100)
+          .describe("Persentase kecocokan 0-100"),
+        shortReason: z
+          .string()
+          .describe(
+            "Ringkasan 1-2 kalimat mengapa jurusan ini layak dipertimbangkan sebagai alternatif"
+          ),
+      })
+    )
+    .length(3)
+    .describe(
+      "Tepat 3 jurusan alternatif lainnya yang masih relevan dan berbeda dari 3 jurusan utama maupun jurusan yang dihindari"
+    ),
   avoidedMajors: z
     .array(
       z.object({
@@ -82,21 +103,30 @@ const analysisSchema = z.object({
     .describe("3 langkah konkret yang bisa dilakukan siswa sebelum memilih jurusan"),
 });
 
-function shouldUseLocalMajors() {
-  if (process.env.USE_LOCAL_MAJORS_DATA === "true") return true;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (
-    !url ||
-    !key ||
-    url === "local" ||
-    key === "local" ||
-    url.includes("your-project-id") ||
-    key.includes("your-supabase-service-role-key")
-  ) {
-    return true;
+function getSupabaseMajorsConfig() {
+  if (process.env.USE_LOCAL_MAJORS_DATA === "true") return null;
+
+  const url =
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "local" &&
+    !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("your-project-id")
+      ? process.env.NEXT_PUBLIC_SUPABASE_URL
+      : process.env.REACT_APP_SUPABASE_URL;
+
+  const serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY &&
+    process.env.SUPABASE_SERVICE_ROLE_KEY !== "local" &&
+    !process.env.SUPABASE_SERVICE_ROLE_KEY.includes("your-supabase-service-role-key")
+      ? process.env.SUPABASE_SERVICE_ROLE_KEY
+      : null;
+
+  const key = serviceKey || process.env.REACT_APP_SUPABASE_ANON_KEY;
+
+  if (!url || !key || url === "local" || key === "local") {
+    return null;
   }
-  return false;
+
+  return { url, key };
 }
 
 function getLocalMajorsByCodes(riasecCodes) {
@@ -140,57 +170,61 @@ async function analyzeRiasecProfile(body) {
         .describe('Kode huruf RIASEC tertinggi milik siswa, misalnya ["I", "A", "S"]'),
     }),
     execute: async ({ riasecCodes }) => {
-      if (shouldUseLocalMajors()) {
+      const supabaseConfig = getSupabaseMajorsConfig();
+      if (!supabaseConfig) {
         return getLocalMajorsByCodes(riasecCodes);
       }
 
-      const supabase = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-        process.env.SUPABASE_SERVICE_ROLE_KEY,
-        { auth: { persistSession: false, autoRefreshToken: false } }
-      );
-      const orFilter = riasecCodes
-        .map((code) => `riasec_code.ilike.%${code}%`)
-        .join(",");
+      try {
+        const supabase = createClient(supabaseConfig.url, supabaseConfig.key, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const orFilter = riasecCodes
+          .map((code) => `riasec_code.ilike.%${code}%`)
+          .join(",");
 
-      const { data, error } = await supabase
-        .from("majors")
-        .select(
-          "name, category, riasec_code, key_subjects, ideal_for, red_flags, career_prospects"
-        )
-        .or(orFilter)
-        .limit(20);
-
-      if (error) {
-        throw new Error(`Gagal mengambil data jurusan dari Supabase: ${error.message}`);
-      }
-
-      if (!data || data.length === 0) {
-        const { data: fallbackData, error: fallbackError } = await supabase
-          .from("majors")
+        const { data, error } = await supabase
+          .from("tmb_majors")
           .select(
             "name, category, riasec_code, key_subjects, ideal_for, red_flags, career_prospects"
           )
-          .limit(15);
+          .or(orFilter)
+          .limit(20);
 
-        if (fallbackError) {
-          throw new Error(
-            `Gagal mengambil data jurusan cadangan: ${fallbackError.message}`
-          );
+        if (error) {
+          throw new Error(`Gagal mengambil data jurusan dari Supabase: ${error.message}`);
+        }
+
+        if (!data || data.length === 0) {
+          const { data: fallbackData, error: fallbackError } = await supabase
+            .from("tmb_majors")
+            .select(
+              "name, category, riasec_code, key_subjects, ideal_for, red_flags, career_prospects"
+            )
+            .limit(15);
+
+          if (fallbackError) {
+            throw new Error(
+              `Gagal mengambil data jurusan cadangan: ${fallbackError.message}`
+            );
+          }
+
+          return {
+            source: "supabase",
+            matchedBy: "fallback_all",
+            majors: fallbackData ?? [],
+          };
         }
 
         return {
           source: "supabase",
-          matchedBy: "fallback_all",
-          majors: fallbackData ?? [],
+          matchedBy: riasecCodes.join("-"),
+          majors: data,
         };
+      } catch (err) {
+        console.warn("[getMajorsByRiasec] Fallback ke localMajors.json:", err.message);
+        return getLocalMajorsByCodes(riasecCodes);
       }
-
-      return {
-        source: "supabase",
-        matchedBy: riasecCodes.join("-"),
-        majors: data,
-      };
     },
   });
 
@@ -219,8 +253,9 @@ Tugasmu:
 1. SELALU panggil tool \`getMajorsByRiasec\` terlebih dahulu menggunakan 3 kode RIASEC tertinggi siswa untuk mengambil referensi jurusan.
 2. Analisis secara mendalam kombinasi skor RIASEC siswa dan 3 jawaban refleksi terbukanya.
 3. Berikan tepat 3 rekomendasi jurusan terbaik (\`topMajors\`) yang paling selaras dengan profil siswa, lengkap dengan peringatan "Realita Kuliah" (\`realityCheck\`) yang jujur (mata kuliah terberat, praktikum, atau beban tugasnya).
-4. Terapkan Red Flag Filter untuk memilih 1-2 jurusan pada \`avoidedMajors\` yang berpotensi membuat siswa stres atau salah jurusan berdasarkan hal yang paling ia hindari/benci.
-5. Berikan 3 langkah aksi konkret (\`actionPlan\`) yang realistis bagi siswa SMA/calon mahasiswa.
+4. Berikan tepat 3 jurusan alternatif lainnya (\`alternativeMajors\`) yang tetap relevan namun berbeda dari 3 jurusan utama maupun jurusan yang dihindari, lengkap dengan persentase kecocokan dan alasan singkat.
+5. Terapkan Red Flag Filter untuk memilih 1-2 jurusan pada \`avoidedMajors\` yang berpotensi membuat siswa stres atau salah jurusan berdasarkan hal yang paling ia hindari/benci.
+6. Berikan 3 langkah aksi konkret (\`actionPlan\`) yang realistis bagi siswa SMA/calon mahasiswa.
 Gunakan bahasa Indonesia yang empatik, jelas, jujur, dan mudah dipahami pelajar.`,
         prompt: `Berikut adalah hasil tes RIASEC dan refleksi terbuka siswa:
 

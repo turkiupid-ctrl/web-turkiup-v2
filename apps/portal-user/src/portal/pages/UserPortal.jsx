@@ -16,9 +16,17 @@ import {
 } from "../components/PortalExploreSections";
 import {
   INITIAL_SERVICE_HISTORY,
-  INITIAL_TEST_HISTORY,
   PORTAL_CAMPUSES,
 } from "../data/portalMock";
+
+const RIASEC_NAMES = {
+  R: "Realistic",
+  I: "Investigative",
+  A: "Artistic",
+  S: "Social",
+  E: "Enterprising",
+  C: "Conventional",
+};
 
 const PORTAL_MENU_STORAGE_KEY = "turkiup.portal.activeMenu";
 
@@ -28,8 +36,12 @@ export default function UserPortal() {
     return savedMenu || "dashboard";
   });
   const [profile, setProfile] = useState({});
+  const [authUserId, setAuthUserId] = useState(null);
   const [testQuota, setTestQuota] = useState(1);
-  const [testHistory, setTestHistory] = useState(INITIAL_TEST_HISTORY);
+  const [nextResetDate, setNextResetDate] = useState("-");
+  const [testHistory, setTestHistory] = useState([]);
+  const [testHistoryLoading, setTestHistoryLoading] = useState(true);
+  const [testHistoryError, setTestHistoryError] = useState("");
   const [reminders, setReminders] = useState(["ankara", "metu"]);
   const [compareCampusIds, setCompareCampusIds] = useState(["ankara", "metu", "sakarya"]);
   const [compareMajorIds, setCompareMajorIds] = useState(["med-ankara", "ce-metu", "eng-sakarya"]);
@@ -51,6 +63,7 @@ export default function UserPortal() {
     const loadProfile = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user || !active) return;
+      setAuthUserId(user.id);
       const { data } = await supabase.from("users").select("*").eq("auth_user_id", user.id).maybeSingle();
       if (!active) return;
       if (!data) {
@@ -70,6 +83,128 @@ export default function UserPortal() {
     };
     loadProfile();
     return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const formatResetDate = (iso) =>
+      iso
+        ? new Date(iso).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
+        : "-";
+
+    const formatHollandLabel = (code) => {
+      if (!code) return "-";
+      const names = code
+        .split("-")
+        .map((c) => RIASEC_NAMES[c.trim()])
+        .filter(Boolean);
+      return names.length > 0 ? `${code} (${names.join(" • ")})` : code;
+    };
+
+    const loadAptitudeData = async () => {
+      if (!supabase) {
+        if (active) {
+          setTestHistoryLoading(false);
+          setTestHistoryError("Database belum tersedia.");
+        }
+        return;
+      }
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user || !active) {
+        if (active) setTestHistoryLoading(false);
+        return;
+      }
+
+      const [{ data: quotaRow, error: quotaError }, { data: historyRows, error: historyError }] =
+        await Promise.all([
+          supabase
+            .from("tmb_user_quotas")
+            .select("quota, next_reset_at")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("tmb_test_results")
+            .select("id, test_type, holland_code, analysis, created_at")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false }),
+        ]);
+
+      if (!active) return;
+
+      if (!quotaError) {
+        if (!quotaRow) {
+          const nextReset = new Date(Date.now() + 14 * 86400000).toISOString();
+          const { data: createdQuota } = await supabase
+            .from("tmb_user_quotas")
+            .insert({ user_id: user.id, quota: 1, next_reset_at: nextReset })
+            .select("quota, next_reset_at")
+            .single();
+          if (active && createdQuota) {
+            setTestQuota(createdQuota.quota);
+            setNextResetDate(formatResetDate(createdQuota.next_reset_at));
+          }
+        } else {
+          const resetAtMs = new Date(quotaRow.next_reset_at).getTime();
+          if (Number.isFinite(resetAtMs) && Date.now() >= resetAtMs) {
+            const nextReset = new Date(Date.now() + 14 * 86400000).toISOString();
+            const nextQuotaVal = Math.max(1, quotaRow.quota);
+            const { data: updatedQuota } = await supabase
+              .from("tmb_user_quotas")
+              .update({
+                quota: nextQuotaVal,
+                next_reset_at: nextReset,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("user_id", user.id)
+              .select("quota, next_reset_at")
+              .single();
+            if (active && updatedQuota) {
+              setTestQuota(updatedQuota.quota);
+              setNextResetDate(formatResetDate(updatedQuota.next_reset_at));
+            }
+          } else {
+            setTestQuota(quotaRow.quota);
+            setNextResetDate(formatResetDate(quotaRow.next_reset_at));
+          }
+        }
+      }
+
+      if (historyError) {
+        setTestHistoryError(`Riwayat tes tidak dapat dimuat: ${historyError.message}`);
+      } else {
+        setTestHistory(
+          (historyRows || []).map((row) => {
+            const topMajors = Array.isArray(row.analysis?.topMajors)
+              ? row.analysis.topMajors
+              : [];
+            const topMatch = topMajors[0]?.matchPercentage;
+            return {
+              id: row.id,
+              shortId: row.id.slice(0, 8).toUpperCase(),
+              date: formatResetDate(row.created_at),
+              testLabel: row.test_type === "riasec" ? "RIASEC + Refleksi AI" : row.test_type,
+              title: "Pemetaan Minat & Kepribadian (RIASEC)",
+              resultCode: formatHollandLabel(row.holland_code),
+              topMajors: topMajors.map((m) => m.majorName).filter(Boolean),
+              score: typeof topMatch === "number" ? `${topMatch}% Kecocokan` : "Selesai",
+            };
+          })
+        );
+      }
+      setTestHistoryLoading(false);
+    };
+
+    loadAptitudeData();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -266,29 +401,39 @@ export default function UserPortal() {
     });
   };
 
-  const handleStartVolumeTest = (volume) => {
-    setTestQuota((prev) => Math.max(0, prev - 1));
-    const entry = {
-      id: `TST-2026-${String(testHistory.length + 15).padStart(3, "0")}`,
-      date: "08 Des 2026",
-      volume: volume.volume,
-      title: volume.title,
-      resultCode: "IAS (Investigative • Artistic • Social)",
-      topMajors: ["Computer Engineering", "International Relations"],
-      score: "90% Kecocokan",
-    };
-    setTestHistory((prev) => [entry, ...prev]);
+  const handleStartAptitudeTest = async () => {
+    if (testQuota <= 0) return false;
+    const nextQuota = Math.max(0, testQuota - 1);
+    setTestQuota(nextQuota);
+    if (supabase && authUserId) {
+      await supabase
+        .from("tmb_user_quotas")
+        .update({ quota: nextQuota, updated_at: new Date().toISOString() })
+        .eq("user_id", authUserId);
+    }
+    return true;
   };
 
-  const handleOrderQuota = () => {
-    setTestQuota((prev) => prev + 3);
+  const handleOrderQuota = async () => {
+    const nextQuota = testQuota + 3;
+    setTestQuota(nextQuota);
+    if (supabase && authUserId) {
+      await supabase
+        .from("tmb_user_quotas")
+        .update({ quota: nextQuota, updated_at: new Date().toISOString() })
+        .eq("user_id", authUserId);
+    }
     const orderId = `ORD-2026-${String(serviceHistory.length + 120)}`;
     setServiceHistory((prev) => [
       {
         id: orderId,
         serviceName: "Paket Tambahan Kuota Tes Minat (3x)",
         category: "ArahKuliah AI",
-        date: "08 Des 2026",
+        date: new Date().toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }),
         price: "Rp 49.000",
         status: "Menunggu Pembayaran",
         note: "Penambahan instan +3 kuota tes minat bakat",
@@ -342,9 +487,11 @@ export default function UserPortal() {
       {activeMenu === "tes" && (
         <AptitudeTestSection
           testQuota={testQuota}
-          nextResetDate="22 Des 2026"
+          nextResetDate={nextResetDate}
           testHistory={testHistory}
-          onStartVolumeTest={handleStartVolumeTest}
+          loading={testHistoryLoading}
+          error={testHistoryError}
+          onStartTest={handleStartAptitudeTest}
           onOrderQuota={handleOrderQuota}
         />
       )}

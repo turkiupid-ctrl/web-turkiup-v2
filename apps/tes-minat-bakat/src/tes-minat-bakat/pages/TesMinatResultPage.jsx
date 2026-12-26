@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   Briefcase,
@@ -14,26 +14,53 @@ import { TesMinatBrand } from "../components/TesMinatBrand";
 import { Eyebrow } from "../../components/landing/Reveal";
 import { Squiggle } from "../../components/landing/Learn";
 import { RIASEC_META } from "../data/questions";
+import { loadAptitudeTestResultById } from "../api/testResultsService";
 
 const DIMENSION_ORDER = ["R", "I", "A", "S", "E", "C"];
 
 export default function TesMinatResultPage() {
+  const [searchParams] = useSearchParams();
+  const resultId = searchParams.get("id");
   const [result, setResult] = useState(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     document.title = "Hasil Analisis Minat Bakat | TurkiUp";
-    try {
-      const raw = sessionStorage.getItem("arahkuliah_result");
-      if (raw) {
-        setResult(JSON.parse(raw));
+    let active = true;
+
+    const loadResult = async () => {
+      try {
+        const raw = sessionStorage.getItem("arahkuliah_result");
+        const parsedSession = raw ? JSON.parse(raw) : null;
+
+        if (resultId) {
+          if (parsedSession && parsedSession.id === resultId) {
+            if (active) setResult(parsedSession);
+            return;
+          }
+          const dbResult = await loadAptitudeTestResultById(resultId);
+          if (dbResult && active) {
+            sessionStorage.setItem("arahkuliah_result", JSON.stringify(dbResult));
+            setResult(dbResult);
+            return;
+          }
+        }
+
+        if (active) {
+          setResult(parsedSession);
+        }
+      } catch {
+        if (active) setResult(null);
+      } finally {
+        if (active) setIsLoaded(true);
       }
-    } catch {
-      setResult(null);
-    } finally {
-      setIsLoaded(true);
-    }
-  }, []);
+    };
+
+    loadResult();
+    return () => {
+      active = false;
+    };
+  }, [resultId]);
 
   if (!isLoaded) {
     return (
@@ -312,6 +339,54 @@ export default function TesMinatResultPage() {
             ))}
           </div>
         </section>
+
+        {/* 3 Alternative Majors */}
+        {Array.isArray(analysis.alternativeMajors) &&
+          analysis.alternativeMajors.length > 0 && (
+            <section
+              className="print:break-inside-avoid space-y-5"
+              data-testid="result-alternative-majors"
+            >
+              <div>
+                <Eyebrow>Opsi Tambahan</Eyebrow>
+                <h2 className="mt-2 font-display text-[24px] font-bold leading-tight text-navy sm:text-[28px]">
+                  3 Jurusan Alternatif Lainnya
+                </h2>
+                <Squiggle className="mt-2 h-3 w-16" color="#FF6B35" />
+                <p className="mt-2 font-body text-xs text-slate2 sm:text-sm">
+                  Pilihan pendukung yang masih selaras dengan profil RIASEC-mu
+                  untuk memperluas opsi kampus.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {analysis.alternativeMajors.map((alt, idx) => (
+                  <article
+                    key={`${alt.majorName}-${idx}`}
+                    className="flex flex-col justify-between rounded-[22px] border border-line bg-white p-5 transition-shadow duration-300 hover:shadow-[0_16px_34px_-24px_rgba(11,13,26,0.4)]"
+                    data-testid={`result-alternative-card-${idx}`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#EFEFE6] px-2.5 py-0.5 font-body text-[11px] font-semibold text-navy">
+                          {alt.category}
+                        </span>
+                        <span className="rounded-full bg-lime px-2.5 py-0.5 font-display text-xs font-bold text-navy">
+                          {alt.matchPercentage}%
+                        </span>
+                      </div>
+                      <h3 className="mt-3 font-display text-lg font-bold text-navy">
+                        {alt.majorName}
+                      </h3>
+                      <p className="mt-2 font-body text-xs leading-relaxed text-slate2 sm:text-sm">
+                        {alt.shortReason}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
         {/* Avoided Majors (Red Flag Filter) */}
         <section
