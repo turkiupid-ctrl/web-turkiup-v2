@@ -44,8 +44,11 @@ const fmtDate = (value) =>
   });
 
 const daysLeft = (closeDate) => {
-  const ref = new Date("2026-12-08").getTime();
-  const target = new Date(closeDate).getTime();
+  if (!closeDate) return 0;
+  const today = new Date();
+  const ref = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const parsed = new Date(closeDate);
+  const target = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime();
   return Math.max(0, Math.ceil((target - ref) / 86400000));
 };
 
@@ -56,26 +59,42 @@ export function DashboardSection({
   onToggleReminder,
   testQuota,
   onNavigate,
+  loading = false,
+  error = "",
 }) {
-  const nearestClosing = useMemo(
-    () =>
-      [...campuses]
-        .sort((a, b) => new Date(a.closeDate) - new Date(b.closeDate))
-        .slice(0, 4),
-    [campuses],
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const currentMonth = today.getMonth();
+  const currentDay = today.getDate();
+  const monthLabel = today.toLocaleDateString("id-ID", {
+    month: "long",
+    year: "numeric",
+  });
+
+  const nearestClosing = useMemo(() => {
+    const startOfToday = new Date(currentYear, currentMonth, currentDay).getTime();
+    return [...campuses]
+      .filter((c) => c.closeDate && new Date(c.closeDate).getTime() >= startOfToday)
+      .sort((a, b) => new Date(a.closeDate) - new Date(b.closeDate))
+      .slice(0, 4);
+  }, [campuses, currentYear, currentMonth, currentDay]);
+
+  const calendarCells = useMemo(
+    () => buildMonthGrid(currentYear, currentMonth),
+    [currentYear, currentMonth],
   );
-  const calendarCells = useMemo(() => buildMonthGrid(2026, 11), []);
   const deadlineDays = useMemo(() => {
     const map = {};
     campuses.forEach((c) => {
+      if (!c.closeDate) return;
       const close = new Date(c.closeDate);
-      if (close.getMonth() === 11 && close.getFullYear() === 2026) {
+      if (close.getMonth() === currentMonth && close.getFullYear() === currentYear) {
         map[close.getDate()] = map[close.getDate()] || [];
         map[close.getDate()].push(c.name);
       }
     });
     return map;
-  }, [campuses]);
+  }, [campuses, currentMonth, currentYear]);
 
   return (
     <div className="space-y-6">
@@ -117,7 +136,7 @@ export function DashboardSection({
                 <CalendarDays size={19} />
               </span>
               <div>
-                <h3 className="font-display text-lg font-bold">Kalender Desember 2026</h3>
+                <h3 className="font-display text-lg font-bold capitalize">Kalender {monthLabel}</h3>
                 <p className="text-xs text-slate2">Tanggal merah menandai deadline kampus</p>
               </div>
             </div>
@@ -138,12 +157,20 @@ export function DashboardSection({
             ))}
             {calendarCells.map((day, idx) => {
               if (!day) return <span key={`empty-${idx}`} />;
-              const isToday = day === 8;
+              const isToday = day === currentDay;
               const hasDeadline = Boolean(deadlineDays[day]);
               return (
                 <div
                   key={day}
-                  title={hasDeadline ? `Deadline: ${deadlineDays[day].join(", ")}` : undefined}
+                  title={
+                    isToday
+                      ? hasDeadline
+                        ? `Hari ini · Deadline: ${deadlineDays[day].join(", ")}`
+                        : "Hari ini"
+                      : hasDeadline
+                        ? `Deadline: ${deadlineDays[day].join(", ")}`
+                        : undefined
+                  }
                   className={`relative grid h-9 place-items-center rounded-xl text-xs font-bold ${
                     isToday
                       ? "bg-navy text-lime"
@@ -183,7 +210,20 @@ export function DashboardSection({
           </div>
 
           <div className="mt-4 space-y-3">
-            {nearestClosing.map((campus) => {
+            {loading ? (
+              <p className="rounded-2xl border border-line bg-paper p-4 text-xs text-slate2">
+                Memuat jadwal kampus dari database...
+              </p>
+            ) : error ? (
+              <p className="rounded-2xl border border-orange/30 bg-paper p-4 text-xs text-orange">
+                {error}
+              </p>
+            ) : nearestClosing.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-line bg-paper p-4 text-xs text-slate2">
+                Belum ada jadwal penutupan kampus terdekat di database.
+              </p>
+            ) : (
+              nearestClosing.map((campus) => {
               const left = daysLeft(campus.closeDate);
               const isReminded = reminders.includes(campus.id);
               return (
@@ -226,7 +266,8 @@ export function DashboardSection({
                   </div>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </section>
       </div>

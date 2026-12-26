@@ -489,11 +489,13 @@ export default function UserPortal() {
       {activeMenu === "dashboard" && (
         <DashboardSection
           profile={profile}
-          campuses={PORTAL_CAMPUSES}
+          campuses={campuses}
           reminders={reminders}
           onToggleReminder={handleToggleReminder}
           testQuota={testQuota}
           onNavigate={setActiveMenu}
+          loading={calendarLoading}
+          error={calendarError}
         />
       )}
 
