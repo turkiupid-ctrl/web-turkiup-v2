@@ -60,8 +60,10 @@ export default function TesMinatSelectPage() {
     document.title = "Pilih Jenis Tes | TurkiUp";
     if (!supabase) return undefined;
     let active = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (active) setUserName(data.user?.user_metadata?.name || data.user?.email?.split("@")[0] || "");
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: profile } = await supabase.from("users").select("name").eq("auth_user_id", data.user.id).maybeSingle();
+      if (active) setUserName(profile?.name?.trim().split(/\s+/)[0] || data.user.user_metadata?.name?.trim().split(/\s+/)[0] || "Siswa");
     });
     return () => { active = false; };
   }, []);
