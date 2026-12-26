@@ -14,7 +14,6 @@ import {
   ReminderSection,
   ServiceHistorySection,
 } from "../components/PortalExploreSections";
-import { INITIAL_SERVICE_HISTORY } from "../data/portalMock";
 import { computeCityLivingCost } from "../../lib/livingCost";
 
 const RIASEC_NAMES = {
@@ -44,7 +43,9 @@ export default function UserPortal() {
   const [remindersLoading, setRemindersLoading] = useState(true);
   const [compareCampusIds, setCompareCampusIds] = useState([]);
   const [compareMajorIds, setCompareMajorIds] = useState([]);
-  const [serviceHistory, setServiceHistory] = useState(INITIAL_SERVICE_HISTORY);
+  const [serviceHistory, setServiceHistory] = useState([]);
+  const [serviceHistoryLoading, setServiceHistoryLoading] = useState(true);
+  const [serviceHistoryError, setServiceHistoryError] = useState("");
   const [campuses, setCampuses] = useState([]);
   const [directoryCampuses, setDirectoryCampuses] = useState([]);
   const [directoryMajors, setDirectoryMajors] = useState([]);
@@ -125,6 +126,8 @@ export default function UserPortal() {
         { data: quotaRow, error: quotaError },
         { data: historyRows, error: historyError },
         { data: reminderRows, error: reminderError },
+        { data: orderRows, error: orderError },
+        { data: quotaOrderRows, error: quotaOrderError },
       ] = await Promise.all([
         supabase
           .from("tmb_user_quotas")
@@ -141,6 +144,16 @@ export default function UserPortal() {
           .select("campus_id")
           .eq("user_id", user.id)
           .order("created_at", { ascending: true }),
+        supabase
+          .from("portal_service_orders")
+          .select("order_code, service_name, category, price, status, note, created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("tmb_quota_orders")
+          .select("id, order_code, quota_amount, amount, status, confirmed_by, expires_at, created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
       ]);
 
       if (!active) return;
@@ -149,6 +162,84 @@ export default function UserPortal() {
         setReminders(reminderRows.map((row) => String(row.campus_id)));
       }
       setRemindersLoading(false);
+
+      if (orderError && quotaOrderError) {
+        setServiceHistoryError(`Riwayat layanan tidak dapat dimuat: ${orderError.message}`);
+      } else {
+        const nowMs = Date.now();
+        const expiredOrderIds = (quotaOrderRows || [])
+          .filter(
+            (row) =>
+              row.status === "pending" &&
+              row.expires_at &&
+              new Date(row.expires_at).getTime() <= nowMs,
+          )
+          .map((row) => row.id);
+
+        if (expiredOrderIds.length > 0) {
+          supabase
+            .from("tmb_quota_orders")
+            .update({ status: "expired" })
+            .in("id", expiredOrderIds)
+            .eq("status", "pending")
+            .then(() => {});
+        }
+
+        const mapQuotaOrderStatus = (row) => {
+          if (row.status === "confirmed") {
+            return String(row.confirmed_by || "").toLowerCase().includes("whatsapp")
+              ? "Lunas (Konfirmasi WA)"
+              : "Lunas";
+          }
+          const isExpiredByTime =
+            row.status === "pending" &&
+            row.expires_at &&
+            new Date(row.expires_at).getTime() <= nowMs;
+          if (row.status === "expired" || isExpiredByTime) return "Gagal";
+          if (row.status === "cancelled") return "Dibatalkan";
+          return "Menunggu Pembayaran";
+        };
+
+        const serviceOrders = (orderRows || []).map((row) => ({
+          id: row.order_code,
+          serviceName: row.service_name,
+          category: row.category,
+          date: formatResetDate(row.created_at),
+          price: row.price,
+          status: row.status,
+          note: row.note,
+          createdAtMs: new Date(row.created_at).getTime() || 0,
+        }));
+
+        const seenOrderCodes = new Set(serviceOrders.map((o) => o.id));
+        const quotaOrders = (quotaOrderRows || [])
+          .filter((row) => !seenOrderCodes.has(row.order_code))
+          .map((row) => {
+            const mappedStatus = mapQuotaOrderStatus(row);
+            return {
+              id: row.order_code,
+              serviceName: `Order Kuota Tes Minat Bakat (+${row.quota_amount || 3}x)`,
+              category: "ArahKuliah AI",
+              date: formatResetDate(row.created_at),
+              price: `Rp ${Number(row.amount || 49000).toLocaleString("id-ID")}`,
+              status: mappedStatus,
+              note:
+                mappedStatus === "Gagal"
+                  ? "Batas waktu pembayaran habis tanpa konfirmasi admin"
+                  : row.confirmed_by
+                    ? `Dikonfirmasi oleh ${row.confirmed_by}`
+                    : "Pembayaran QRIS untuk penambahan kuota tes minat bakat",
+              createdAtMs: new Date(row.created_at).getTime() || 0,
+            };
+          });
+
+        setServiceHistory(
+          [...serviceOrders, ...quotaOrders].sort(
+            (a, b) => b.createdAtMs - a.createdAtMs,
+          ),
+        );
+      }
+      setServiceHistoryLoading(false);
 
       if (!quotaError) {
         if (!quotaRow) {
@@ -499,41 +590,65 @@ export default function UserPortal() {
       }
     }
     const orderId =
-      paymentInfo?.orderCode || `ORD-2026-${String(serviceHistory.length + 120)}`;
-    setServiceHistory((prev) => [
-      {
-        id: orderId,
-        serviceName: "Paket Tambahan Kuota Tes Minat (3x)",
-        category: "ArahKuliah AI",
-        date: new Date().toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        }),
-        price: "Rp 49.000",
-        status: paymentInfo?.skipQuotaIncrement ? "Lunas (Konfirmasi WA)" : "Lunas",
-        note: paymentInfo?.skipQuotaIncrement
-          ? "Dikonfirmasi Admin Keuangan via WhatsApp (+3 kuota)"
-          : "Penambahan instan +3 kuota tes minat bakat",
-      },
-      ...prev,
-    ]);
+      paymentInfo?.orderCode || `ORD-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    const newOrder = {
+      id: orderId,
+      serviceName: "Paket Tambahan Kuota Tes Minat (3x)",
+      category: "ArahKuliah AI",
+      date: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      price: "Rp 49.000",
+      status: paymentInfo?.skipQuotaIncrement ? "Lunas (Konfirmasi WA)" : "Lunas",
+      note: paymentInfo?.skipQuotaIncrement
+        ? "Dikonfirmasi Admin Keuangan via WhatsApp (+3 kuota)"
+        : "Penambahan instan +3 kuota tes minat bakat",
+    };
+    setServiceHistory((prev) => [newOrder, ...prev]);
+    if (supabase && authUserId) {
+      await supabase.from("portal_service_orders").insert({
+        order_code: newOrder.id,
+        user_id: authUserId,
+        service_id: "tmb-kuota-3x",
+        service_name: newOrder.serviceName,
+        category: newOrder.category,
+        price: newOrder.price,
+        status: newOrder.status,
+        note: newOrder.note,
+      });
+    }
   };
 
   const handleCreateOrder = (service, note) => {
-    const orderId = `ORD-2026-${String(serviceHistory.length + 120)}`;
-    setServiceHistory((prev) => [
-      {
-        id: orderId,
-        serviceName: service.name,
-        category: service.category,
-        date: "08 Des 2026",
-        price: service.price,
-        status: "Menunggu Pembayaran",
-        note: note.trim() || "Order melalui Portal Siswa",
-      },
-      ...prev,
-    ]);
+    const orderId = `ORD-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    const newOrder = {
+      id: orderId,
+      serviceName: service.name,
+      category: service.category,
+      date: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      price: service.price,
+      status: "Menunggu Pembayaran",
+      note: note.trim() || "Order melalui Portal Siswa",
+    };
+    setServiceHistory((prev) => [newOrder, ...prev]);
+    if (supabase && authUserId) {
+      supabase.from("portal_service_orders").insert({
+        order_code: newOrder.id,
+        user_id: authUserId,
+        service_id: service.id ? String(service.id) : null,
+        service_name: newOrder.serviceName,
+        category: newOrder.category,
+        price: newOrder.price,
+        status: newOrder.status,
+        note: newOrder.note,
+      });
+    }
     if (service.id === "srv-kuota-tes") {
       setTestQuota((prev) => prev + 3);
     }
@@ -643,6 +758,8 @@ export default function UserPortal() {
       {activeMenu === "riwayat" && (
         <ServiceHistorySection
           history={serviceHistory}
+          loading={serviceHistoryLoading}
+          error={serviceHistoryError}
           onGoToOrder={() => setActiveMenu("order")}
         />
       )}

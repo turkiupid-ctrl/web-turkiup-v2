@@ -1307,11 +1307,21 @@ export function OrderServiceSection({ services, loading = false, error = "", onC
   );
 }
 
-export function ServiceHistorySection({ history, onGoToOrder }) {
+export function ServiceHistorySection({
+  history,
+  loading = false,
+  error = "",
+  onGoToOrder,
+}) {
   const statusStyles = {
     Selesai: "bg-lime text-navy",
+    Lunas: "bg-lime text-navy",
+    "Lunas (Konfirmasi WA)": "bg-lime text-navy",
     Diproses: "bg-mint text-navy",
     "Menunggu Pembayaran": "bg-orange/15 text-orange",
+    Gagal: "bg-red-100 text-red-700",
+    Kedaluwarsa: "bg-red-100 text-red-700",
+    Dibatalkan: "bg-slate-100 text-slate2",
   };
 
   return (
@@ -1335,8 +1345,22 @@ export function ServiceHistorySection({ history, onGoToOrder }) {
         </button>
       </div>
 
-      <div className="mt-6 space-y-3">
-        {history.map((item) => (
+      {loading ? (
+        <p className="mt-6 text-sm text-slate2">Memuat riwayat layanan dari database...</p>
+      ) : error ? (
+        <p className="mt-6 text-sm text-orange">{error}</p>
+      ) : history.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-dashed border-line bg-paper p-6 text-center">
+          <p className="font-display text-base font-bold text-navy">
+            Belum ada riwayat layanan
+          </p>
+          <p className="mt-1 text-xs text-slate2">
+            Order layanan atau kuota tes yang kamu buat akan tersimpan dan tampil di sini.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-6 space-y-3">
+          {history.map((item) => (
           <article
             key={item.id}
             className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -1368,7 +1392,8 @@ export function ServiceHistorySection({ history, onGoToOrder }) {
             </div>
           </article>
         ))}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
