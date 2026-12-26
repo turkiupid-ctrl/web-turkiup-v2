@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { NAV, SITE } from "../../data/content";
+import { supabase } from "../../lib/supabaseClient";
 
 export const CtaButton = ({
   children,
@@ -53,7 +54,15 @@ export const NavItem = ({ n, className, testid, onClick }) => {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    supabase.auth.getSession().then(({ data }) => setIsLoggedIn(Boolean(data.session)));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setIsLoggedIn(Boolean(session)));
+    return () => listener.subscription.unsubscribe();
+  }, []);
   const isActive = (n) =>
     n.href.startsWith("/")
       ? pathname.startsWith(n.href)
@@ -113,11 +122,11 @@ export default function Navbar() {
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
           <Link
-            to="/login"
+            to={isLoggedIn ? "/portal" : "/login"}
             data-testid="nav-login-btn"
             className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
           >
-            Masuk
+            {isLoggedIn ? "Portal" : "Masuk"}
           </Link>
           <Link
             to="/register"
