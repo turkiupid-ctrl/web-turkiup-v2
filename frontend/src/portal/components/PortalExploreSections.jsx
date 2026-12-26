@@ -149,7 +149,12 @@ export function CampusesMajorsSection({
                     </div>
                     <div>
                       <p className="text-slate2">Biaya Hidup / bln</p>
-                      <p className="mt-0.5 font-bold text-navy">₺{campus.livingCostMonthly.toLocaleString("id-ID")}</p>
+                      <p className="mt-0.5 font-bold text-navy">
+                        {campus.livingCostLabel ||
+                          (campus.livingCostMonthly > 0
+                            ? `Rp ${campus.livingCostMonthly.toLocaleString("id-ID")}`
+                            : "Belum tersedia")}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -562,15 +567,21 @@ export function ComparisonSection({
         ["Kota & Tipe", ...selectedCampuses.map((c) => `${c.city} (${c.type})`)],
         ["Ranking Turkiye", ...selectedCampuses.map((c) => c.turkeyRank)],
         ["Ranking Dunia", ...selectedCampuses.map((c) => c.worldRank)],
-        ["Apartemen / bln", ...selectedCampuses.map((c) => c.livingBreakdown.apartemen)],
-        ["Asrama / bln", ...selectedCampuses.map((c) => c.livingBreakdown.asrama)],
-        ["Makan / bln", ...selectedCampuses.map((c) => c.livingBreakdown.makan)],
-        ["Transport / bln", ...selectedCampuses.map((c) => c.livingBreakdown.transport)],
+        ["Apartemen / bln", ...selectedCampuses.map((c) => c.livingBreakdown?.apartemen || "-")],
+        ["Asrama / bln", ...selectedCampuses.map((c) => c.livingBreakdown?.asrama || "-")],
+        ["Makan / bln", ...selectedCampuses.map((c) => c.livingBreakdown?.makan || "-")],
+        ["Transport / bln", ...selectedCampuses.map((c) => c.livingBreakdown?.transport || "-")],
         {
           highlight: true,
           cells: [
             "Total Biaya Hidup / bln",
-            ...selectedCampuses.map((c) => `TRY ${c.livingCostMonthly.toLocaleString("id-ID")}`),
+            ...selectedCampuses.map(
+              (c) =>
+                c.livingCostLabel ||
+                (c.livingCostMonthly > 0
+                  ? `Rp ${c.livingCostMonthly.toLocaleString("id-ID")}`
+                  : "Belum tersedia")
+            ),
           ],
         },
       ];
@@ -759,20 +770,20 @@ export function ComparisonSection({
                 <tr>
                   <td className="py-3 pr-4 font-bold text-slate2">Apartemen / bulan</td>
                   {selectedCampuses.map((c) => (
-                    <td key={c.id} className="px-4 py-3">{c.livingBreakdown.apartemen}</td>
+                    <td key={c.id} className="px-4 py-3">{c.livingBreakdown?.apartemen || "-"}</td>
                   ))}
                 </tr>
                 <tr>
                   <td className="py-3 pr-4 font-bold text-slate2">Asrama / bulan</td>
                   {selectedCampuses.map((c) => (
-                    <td key={c.id} className="px-4 py-3">{c.livingBreakdown.asrama}</td>
+                    <td key={c.id} className="px-4 py-3">{c.livingBreakdown?.asrama || "-"}</td>
                   ))}
                 </tr>
                 <tr>
                   <td className="py-3 pr-4 font-bold text-slate2">Makan & Transport</td>
                   {selectedCampuses.map((c) => (
                     <td key={c.id} className="px-4 py-3">
-                      {c.livingBreakdown.makan} + {c.livingBreakdown.transport}
+                      {c.livingBreakdown?.makan || "-"} + {c.livingBreakdown?.transport || "-"}
                     </td>
                   ))}
                 </tr>
@@ -780,7 +791,10 @@ export function ComparisonSection({
                   <td className="py-3 pr-4 font-bold text-navy">Estimasi Biaya Hidup / bln</td>
                   {selectedCampuses.map((c) => (
                     <td key={c.id} className="px-4 py-3 font-display font-bold text-navy">
-                      ₺{c.livingCostMonthly.toLocaleString("id-ID")}
+                      {c.livingCostLabel ||
+                        (c.livingCostMonthly > 0
+                          ? `Rp ${c.livingCostMonthly.toLocaleString("id-ID")}`
+                          : "Belum tersedia")}
                     </td>
                   ))}
                 </tr>

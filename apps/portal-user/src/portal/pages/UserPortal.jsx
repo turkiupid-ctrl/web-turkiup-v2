@@ -18,6 +18,7 @@ import {
   INITIAL_SERVICE_HISTORY,
   PORTAL_CAMPUSES,
 } from "../data/portalMock";
+import { computeCityLivingCost } from "../../lib/livingCost";
 
 const RIASEC_NAMES = {
   R: "Realistic",
@@ -258,9 +259,14 @@ export default function UserPortal() {
         }
         return;
       }
-      const [{ data: universities, error: universitiesError }, { data: programs, error: programsError }] = await Promise.all([
-        supabase.from("universities").select("id, slug, title, name, city, type, logo_url, turkey_ranking, status").eq("status", "Aktif").order("title"),
+      const [
+        { data: universities, error: universitiesError },
+        { data: programs, error: programsError },
+        { data: cityCosts, error: cityCostsError },
+      ] = await Promise.all([
+        supabase.from("universities").select("id, slug, title, name, city, city_id, type, logo_url, turkey_ranking, world_ranking, status").eq("status", "Aktif").order("title"),
         supabase.from("programs").select("id, university_id, name, faculty, level, language, tuition_semester, currency, status, universities(title, name)").eq("status", "Aktif").order("name"),
+        supabase.from("city_living_costs").select("city_id, category, value, cities(name)"),
       ]);
       if (!active) return;
       if (universitiesError || programsError) {
@@ -268,16 +274,42 @@ export default function UserPortal() {
         setDirectoryLoading(false);
         return;
       }
-      const campusRows = (universities || []).map((university) => ({
-        id: String(university.id),
-        name: university.title || university.name || "Universitas",
-        slug: university.slug,
-        city: university.city || "-",
-        type: university.type || "-",
-        logo: university.logo_url || "",
-        turkeyRank: university.turkey_ranking || "Belum tersedia",
-        livingCostMonthly: 0,
-      }));
+
+      const costsByCityId = {};
+      const costsByCityName = {};
+      if (!cityCostsError && Array.isArray(cityCosts)) {
+        cityCosts.forEach((row) => {
+          if (row.city_id) {
+            costsByCityId[String(row.city_id)] = costsByCityId[String(row.city_id)] || [];
+            costsByCityId[String(row.city_id)].push(row);
+          }
+          const cityNameKey = String(row.cities?.name || "").trim().toLowerCase();
+          if (cityNameKey) {
+            costsByCityName[cityNameKey] = costsByCityName[cityNameKey] || [];
+            costsByCityName[cityNameKey].push(row);
+          }
+        });
+      }
+
+      const campusRows = (universities || []).map((university) => {
+        const cityKey = String(university.city || "").trim().toLowerCase();
+        const costRows =
+          (university.city_id ? costsByCityId[String(university.city_id)] : null) ||
+          costsByCityName[cityKey] ||
+          [];
+        const livingCost = computeCityLivingCost(costRows);
+        return {
+          id: String(university.id),
+          name: university.title || university.name || "Universitas",
+          slug: university.slug,
+          city: university.city || "-",
+          type: university.type || "-",
+          logo: university.logo_url || "",
+          turkeyRank: university.turkey_ranking || "Belum tersedia",
+          worldRank: university.world_ranking || "Belum tersedia",
+          ...livingCost,
+        };
+      });
       const campusById = Object.fromEntries(campusRows.map((campus) => [String(campus.id), campus]));
       const majorRows = (programs || []).map((program) => ({
         id: String(program.id),
