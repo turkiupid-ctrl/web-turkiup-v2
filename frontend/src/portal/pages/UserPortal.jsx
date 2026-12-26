@@ -406,16 +406,31 @@ export default function UserPortal() {
     return true;
   };
 
-  const handleOrderQuota = async () => {
-    const nextQuota = testQuota + 3;
-    setTestQuota(nextQuota);
-    if (supabase && authUserId) {
-      await supabase
+  const handleOrderQuota = async (paymentInfo = {}) => {
+    const quotaAdd = Number(paymentInfo?.quotaAdded) || 3;
+    if (paymentInfo?.skipQuotaIncrement && supabase && authUserId) {
+      const { data: freshQuota } = await supabase
         .from("tmb_user_quotas")
-        .update({ quota: nextQuota, updated_at: new Date().toISOString() })
-        .eq("user_id", authUserId);
+        .select("quota")
+        .eq("user_id", authUserId)
+        .maybeSingle();
+      if (freshQuota && typeof freshQuota.quota === "number") {
+        setTestQuota(freshQuota.quota);
+      } else {
+        setTestQuota((prev) => prev + quotaAdd);
+      }
+    } else {
+      const nextQuota = testQuota + quotaAdd;
+      setTestQuota(nextQuota);
+      if (supabase && authUserId) {
+        await supabase
+          .from("tmb_user_quotas")
+          .update({ quota: nextQuota, updated_at: new Date().toISOString() })
+          .eq("user_id", authUserId);
+      }
     }
-    const orderId = `ORD-2026-${String(serviceHistory.length + 120)}`;
+    const orderId =
+      paymentInfo?.orderCode || `ORD-2026-${String(serviceHistory.length + 120)}`;
     setServiceHistory((prev) => [
       {
         id: orderId,
@@ -427,8 +442,10 @@ export default function UserPortal() {
           year: "numeric",
         }),
         price: "Rp 49.000",
-        status: "Menunggu Pembayaran",
-        note: "Penambahan instan +3 kuota tes minat bakat",
+        status: paymentInfo?.skipQuotaIncrement ? "Lunas (Konfirmasi WA)" : "Lunas",
+        note: paymentInfo?.skipQuotaIncrement
+          ? "Dikonfirmasi Admin Keuangan via WhatsApp (+3 kuota)"
+          : "Penambahan instan +3 kuota tes minat bakat",
       },
       ...prev,
     ]);

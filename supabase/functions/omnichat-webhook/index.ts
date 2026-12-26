@@ -299,6 +299,119 @@ Deno.serve(async (request) => {
     return json({ error: msgErr.message }, 500);
   }
 
+  // Auto-confirm TMB Quota Order when finance admin replies to the order notification
+  const trimmedReply = messageText.trim();
+  const defaultAdminPhone = (
+    Deno.env.get("ADMIN_FINANCE_WHATSAPP") || "628888056023"
+  ).replace(/\D/g, "");
+
+  const isConfirmKeyword =
+    /^(konfirmasi|confirm|lunas|ok|oke|acc|setuju|berhasil|sudah|done|verified|verifikasi)\b/i.test(
+      trimmedReply
+    ) || /\bTMB-[A-Z0-9-]+\b/i.test(trimmedReply);
+
+  if (trimmedReply && isConfirmKeyword) {
+    const codeMatch = trimmedReply.match(/\b(TMB-[A-Z0-9-]+)\b/i);
+    const quotedId =
+      (typeof payload.quoted_message_id === "string" && payload.quoted_message_id.trim()) ||
+      (typeof payload.reply_to_message_id === "string" && payload.reply_to_message_id.trim()) ||
+      (typeof payload.context_message_id === "string" && payload.context_message_id.trim()) ||
+      null;
+
+    let targetOrder: Record<string, unknown> | null = null;
+
+    if (codeMatch?.[1]) {
+      const { data: byCode } = await adminClient
+        .from("tmb_quota_orders")
+        .select("*")
+        .eq("order_code", codeMatch[1].toUpperCase())
+        .eq("status", "pending")
+        .maybeSingle();
+      targetOrder = byCode;
+    } else if (quotedId) {
+      const { data: byMsgId } = await adminClient
+        .from("tmb_quota_orders")
+        .select("*")
+        .eq("wa_message_id", quotedId)
+        .eq("status", "pending")
+        .maybeSingle();
+      targetOrder = byMsgId;
+    }
+
+    // Fallback: if the finance admin replied without quoting ID or order code, match latest pending order for this admin phone
+    if (!targetOrder && (phone === defaultAdminPhone || phone.endsWith(defaultAdminPhone))) {
+      const { data: latestPending } = await adminClient
+        .from("tmb_quota_orders")
+        .select("*")
+        .eq("admin_phone", phone)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      targetOrder = latestPending;
+    }
+
+    if (targetOrder) {
+      const targetUserId = String(targetOrder.user_id);
+      const quotaAdd = Number(targetOrder.quota_amount) || 3;
+      const orderCode = String(targetOrder.order_code);
+
+      const { data: updatedOrder } = await adminClient
+        .from("tmb_quota_orders")
+        .update({
+          status: "confirmed",
+          confirmed_by: `WhatsApp Admin (${phone})`,
+          confirmed_at: new Date().toISOString(),
+        })
+        .eq("id", targetOrder.id)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+
+      if (updatedOrder) {
+        const { data: existingQuota } = await adminClient
+          .from("tmb_user_quotas")
+          .select("quota")
+          .eq("user_id", targetUserId)
+          .maybeSingle();
+
+        const nextQuota = (existingQuota?.quota ?? 1) + quotaAdd;
+        if (existingQuota) {
+          await adminClient
+            .from("tmb_user_quotas")
+            .update({ quota: nextQuota, updated_at: new Date().toISOString() })
+            .eq("user_id", targetUserId);
+        } else {
+          await adminClient.from("tmb_user_quotas").insert({
+            user_id: targetUserId,
+            quota: nextQuota,
+            next_reset_at: new Date(Date.now() + 14 * 86400000).toISOString(),
+          });
+        }
+
+        const apiKey = Deno.env.get("OMNICHAT_API_KEY");
+        const deviceKey = Deno.env.get("OMNICHAT_DEVICE_KEY");
+        if (apiKey && deviceKey) {
+          await fetch(
+            Deno.env.get("OMNICHAT_SEND_URL") ||
+              "https://app.omnichat.id/api/whatsapp/send-message",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                api_key: apiKey,
+                device_key: deviceKey,
+                phone,
+                type: "text",
+                text: `Konfirmasi berhasil! Order *${orderCode}* atas nama *${targetOrder.user_name}* telah disetujui dan kuota +${quotaAdd}x langsung aktif di Portal Siswa.`,
+              }),
+            }
+          ).catch(() => {});
+        }
+      }
+    }
+  }
+
   const vapidPublicKey = (Deno.env.get("VAPID_PUBLIC_KEY") || "").trim();
   const vapidPrivateKey = (Deno.env.get("VAPID_PRIVATE_KEY") || "").trim();
   const vapidSubject = (Deno.env.get("VAPID_SUBJECT") || "mailto:admin@turkiup.id").trim();

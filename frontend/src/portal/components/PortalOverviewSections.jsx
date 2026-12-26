@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, Search } from "lucide-react";
 import {
@@ -627,6 +627,12 @@ export function AptitudeTestSection({
   const [starting, setStarting] = useState(false);
   const [qrisModalOpen, setQrisModalOpen] = useState(false);
 
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(""), 4500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   const handleStart = async () => {
     if (testQuota <= 0) {
       setNotice("Kuota tes habis. Silakan order kuota tambahan atau tunggu reset 2 minggu sekali.");
@@ -787,11 +793,13 @@ export function AptitudeTestSection({
       <QuotaQrisModal
         open={qrisModalOpen}
         onClose={() => setQrisModalOpen(false)}
+        onAdminConfirmed={async (paymentInfo) => {
+          await onOrderQuota({ ...paymentInfo, skipQuotaIncrement: true });
+          setNotice("Pembayaran terkonfirmasi! Kuota +3x sudah aktif.");
+        }}
         onConfirmPayment={async (paymentInfo) => {
           await onOrderQuota(paymentInfo);
-          setNotice(
-            "Konfirmasi pembayaran QRIS diterima! Kuota +3x aktif & tercatat di Riwayat Layanan."
-          );
+          setNotice("Pembayaran terkonfirmasi! Kuota +3x sudah aktif.");
         }}
       />
     </div>

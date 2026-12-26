@@ -23,9 +23,12 @@ export default function QuotaQrisModal({
   open,
   onClose,
   onConfirmPayment,
+  onAdminConfirmed,
 }) {
   const [loading, setLoading] = useState(false);
   const [qrisPayload, setQrisPayload] = useState("");
+  const [orderRecord, setOrderRecord] = useState(null);
+  const [isConfirmedByAdmin, setIsConfirmedByAdmin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(QRIS_EXPIRY_SECONDS);
@@ -34,21 +37,23 @@ export default function QuotaQrisModal({
   const generateQrisSession = useCallback(async (isActiveRef) => {
     setLoading(true);
     setSubmitError("");
+    setIsConfirmedByAdmin(false);
+    setOrderRecord(null);
     setSecondsLeft(QRIS_EXPIRY_SECONDS);
 
-    const refCode = `TMB${Date.now().toString().slice(-8)}`;
-    const fallbackPayload = buildAutoQrisPayload(QUOTA_PACKAGE_PRICE, refCode);
+    const orderCode = `TMB-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    let finalPayload = buildAutoQrisPayload(QUOTA_PACKAGE_PRICE, orderCode);
 
     if (!supabase) {
       if (isActiveRef.current) {
-        setQrisPayload(fallbackPayload);
+        setQrisPayload(finalPayload);
         setLoading(false);
       }
       return;
     }
 
     try {
-      const { data, error } = await supabase
+      const { data: qrisRow, error: qrisErr } = await supabase
         .from("qris_config")
         .select("payload")
         .eq("id", "default")
@@ -56,20 +61,39 @@ export default function QuotaQrisModal({
 
       if (!isActiveRef.current) return;
 
-      if (!error && data?.payload) {
+      if (!qrisErr && qrisRow?.payload) {
         try {
-          setQrisPayload(
-            buildDynamicQrisPayload(data.payload, QUOTA_PACKAGE_PRICE)
+          finalPayload = buildDynamicQrisPayload(
+            qrisRow.payload,
+            QUOTA_PACKAGE_PRICE
           );
         } catch {
-          setQrisPayload(fallbackPayload);
+          // keep auto-generated payload
         }
-      } else {
-        setQrisPayload(fallbackPayload);
+      }
+
+      setQrisPayload(finalPayload);
+
+      const { data: fnData, error: fnError } = await supabase.functions.invoke(
+        "create-tmb-quota-order",
+        {
+          body: {
+            orderCode,
+            quotaAmount: QUOTA_PACKAGE_AMOUNT,
+            amount: QUOTA_PACKAGE_PRICE,
+            qrisPayload: finalPayload,
+          },
+        }
+      );
+
+      if (!isActiveRef.current) return;
+
+      if (!fnError && fnData?.order) {
+        setOrderRecord(fnData.order);
       }
     } catch {
       if (isActiveRef.current) {
-        setQrisPayload(fallbackPayload);
+        setQrisPayload(finalPayload);
       }
     } finally {
       if (isActiveRef.current) {
@@ -88,12 +112,64 @@ export default function QuotaQrisModal({
   }, [open, generationKey, generateQrisSession]);
 
   useEffect(() => {
-    if (!open || loading || secondsLeft <= 0) return undefined;
+    if (!open || loading || secondsLeft <= 0 || isConfirmedByAdmin) return undefined;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [open, loading, secondsLeft]);
+  }, [open, loading, secondsLeft, isConfirmedByAdmin]);
+
+  // Listen for admin confirmation via Supabase Realtime + polling fallback
+  useEffect(() => {
+    if (!open || !supabase || !orderRecord?.id || isConfirmedByAdmin) return undefined;
+    let active = true;
+
+    const handleConfirmedOrder = (row) => {
+      if (!active || row?.status !== "confirmed") return;
+      setIsConfirmedByAdmin(true);
+      setOrderRecord(row);
+      if (onAdminConfirmed) {
+        onAdminConfirmed({
+          orderCode: row.order_code,
+          quotaAdded: row.quota_amount || QUOTA_PACKAGE_AMOUNT,
+          price: row.amount || QUOTA_PACKAGE_PRICE,
+        });
+      }
+    };
+
+    const channel = supabase
+      .channel(`tmb-order-${orderRecord.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "tmb_quota_orders",
+          filter: `id=eq.${orderRecord.id}`,
+        },
+        (payload) => {
+          handleConfirmedOrder(payload.new);
+        }
+      )
+      .subscribe();
+
+    const pollInterval = setInterval(async () => {
+      const { data } = await supabase
+        .from("tmb_quota_orders")
+        .select("*")
+        .eq("id", orderRecord.id)
+        .maybeSingle();
+      if (data?.status === "confirmed") {
+        handleConfirmedOrder(data);
+      }
+    }, 4000);
+
+    return () => {
+      active = false;
+      clearInterval(pollInterval);
+      supabase.removeChannel(channel);
+    };
+  }, [open, orderRecord?.id, isConfirmedByAdmin, onAdminConfirmed]);
 
   const qrImageUrl = useMemo(
     () => buildQrisImageUrl(qrisPayload, 260),
@@ -104,7 +180,7 @@ export default function QuotaQrisModal({
 
   const elapsedSeconds = QRIS_EXPIRY_SECONDS - secondsLeft;
   const unlockRemainingSeconds = Math.max(0, CONFIRM_UNLOCK_SECONDS - elapsedSeconds);
-  const isExpired = secondsLeft <= 0;
+  const isExpired = secondsLeft <= 0 && !isConfirmedByAdmin;
   const canConfirm = !loading && !isExpired && unlockRemainingSeconds === 0;
 
   const handleConfirm = async () => {
@@ -112,7 +188,18 @@ export default function QuotaQrisModal({
     setSubmitting(true);
     setSubmitError("");
     try {
+      if (supabase && orderRecord?.id) {
+        await supabase
+          .from("tmb_quota_orders")
+          .update({
+            status: "confirmed",
+            confirmed_by: "Manual Konfirmasi Siswa",
+            confirmed_at: new Date().toISOString(),
+          })
+          .eq("id", orderRecord.id);
+      }
       await onConfirmPayment({
+        orderCode: orderRecord?.order_code,
         packageName: `Paket Tambahan Kuota Tes Minat (+${QUOTA_PACKAGE_AMOUNT}x)`,
         quotaAdded: QUOTA_PACKAGE_AMOUNT,
         price: QUOTA_PACKAGE_PRICE,
@@ -147,19 +234,29 @@ export default function QuotaQrisModal({
 
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-lime text-navy">
-            <QrCode size={20} />
+            {isConfirmedByAdmin ? <CheckCircle2 size={20} /> : <QrCode size={20} />}
           </span>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-orange">
-              Pembayaran QRIS
+              {isConfirmedByAdmin ? "Pembayaran Dikonfirmasi" : "Pembayaran QRIS"}
             </p>
             <h3 id="qris-modal-title" className="font-display text-xl font-bold">
-              Order Kuota Tes (+{QUOTA_PACKAGE_AMOUNT}x)
+              {isConfirmedByAdmin
+                ? "Kuota Tes Berhasil Aktif!"
+                : `Order Kuota Tes (+${QUOTA_PACKAGE_AMOUNT}x)`}
             </h3>
           </div>
         </div>
 
         <div className="mt-5 rounded-2xl border border-line bg-paper p-4">
+          {orderRecord?.order_code && (
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="text-slate2">Kode Order</span>
+              <span className="font-mono font-bold text-navy">
+                {orderRecord.order_code}
+              </span>
+            </div>
+          )}
           <div className="flex items-center justify-between text-sm">
             <span className="text-slate2">Paket Tambahan Kuota</span>
             <span className="font-bold text-navy">+{QUOTA_PACKAGE_AMOUNT}x Tes</span>
@@ -173,7 +270,21 @@ export default function QuotaQrisModal({
         </div>
 
         <div className="mt-5 flex flex-col items-center rounded-2xl border border-line bg-paper p-5 text-center">
-          {loading ? (
+          {isConfirmedByAdmin ? (
+            <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 px-2">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-lime text-navy">
+                <CheckCircle2 size={28} />
+              </span>
+              <p className="font-display text-lg font-bold text-navy">
+                Pembayaran Berhasil Diverifikasi!
+              </p>
+              <p className="text-xs leading-relaxed text-slate2">
+                Admin Keuangan telah mengonfirmasi pembayaranmu. Kuota tes{" "}
+                <strong className="text-navy">+{QUOTA_PACKAGE_AMOUNT}x</strong> sudah
+                otomatis ditambahkan ke akunmu.
+              </p>
+            </div>
+          ) : loading ? (
             <div className="flex h-[220px] flex-col items-center justify-center gap-2 text-xs text-slate2">
               <Loader2 size={24} className="animate-spin text-navy" />
               Membuat kode QRIS otomatis...
@@ -223,34 +334,46 @@ export default function QuotaQrisModal({
         )}
 
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex flex-1 items-center justify-center rounded-full border border-line bg-white px-4 py-3 text-xs font-bold text-navy hover:bg-paper"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={!canConfirm || submitting}
-            data-testid="qris-confirm-btn"
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-navy px-4 py-3 text-xs font-bold text-lime transition-colors hover:bg-navy/90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {submitting ? (
-              <>
-                <Loader2 size={14} className="animate-spin" /> Memproses...
-              </>
-            ) : unlockRemainingSeconds > 0 && !isExpired ? (
-              <>
-                <Clock size={14} /> Saya Sudah Bayar ({formatTimer(unlockRemainingSeconds)})
-              </>
-            ) : (
-              <>
-                <CheckCircle2 size={14} /> Saya Sudah Bayar
-              </>
-            )}
-          </button>
+          {isConfirmedByAdmin ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex flex-1 items-center justify-center rounded-full bg-navy px-4 py-3 text-xs font-bold text-lime hover:bg-navy/90"
+            >
+              Selesai &amp; Mulai Tes
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex flex-1 items-center justify-center rounded-full border border-line bg-white px-4 py-3 text-xs font-bold text-navy hover:bg-paper"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirm}
+                disabled={!canConfirm || submitting}
+                data-testid="qris-confirm-btn"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-navy px-4 py-3 text-xs font-bold text-lime transition-colors hover:bg-navy/90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" /> Memproses...
+                  </>
+                ) : unlockRemainingSeconds > 0 && !isExpired ? (
+                  <>
+                    <Clock size={14} /> Saya Sudah Bayar ({formatTimer(unlockRemainingSeconds)})
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 size={14} /> Saya Sudah Bayar
+                  </>
+                )}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
