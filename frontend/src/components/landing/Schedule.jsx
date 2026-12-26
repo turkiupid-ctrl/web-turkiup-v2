@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import { Reveal, Eyebrow } from "./Reveal";
 import { Squiggle } from "./Learn";
-import { SCHEDULE, SITE, WA_URL } from "../../data/content";
+import { WA_URL } from "../../data/content";
+import { supabase } from "../../lib/supabaseClient";
 
 const DAY = 86400000;
 const fmt = (d) =>
@@ -105,12 +106,25 @@ const Row = ({ s, st, i }) => {
 
 export default function Schedule() {
   const [filter, setFilter] = useState("all");
+  const [schedules, setSchedules] = useState([]);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    supabase.from("schedules").select("id, start_date, end_date, universities(title, name, city, type, slug, website)").order("start_date", { ascending: true, nullsFirst: false }).then(({ data }) => {
+      setSchedules((data || []).map((item) => {
+        const university = item.universities || {};
+        const name = university.title || university.name || "Universitas";
+        return { uni: name, city: `${university.city || ""} · ${university.type || ""}`, initials: name.split(/\\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), open: item.start_date, close: item.end_date, href: university.website || `/universitas/${university.slug || ""}` };
+      }));
+    });
+  }, []);
+
   const rows = useMemo(() => {
     const now = Date.now();
-    return SCHEDULE.map((s) => ({ s, st: getStatus(s, now) })).sort(
+    return schedules.map((s) => ({ s, st: getStatus(s, now) })).sort(
       (a, b) => STATUS[a.st.key].rank - STATUS[b.st.key].rank,
     );
-  }, []);
+  }, [schedules]);
   const shown = (filter === "all" ? rows : rows.filter((r) => r.st.key === filter)).slice(0, 5);
   const count = (k) => rows.filter((r) => r.st.key === k).length;
 
