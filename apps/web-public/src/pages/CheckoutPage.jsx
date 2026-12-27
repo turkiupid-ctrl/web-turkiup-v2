@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { PACKAGES } from "../data/content";
 import { supabase } from "../lib/supabaseClient";
+import { useSeo } from "../lib/seo";
 
 const ADMIN_WA = "6281222990164";
 
@@ -95,6 +96,11 @@ const BANK_ACCOUNTS = [
 ];
 
 export default function CheckoutPage() {
+  useSeo({
+    title: "Checkout Layanan | TurkiUp",
+    description: "Halaman checkout layanan TurkiUp.",
+    noindex: true,
+  });
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedServiceId = searchParams.get("service") || "";
 

@@ -57,7 +57,7 @@ async function fetchNewsFromSupabase(slug) {
 module.exports = async (req, res) => {
   const slug = Array.isArray(req.query?.slug) ? req.query.slug[0] : req.query?.slug || "";
   const proto = req.headers["x-forwarded-proto"] || "https";
-  const host = req.headers["x-forwarded-host"] || req.headers.host || "turkiup.id";
+  const host = req.headers["x-forwarded-host"] || req.headers.host || "www.turkiup.my.id";
   const origin = `${proto}://${host}`;
   const pageUrl = `${origin}/berita/${encodeURIComponent(slug)}`;
 

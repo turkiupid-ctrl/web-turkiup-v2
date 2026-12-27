@@ -20,8 +20,14 @@ import { Eyebrow, Reveal } from "../components/landing/Reveal";
 import { Squiggle } from "../components/landing/Learn";
 import { WA_URL } from "../data/content";
 import { supabase } from "../lib/supabaseClient";
+import { useSeo } from "../lib/seo";
 
 export default function LoginPage() {
+  useSeo({
+    title: "Masuk Akun Siswa | TurkiUp",
+    description: "Masuk ke akun siswa TurkiUp.",
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

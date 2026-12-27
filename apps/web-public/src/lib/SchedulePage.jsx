@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, BellRing, CalendarDays, Check, FileText, Search } from "lucide-react";
 import { WA_URL } from "../data/content";
 import { supabase } from "./supabaseClient";
+import { buildBreadcrumbSchema, SITE_URL, useSeo } from "./seo";
 
 const DAY = 86400000;
 const STATUS = {
@@ -21,6 +22,25 @@ const getStatus = (schedule, now) => {
 };
 
 export default function SchedulePage() {
+  useSeo({
+    title: "Jadwal Pendaftaran Universitas di Turki | TurkiUp",
+    description:
+      "Pantau kalender jadwal pendaftaran kampus di Turki, tanggal buka, deadline pendaftaran, pengumuman hasil, dan dokumen yang dibutuhkan.",
+    canonicalPath: "/jadwal",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Jadwal Pendaftaran Kampus di Turki",
+        url: `${SITE_URL}/jadwal`,
+        inLanguage: "id",
+      },
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Jadwal", path: "/jadwal" },
+      ]),
+    ],
+  });
   const [query, setQuery] = useState("");
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);

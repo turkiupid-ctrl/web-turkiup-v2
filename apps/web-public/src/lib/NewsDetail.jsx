@@ -16,6 +16,7 @@ import { NewsCard } from "../components/news/NewsCard";
 import { NEWS, formatDate, readTime, mergeNews } from "../data/news";
 import { WA_URL } from "../data/content";
 import { supabase } from "./supabaseClient";
+import { buildBreadcrumbSchema, buildOrganizationSchema, toAbsoluteUrl, useSeo } from "./seo";
 
 const Share = ({ title }) => {
   const [copied, setCopied] = useState(false);
@@ -123,9 +124,42 @@ export default function NewsDetail() {
   }, [slug]);
 
   const a = allNews.find((n) => n.slug === slug);
-  useEffect(() => {
-    if (a) document.title = `${a.title} | TurkiUp`;
-  }, [a]);
+  useSeo({
+    title: a ? `${a.title} | TurkiUp` : !loading ? "Artikel Tidak Ditemukan | TurkiUp" : "Memuat Artikel | TurkiUp",
+    description: a?.excerpt || "Informasi dan pengumuman terbaru seputar kuliah di Turki dari TurkiUp.",
+    canonicalPath: a ? `/berita/${a.slug}` : `/berita/${slug || ""}`,
+    ogType: a ? "article" : "website",
+    ogImage: a?.img,
+    noindex: !loading && !a,
+    structuredData: a
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "NewsArticle",
+            headline: a.title,
+            description: a.excerpt,
+            image: [toAbsoluteUrl(a.img)],
+            datePublished: a.date || undefined,
+            dateModified: a.updated_at || a.date || undefined,
+            author: {
+              "@type": "Organization",
+              name: a.author || "Tim TurkiUp",
+            },
+            publisher: buildOrganizationSchema(),
+            mainEntityOfPage: {
+              "@type": "WebPage",
+              "@id": toAbsoluteUrl(`/berita/${a.slug}`),
+            },
+            inLanguage: "id",
+          },
+          buildBreadcrumbSchema([
+            { name: "Beranda", path: "/" },
+            { name: "Berita", path: "/berita" },
+            { name: a.title, path: `/berita/${a.slug}` },
+          ]),
+        ]
+      : null,
+  });
   if (loading && !a) {
     return (
       <main className="grid min-h-[70vh] place-items-center bg-paper px-5 pt-[110px] text-sm text-slate2">

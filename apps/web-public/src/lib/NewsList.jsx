@@ -5,13 +5,30 @@ import { Squiggle } from "../components/landing/Learn";
 import { NewsCard } from "../components/news/NewsCard";
 import { NEWS, CATEGORIES, mergeNews } from "../data/news";
 import { supabase } from "./supabaseClient";
+import { buildBreadcrumbSchema, SITE_URL, useSeo } from "./seo";
 
 export default function NewsList() {
   const [cat, setCat] = useState("Semua");
   const [allNews, setAllNews] = useState(NEWS);
-  useEffect(() => {
-    document.title = "Berita & Informasi | TurkiUp";
-  }, []);
+  useSeo({
+    title: "Berita & Informasi Kuliah di Turki | TurkiUp",
+    description:
+      "Informasi dan pengumuman terbaru seputar kuliah di Turki: beasiswa Türkiye Bursları, pendaftaran kampus, asrama, dan tips untuk mahasiswa Indonesia.",
+    canonicalPath: "/berita",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Berita & Informasi Kuliah di Turki",
+        url: `${SITE_URL}/berita`,
+        inLanguage: "id",
+      },
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Berita", path: "/berita" },
+      ]),
+    ],
+  });
   useEffect(() => {
     if (!supabase) return;
     let active = true;

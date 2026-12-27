@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { BookOpen, Search } from "lucide-react";
+import { buildBreadcrumbSchema, SITE_URL, useSeo } from "./seo";
 
 const MAJORS = [
   { name: "Computer Engineering", faculty: "Faculty of Engineering", university: "METU", cost: "₺75.000 / tahun", costYear: "2026–2027", level: "Sarjana", language: "Inggris", description: "Bangun fondasi teknologi, pemrograman, dan sistem digital untuk karier global." },
@@ -13,6 +14,25 @@ const MAJORS = [
 ];
 
 export default function Majors() {
+  useSeo({
+    title: "Daftar Jurusan Kuliah di Turki & Estimasi Biaya | TurkiUp",
+    description:
+      "Temukan pilihan jurusan kuliah di universitas Turki berdasarkan fakultas, jenjang, bahasa pengantar, dan estimasi biaya kuliah per tahun akademik.",
+    canonicalPath: "/jurusan",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Daftar Jurusan Kuliah di Turki",
+        url: `${SITE_URL}/jurusan`,
+        inLanguage: "id",
+      },
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Jurusan", path: "/jurusan" },
+      ]),
+    ],
+  });
   const [query, setQuery] = useState("");
   const level = "Semua";
   const filteredMajors = useMemo(() => MAJORS.filter((major) => {
