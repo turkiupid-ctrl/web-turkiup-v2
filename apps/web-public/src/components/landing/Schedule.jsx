@@ -67,8 +67,8 @@ const Row = ({ s, st, i }) => {
       data-testid={`schedule-row-${i}`}
       className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-2xl border border-line bg-white p-4 transition-shadow duration-300 hover:shadow-[0_20px_40px_-28px_rgba(11,13,26,0.45)] sm:grid-cols-[auto_1.4fr_1fr_auto_auto] sm:px-5"
     >
-      <span className="grid h-11 w-11 place-items-center rounded-xl bg-navy font-display text-sm font-bold text-lime">
-        {s.initials}
+      <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-white p-1.5">
+        {s.logo ? <img src={s.logo} alt={`Logo ${s.uni}`} className="h-full w-full object-contain" /> : <span className="font-display text-sm font-bold text-navy">{s.initials}</span>}
       </span>
       <div className="min-w-0">
         <p className="line-clamp-2 font-display text-[15px] leading-snug sm:truncate font-semibold text-navy">
@@ -110,11 +110,11 @@ export default function Schedule() {
 
   useEffect(() => {
     if (!supabase) return undefined;
-    supabase.from("schedules").select("id, start_date, end_date, universities(title, name, city, type, slug, website)").order("start_date", { ascending: true, nullsFirst: false }).then(({ data }) => {
+    supabase.from("schedules").select("id, start_date, end_date, universities(title, name, city, type, slug, website, logo_url)").order("start_date", { ascending: true, nullsFirst: false }).then(({ data }) => {
       setSchedules((data || []).map((item) => {
         const university = item.universities || {};
         const name = university.title || university.name || "Universitas";
-        return { uni: name, city: `${university.city || ""} · ${university.type || ""}`, initials: name.split(/\\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), open: item.start_date, close: item.end_date, href: university.website || `/universitas/${university.slug || ""}` };
+        return { uni: name, city: `${university.city || ""} · ${university.type || ""}`, initials: name.split(/\\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), logo: university.logo_url || "", open: item.start_date, close: item.end_date, href: university.website || `/universitas/${university.slug || ""}` };
       }));
     });
   }, []);
