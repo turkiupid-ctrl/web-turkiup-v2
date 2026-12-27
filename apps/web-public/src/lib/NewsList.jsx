@@ -3,15 +3,36 @@ import { motion } from "framer-motion";
 import { Reveal, Eyebrow, EASE } from "../components/landing/Reveal";
 import { Squiggle } from "../components/landing/Learn";
 import { NewsCard } from "../components/news/NewsCard";
-import { NEWS, CATEGORIES } from "../data/news";
+import { NEWS, CATEGORIES, mergeNews } from "../data/news";
+import { supabase } from "./supabaseClient";
 
 export default function NewsList() {
   const [cat, setCat] = useState("Semua");
+  const [allNews, setAllNews] = useState(NEWS);
   useEffect(() => {
     document.title = "Berita & Informasi | TurkiUp";
   }, []);
-  const items = [...NEWS]
-    .sort((a, b) => b.date.localeCompare(a.date))
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    supabase
+      .from("news")
+      .select("*")
+      .eq("status", "Terbit")
+      .order("date", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active || error || !data) return;
+        setAllNews(mergeNews(data));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const categories = Array.from(
+    new Set([...CATEGORIES, ...allNews.map((a) => a.category).filter(Boolean)]),
+  );
+  const items = [...allNews]
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
     .filter((a) => cat === "Semua" || a.category === cat);
   const [first, ...rest] = items;
 
@@ -49,7 +70,7 @@ export default function NewsList() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2" data-testid="news-filters">
-            {CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <button
                 key={c}
                 onClick={() => setCat(c)}

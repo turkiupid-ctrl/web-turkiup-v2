@@ -13,8 +13,9 @@ import {
 import { EASE } from "../components/landing/Reveal";
 import { ArticleBody } from "../components/news/ArticleBody";
 import { NewsCard } from "../components/news/NewsCard";
-import { NEWS, formatDate, readTime } from "../data/news";
+import { NEWS, formatDate, readTime, mergeNews } from "../data/news";
 import { WA_URL } from "../data/content";
+import { supabase } from "./supabaseClient";
 
 const Share = ({ title }) => {
   const [copied, setCopied] = useState(false);
@@ -95,14 +96,45 @@ const NotFound = () => (
 
 export default function NewsDetail() {
   const { slug } = useParams();
-  const a = NEWS.find((n) => n.slug === slug);
+  const [allNews, setAllNews] = useState(NEWS);
+  const [loading, setLoading] = useState(() => Boolean(supabase) && !NEWS.some((n) => n.slug === slug));
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+
+  useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    supabase
+      .from("news")
+      .select("*")
+      .eq("status", "Terbit")
+      .order("date", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (!error && data) setAllNews(mergeNews(data));
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  const a = allNews.find((n) => n.slug === slug);
   useEffect(() => {
     if (a) document.title = `${a.title} | TurkiUp`;
   }, [a]);
+  if (loading && !a) {
+    return (
+      <main className="grid min-h-[70vh] place-items-center bg-paper px-5 pt-[110px] text-sm text-slate2">
+        Memuat artikel...
+      </main>
+    );
+  }
   if (!a) return <NotFound />;
-  const related = NEWS.filter((n) => n.slug !== a.slug).slice(0, 3);
+  const related = allNews.filter((n) => n.slug !== a.slug).slice(0, 3);
 
   return (
     <main
@@ -151,7 +183,7 @@ export default function NewsDetail() {
             </span>
           </h1>
           <p className="mt-5 flex flex-wrap items-center justify-center gap-3 font-body text-sm text-slate2">
-            <span>Tim TurkiUp</span>
+            <span>{a.author || "Tim TurkiUp"}</span>
             <span className="h-1 w-1 rounded-full bg-orange" />
             <span data-testid="article-date">{formatDate(a.date)}</span>
             <span className="h-1 w-1 rounded-full bg-orange" />

@@ -1,15 +1,34 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BellRing, ChevronRight } from "lucide-react";
 import { Reveal, Eyebrow } from "./Reveal";
 import { Squiggle } from "./Learn";
 import { NewsCard } from "../news/NewsCard";
-import { NEWS } from "../../data/news";
+import { NEWS, mergeNews } from "../../data/news";
+import { supabase } from "../../lib/supabaseClient";
 
 const CIRCLE_URL = "https://chat.whatsapp.com/Fia4WiCjNVBL295siirlHs";
 
 export default function LatestNews() {
-  const latest = [...NEWS]
-    .sort((a, b) => b.date.localeCompare(a.date))
+  const [allNews, setAllNews] = useState(NEWS);
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    supabase
+      .from("news")
+      .select("*")
+      .eq("status", "Terbit")
+      .order("date", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active || error || !data) return;
+        setAllNews(mergeNews(data));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const latest = [...allNews]
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
     .slice(0, 3);
   if (latest.length === 0) return null;
   return (

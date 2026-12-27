@@ -38,6 +38,15 @@ const LinkList = ({ items }) => (
   </div>
 );
 
+const getYouTubeEmbedUrl = (url = "") => {
+  const trimmed = String(url).trim();
+  if (!trimmed) return "";
+  const match = trimmed.match(
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+  );
+  return match ? `https://www.youtube.com/embed/${match[1]}` : "";
+};
+
 const BLOCKS = {
   lead: (b) => (
     <p className="mb-6 font-body text-lg leading-relaxed text-navy sm:text-xl">
@@ -58,7 +67,7 @@ const BLOCKS = {
     <ol className="my-6 space-y-3">
       {b.items.map((t, i) => (
         <li
-          key={t}
+          key={`${t}-${i}`}
           className="flex gap-4 font-body text-base leading-relaxed text-slate2 sm:text-[17px]"
         >
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-navy font-display text-sm font-bold text-lime">
@@ -70,6 +79,21 @@ const BLOCKS = {
         </li>
       ))}
     </ol>
+  ),
+  ul: (b) => (
+    <ul className="my-6 space-y-3">
+      {b.items.map((t, i) => (
+        <li
+          key={`${t}-${i}`}
+          className="flex gap-3.5 font-body text-base leading-relaxed text-slate2 sm:text-[17px]"
+        >
+          <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-orange" />
+          <span>
+            <Inline text={t} />
+          </span>
+        </li>
+      ))}
+    </ul>
   ),
   links: (b) => <LinkList items={b.items} />,
   note: (b) => (
@@ -99,6 +123,57 @@ const BLOCKS = {
       ))}
     </div>
   ),
+  image: (b) =>
+    b.src ? (
+      <figure className="my-8">
+        <div className="overflow-hidden rounded-[24px] border border-line bg-navy">
+          <img
+            src={b.src}
+            alt={b.alt || b.caption || "Gambar berita"}
+            loading="lazy"
+            className="h-auto w-full object-cover"
+          />
+        </div>
+        {b.caption && (
+          <figcaption className="mt-2.5 text-center font-body text-xs text-slate2">
+            <Inline text={b.caption} />
+          </figcaption>
+        )}
+      </figure>
+    ) : null,
+  video: (b) => {
+    if (!b.src) return null;
+    const ytEmbed = getYouTubeEmbedUrl(b.src);
+    return (
+      <figure className="my-8">
+        <div className="aspect-video overflow-hidden rounded-[24px] border border-line bg-navy">
+          {ytEmbed ? (
+            <iframe
+              src={ytEmbed}
+              title={b.caption || "Video YouTube"}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              loading="lazy"
+              className="h-full w-full border-0"
+            />
+          ) : (
+            <video
+              src={b.src}
+              controls
+              playsInline
+              preload="metadata"
+              className="h-full w-full"
+            />
+          )}
+        </div>
+        {b.caption && (
+          <figcaption className="mt-2.5 text-center font-body text-xs text-slate2">
+            <Inline text={b.caption} />
+          </figcaption>
+        )}
+      </figure>
+    );
+  },
 };
 
 export const ArticleBody = ({ blocks }) => (

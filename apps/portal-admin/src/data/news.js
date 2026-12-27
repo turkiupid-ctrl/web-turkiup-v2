@@ -163,7 +163,7 @@ export const formatDate = (d) =>
   });
 
 export const readTime = (a) => {
-  const words = a.body
+  const words = (a?.body || [])
     .map(
       (b) =>
         b.text ||
@@ -174,6 +174,23 @@ export const readTime = (a) => {
           .join(" "),
     )
     .join(" ")
-    .split(/\s+/).length;
+    .split(/\s+/)
+    .filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
+};
+
+export const mergeNews = (dbRows = []) => {
+  const bySlug = new Map();
+  NEWS.forEach((item) => bySlug.set(item.slug, item));
+  (dbRows || []).forEach((row) => {
+    if (row?.slug) {
+      bySlug.set(row.slug, {
+        ...row,
+        body: Array.isArray(row.body) ? row.body : [],
+      });
+    }
+  });
+  return Array.from(bySlug.values()).sort((a, b) =>
+    String(b.date || "").localeCompare(String(a.date || "")),
+  );
 };
