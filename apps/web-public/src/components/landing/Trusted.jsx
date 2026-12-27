@@ -35,6 +35,10 @@ export default function Trusted() {
               <img
                 src={b.src}
                 alt={b.name}
+                width={144}
+                height={56}
+                loading="lazy"
+                decoding="async"
                 className="h-12 w-28 object-contain sm:h-14 sm:w-36"
               />
             </span>

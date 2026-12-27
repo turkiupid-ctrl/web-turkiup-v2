@@ -142,8 +142,9 @@ export default function Navbar() {
         <button
           data-testid="mobile-menu-toggle"
           onClick={() => setOpen(!open)}
-          className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white lg:hidden"
-          aria-label="Menu"
+          className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white lg:hidden"
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+          aria-expanded={open}
         >
           {open ? <X size={18} /> : <Menu size={18} />}
         </button>

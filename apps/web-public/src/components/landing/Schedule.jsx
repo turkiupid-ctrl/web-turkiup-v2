@@ -68,7 +68,7 @@ const Row = ({ s, st, i }) => {
       className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-2xl border border-line bg-white p-4 transition-shadow duration-300 hover:shadow-[0_20px_40px_-28px_rgba(11,13,26,0.45)] sm:grid-cols-[auto_1.4fr_1fr_auto_auto] sm:px-5"
     >
       <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-white p-1.5">
-        {s.logo ? <img src={s.logo} alt={`Logo ${s.uni}`} className="h-full w-full object-contain" /> : <span className="font-display text-sm font-bold text-navy">{s.initials}</span>}
+        {s.logo ? <img src={s.logo} alt={`Logo ${s.uni}`} width={40} height={40} loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <span className="font-display text-sm font-bold text-navy">{s.initials}</span>}
       </span>
       <div className="min-w-0">
         <p className="line-clamp-2 font-display text-[15px] leading-snug sm:truncate font-semibold text-navy">

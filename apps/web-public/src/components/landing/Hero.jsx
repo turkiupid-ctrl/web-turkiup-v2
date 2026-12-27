@@ -2,8 +2,8 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import HeroVisual from "./HeroVisual";
 import { CtaButton } from "./Navbar";
-import { Stars, Confetti, EASE } from "./Reveal";
-import { AVATARS, SITE } from "../../data/content";
+import { Stars, Confetti } from "./Reveal";
+import { AVATARS } from "../../data/content";
 
 const LINES = ["Temukan kampus", "dan jurusan", "kuliah di Turki."];
 
@@ -29,15 +29,8 @@ const Smile = () => (
   </motion.svg>
 );
 
-const Fade = ({ children, delay, className = "" }) => (
-  <motion.div
-    className={className}
-    initial={{ opacity: 0, y: 24 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.9, delay, ease: EASE }}
-  >
-    {children}
-  </motion.div>
+const Fade = ({ children, className = "" }) => (
+  <div className={className}>{children}</div>
 );
 
 export default function Hero() {
@@ -69,20 +62,9 @@ export default function Hero() {
             data-testid="hero-title"
           >
             {LINES.map((l, i) => (
-              <span key={l} className="block overflow-hidden pb-1">
-                <motion.span
-                  className="block"
-                  initial={{ y: "110%" }}
-                  animate={{ y: 0 }}
-                  transition={{
-                    duration: 1,
-                    delay: 0.2 + i * 0.12,
-                    ease: EASE,
-                  }}
-                >
-                  {l}
-                  {i === 2 && <Smile />}
-                </motion.span>
+              <span key={l} className="block pb-1">
+                {l}
+                {i === 2 && <Smile />}
               </span>
             ))}
           </h1>
@@ -119,6 +101,10 @@ export default function Hero() {
                   key={a}
                   src={a}
                   alt={`Pengguna TurkiUp ${i + 1}`}
+                  width={36}
+                  height={36}
+                  loading="lazy"
+                  decoding="async"
                   className="h-9 w-9 rounded-full border-2 border-paper object-cover"
                 />
               ))}

@@ -71,9 +71,6 @@ export default function HeroVisual() {
       >
         <motion.div
           style={{ y: blobY }}
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 1.2, ease: EASE }}
           className="absolute left-[6%] top-[8%] aspect-square w-[88%] rounded-full bg-navy"
         >
           <div className="absolute inset-[9%] rounded-full border border-dashed border-lime/40 animate-[spin_40s_linear_infinite]" />
@@ -81,11 +78,12 @@ export default function HeroVisual() {
         </motion.div>
         <motion.img
           style={{ y: imgY }}
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, delay: 0.3, ease: EASE }}
           src="/images/hero_student.webp"
           alt="Calon mahasiswi Indonesia dengan laptop dan paspor"
+          width={440}
+          height={600}
+          fetchPriority="high"
+          decoding="sync"
           data-testid="hero-image"
           className="absolute inset-x-0 bottom-0 z-10 mx-auto h-[100%] w-auto max-w-none object-contain object-bottom drop-shadow-[0_30px_40px_rgba(11,13,26,0.25)]"
         />

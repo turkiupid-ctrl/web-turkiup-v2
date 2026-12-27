@@ -15,6 +15,7 @@ export const NewsCard = ({ a, featured = false }) => (
         src={a.img}
         alt={a.title}
         loading="lazy"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1.2s] ease-out group-hover:scale-105"
       />
       <span className="absolute left-4 top-4 rounded-full bg-lime px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.12em] text-navy">

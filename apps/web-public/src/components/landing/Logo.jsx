@@ -4,6 +4,8 @@ export const LogoMark = ({ className = "h-auto w-[150px]" }) => (
   <img
     src="/logo.svg"
     alt="TurkiUp - Teman Kuliah Turki"
+    width={150}
+    height={35}
     className={className}
   />
 );

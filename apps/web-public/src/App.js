@@ -1,34 +1,39 @@
-import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import Lenis from "lenis";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation, useParams } from "react-router-dom";
 import "lenis/dist/lenis.css";
 import "@/App.css";
 import Navbar from "./components/landing/Navbar";
 import Hero from "./components/landing/Hero";
 import Trusted from "./components/landing/Trusted";
 import Learn from "./components/landing/Learn";
-import Work from "./components/landing/Work";
-import Schedule from "./components/landing/Schedule";
-import Pricing from "./components/landing/Pricing";
-import Clients from "./components/landing/Clients";
-import Testimonials from "./components/landing/Testimonials";
-import Instructor from "./components/landing/Instructor";
 import Footer from "./components/landing/Footer";
-import LatestNews from "./components/landing/LatestNews";
-import TurkeyMap from "./components/landing/TurkeyMap";
 import FloatingCta from "./components/landing/FloatingCta";
-import NewsList from "./lib/NewsList";
-import NewsDetail from "./lib/NewsDetail";
-import Register from "./lib/Register";
-import Services from "./lib/Services";
-import Majors from "./lib/Majors";
-import SchedulePage from "./lib/SchedulePage";
-import { UniversityList, UniversityDetail } from "./lib/Universities";
-import LoginPage from "./pages/LoginPage";
-import CheckoutPage from "./pages/CheckoutPage";
 import { supabase } from "./lib/supabaseClient";
 import { buildOrganizationSchema, buildWebsiteSchema, useSeo } from "./lib/seo";
-import { useParams } from "react-router-dom";
+
+const Work = lazy(() => import("./components/landing/Work"));
+const Schedule = lazy(() => import("./components/landing/Schedule"));
+const Pricing = lazy(() => import("./components/landing/Pricing"));
+const Clients = lazy(() => import("./components/landing/Clients"));
+const Testimonials = lazy(() => import("./components/landing/Testimonials"));
+const LatestNews = lazy(() => import("./components/landing/LatestNews"));
+const TurkeyMap = lazy(() => import("./components/landing/TurkeyMap"));
+const Instructor = lazy(() => import("./components/landing/Instructor"));
+
+const NewsList = lazy(() => import("./lib/NewsList"));
+const NewsDetail = lazy(() => import("./lib/NewsDetail"));
+const Register = lazy(() => import("./lib/Register"));
+const Services = lazy(() => import("./lib/Services"));
+const Majors = lazy(() => import("./lib/Majors"));
+const SchedulePage = lazy(() => import("./lib/SchedulePage"));
+const UniversityList = lazy(() =>
+  import("./lib/Universities").then((m) => ({ default: m.UniversityList })),
+);
+const UniversityDetail = lazy(() =>
+  import("./lib/Universities").then((m) => ({ default: m.UniversityDetail })),
+);
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 
 let lenis;
 
@@ -88,21 +93,75 @@ const Home = () => {
     canonicalPath: "/",
     structuredData: [buildOrganizationSchema(), buildWebsiteSchema()],
   });
-  return <main><Hero /><Trusted /><Learn /><Work /><Schedule /><Pricing /><Clients /><Testimonials /><LatestNews /><TurkeyMap /><Instructor /></main>;
+  return (
+    <main>
+      <Hero />
+      <Trusted />
+      <Learn />
+      <Suspense fallback={null}>
+        <Work />
+        <Schedule />
+        <Pricing />
+        <Clients />
+        <Testimonials />
+        <LatestNews />
+        <TurkeyMap />
+        <Instructor />
+      </Suspense>
+    </main>
+  );
 };
 
 function AppShell() {
   const { pathname } = useLocation();
-  return <div className="grain overflow-x-clip bg-paper"><Navbar /><Routes><Route path="/" element={<Home />} /><Route path="/berita" element={<NewsList />} /><Route path="/berita/:slug" element={<NewsDetail />} /><Route path="/register" element={<Register />} /><Route path="/login" element={<LoginPage />} /><Route path="/layanan" element={<Services />} /><Route path="/checkout" element={<CheckoutPage />} /><Route path="/jurusan" element={<Majors />} /><Route path="/jadwal" element={<SchedulePage />} /><Route path="/universitas" element={<UniversityList />} /><Route path="/universitas/:slug" element={<UniversityDetail />} /><Route path="/invoice/:invoiceId" element={<InvoiceVerificationPage />} /><Route path="*" element={<NotFoundPage />} /></Routes><Footer /><FloatingCta /></div>;
+  return (
+    <div className="grain overflow-x-clip bg-paper">
+      <Navbar />
+      <Suspense fallback={<main className="min-h-screen bg-paper" />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/berita" element={<NewsList />} />
+          <Route path="/berita/:slug" element={<NewsDetail />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/layanan" element={<Services />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/jurusan" element={<Majors />} />
+          <Route path="/jadwal" element={<SchedulePage />} />
+          <Route path="/universitas" element={<UniversityList />} />
+          <Route path="/universitas/:slug" element={<UniversityDetail />} />
+          <Route path="/invoice/:invoiceId" element={<InvoiceVerificationPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+      <Footer />
+      <FloatingCta />
+    </div>
+  );
 }
 
 function App() {
   useEffect(() => {
-    lenis = new Lenis({ duration: 1.2, anchors: { offset: -72 } });
+    if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) {
+      return undefined;
+    }
     let id;
-    const raf = (time) => { lenis.raf(time); id = requestAnimationFrame(raf); };
-    id = requestAnimationFrame(raf);
-    return () => { cancelAnimationFrame(id); lenis.destroy(); };
+    let cancelled = false;
+    import("lenis").then(({ default: Lenis }) => {
+      if (cancelled) return;
+      lenis = new Lenis({ duration: 1.2, anchors: { offset: -72 } });
+      const raf = (time) => {
+        lenis.raf(time);
+        id = requestAnimationFrame(raf);
+      };
+      id = requestAnimationFrame(raf);
+    });
+    return () => {
+      cancelled = true;
+      if (id) cancelAnimationFrame(id);
+      lenis?.destroy();
+      lenis = undefined;
+    };
   }, []);
   return <BrowserRouter><ScrollManager /><AppShell /></BrowserRouter>;
 }

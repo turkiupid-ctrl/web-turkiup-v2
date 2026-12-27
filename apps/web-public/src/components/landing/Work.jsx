@@ -17,6 +17,7 @@ const WorkCard = ({ w, i }) => (
         src={w.img}
         alt={w.title}
         loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out [clip-path:inset(0_0_0_0_round_0)] group-hover:scale-110"
       />
       <span className="absolute inset-0 bg-gradient-to-t from-navy/40 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />

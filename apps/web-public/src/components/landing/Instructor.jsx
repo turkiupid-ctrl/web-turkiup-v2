@@ -26,12 +26,14 @@ export default function Instructor() {
               style={{ y }}
               src="/images/student.webp"
               alt="Mahasiswi Indonesia merencanakan kuliah di Turki"
+              loading="lazy"
+              decoding="async"
               className="absolute inset-x-0 top-[-8%] h-[116%] w-full object-cover"
               data-testid="instructor-image"
             />
           </div>
           <div className="relative p-7 sm:p-10">
-            <p className="font-body text-sm font-semibold text-orange">
+            <p className="font-body text-sm font-semibold text-[#FF8A5B]">
               Butuh bantuan kuliah?
             </p>
             <h2 className="mt-2 flex items-center gap-3 font-display text-4xl font-bold text-paper sm:text-[44px]">
