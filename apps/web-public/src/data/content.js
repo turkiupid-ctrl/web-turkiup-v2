@@ -15,7 +15,7 @@ export const NAV = [
   },
   { label: "Berita", href: "/berita" },
   { label: "Layanan", href: "/layanan" },
-  { label: "ArahKuliah AI", href: "/tes-minat-bakat" },
+  { label: "ArahKuliah AI", href: "https://arahkuliah.turkiup.id/", external: true },
   { label: "Kontak", href: "#footer" },
 ];
 

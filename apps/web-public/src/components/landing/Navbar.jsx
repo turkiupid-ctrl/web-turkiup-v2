@@ -40,6 +40,20 @@ export const NavItem = ({ n, className, testid, onClick }) => {
         {n.children}
       </a>
     );
+  if (n.external) {
+    return (
+      <a
+        href={n.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClick}
+        className={className}
+        data-testid={testid}
+      >
+        {n.children}
+      </a>
+    );
+  }
   return (
     <Link
       to={isHash ? `/${n.href}` : n.href}
@@ -64,9 +78,11 @@ export default function Navbar() {
     return () => listener.subscription.unsubscribe();
   }, []);
   const isActive = (n) =>
-    n.href.startsWith("/")
-      ? pathname.startsWith(n.href)
-      : pathname === "/" && (hash ? hash === n.href : n.href === "#home");
+    n.external
+      ? false
+      : n.href.startsWith("/")
+        ? pathname.startsWith(n.href)
+        : pathname === "/" && (hash ? hash === n.href : n.href === "#home");
   return (
     <header
       className="fixed inset-x-0 top-0 z-50 border-b border-line/70 bg-paper/80 backdrop-blur-xl"
@@ -167,7 +183,7 @@ export default function Navbar() {
                     className={`py-2 ${n.label === "ArahKuliah AI" ? "font-script text-3xl font-bold text-orange" : "font-display text-2xl font-semibold text-navy"}`}
                     testid={`mobile-link-${n.label.toLowerCase().replace(/[^a-z]/g, "")}`}
                   />
-                  {n.children && (
+                  {n.children && !n.external && (
                     <div className="ml-4 flex flex-col border-l border-line pl-4">
                       {n.children.map((item) => (
                         <NavItem
