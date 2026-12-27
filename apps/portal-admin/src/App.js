@@ -23,9 +23,9 @@ function ProtectedAdmin() {
         if (active) setChecking(false);
         return;
       }
-      const { data: staffProfile } = await supabase.from("staff").select("id").eq("auth_user_id", session.user.id).maybeSingle();
+      const { data: staffProfile } = await supabase.from("staff").select("id, is_active").eq("auth_user_id", session.user.id).maybeSingle();
       if (!active) return;
-      if (!staffProfile) {
+      if (!staffProfile?.is_active) {
         navigate("/admin/login", { replace: true });
         setChecking(false);
         return;

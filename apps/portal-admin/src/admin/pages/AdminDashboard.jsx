@@ -73,6 +73,7 @@ function AdminAuthGate({ onAuthenticated, configError = "" }) {
 export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [adminSession, setAdminSession] = useState(undefined);
+  const [adminAccess, setAdminAccess] = useState("checking");
   const [adminProfile, setAdminProfile] = useState(null);
   const [active, setActive] = useState(() => window.sessionStorage.getItem("admin-active-menu") || "Dashboard");
   const [totalUsers, setTotalUsers] = useState(null);
@@ -94,31 +95,65 @@ export default function AdminDashboard() {
   const [financeOpen, setFinanceOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase) {
+      setAdminAccess("unauthenticated");
+      return undefined;
+    }
     let mounted = true;
+    const verifyAdminSession = async (session) => {
+      if (!session?.user?.id) {
+        if (mounted) {
+          setAdminSession(null);
+          setAdminProfile(null);
+          setAdminAccess("unauthenticated");
+        }
+        return;
+      }
+      try {
+        const { data: profile, error: staffError } = await supabase
+          .from("staff")
+          .select("id, name, role, is_active")
+          .eq("auth_user_id", session.user.id)
+          .maybeSingle();
+        if (!mounted) return;
+        if (staffError || !profile?.is_active) {
+          setAdminSession(null);
+          setAdminProfile(null);
+          setAdminAccess("forbidden");
+          return;
+        }
+        setAdminProfile(profile);
+        setAdminSession(session);
+        setAdminAccess("allowed");
+      } catch (_err) {
+        if (mounted) {
+          setAdminSession(null);
+          setAdminProfile(null);
+          setAdminAccess("forbidden");
+        }
+      }
+    };
     const checkSession = async () => {
       try {
         const { data, error } = await supabase.auth.getSession();
         if (error) throw error;
-        if (mounted) {
-          setAdminSession(data.session);
-          if (data.session?.user?.id) {
-            const { data: profile } = await supabase.from("staff").select("name, role").eq("auth_user_id", data.session.user.id).maybeSingle();
-            if (mounted) setAdminProfile(profile);
-          }
-        }
+        await verifyAdminSession(data.session);
       } catch (sessionError) {
-        if (mounted) setAdminSession(null);
+        if (mounted) {
+          setAdminSession(null);
+          setAdminAccess("unauthenticated");
+        }
       }
     };
     checkSession();
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (mounted) setAdminSession(session);
+      verifyAdminSession(session);
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
-  if (!supabase || adminSession === null) return <Navigate to="/admin/login" replace />;
-  if (adminSession === undefined) return <main className="grid min-h-screen place-items-center bg-paper text-sm text-slate2">Memeriksa sesi admin...</main>;
+  if (!supabase || adminAccess === "unauthenticated") return <Navigate to="/admin/login" replace />;
+  if (adminAccess === "forbidden") return <Navigate to="/admin/login" replace />;
+  if (adminAccess === "checking" || !adminSession) return <main className="grid min-h-screen place-items-center bg-paper text-sm text-slate2">Memeriksa sesi admin...</main>;
   const filteredUniversities = ADMIN_UNIVERSITIES.filter((university) =>
     `${university.name} ${university.city}`.toLowerCase().includes(universitySearch.toLowerCase()) &&
     (universityType === "Semua" || university.type === universityType),
