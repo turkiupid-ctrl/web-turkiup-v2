@@ -37,6 +37,7 @@ const BLOCK_META = {
   quote: { label: "Kutipan (Quote)", hint: "Kutipan besar bergaya tulisan tangan dengan garis lime." },
   image: { label: "Gambar", hint: "Sisipkan gambar di dalam isi berita dengan keterangan opsional." },
   video: { label: "Video / YouTube", hint: "Tempel link YouTube (watch, youtu.be, shorts) atau URL file video (.mp4)." },
+  ad: { label: "Iklan / Banner", hint: "Upload gambar iklan dengan link tujuan (otomatis buka tab baru saat diklik)." },
 };
 
 const createEmptyBlock = (type) => {
@@ -54,6 +55,7 @@ const createEmptyBlock = (type) => {
   }
   if (type === "image") return { type, src: "", alt: "", caption: "" };
   if (type === "video") return { type, src: "", caption: "" };
+  if (type === "ad") return { type, src: "", href: "", alt: "" };
   return { type, text: "" };
 };
 
@@ -317,6 +319,16 @@ const sanitizeBody = (blocks) =>
           caption: (block.caption || "").trim(),
         };
       }
+      if (block.type === "ad") {
+        const src = (block.src || "").trim();
+        if (!src) return null;
+        return {
+          type: "ad",
+          src,
+          href: (block.href || "").trim(),
+          alt: (block.alt || "").trim(),
+        };
+      }
       const text = (block.text || "").trim();
       return text ? { type: block.type, text } : null;
     })
@@ -331,7 +343,10 @@ function ArticlePreviewModal({ article, onClose }) {
       aria-modal="true"
       aria-label="Preview artikel berita"
     >
-      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-paper text-navy shadow-2xl">
+      <div
+        data-lenis-prevent
+        className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-paper text-navy shadow-2xl"
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white/95 px-6 py-4 backdrop-blur">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-orange">
@@ -948,7 +963,10 @@ export default function NewsPage() {
             </div>
 
             {modalTab === "preview" && (
-              <div className="flex-1 overflow-y-auto bg-paper px-5 py-8 sm:px-10">
+              <div
+                data-lenis-prevent
+                className="flex-1 overflow-y-auto bg-paper px-5 py-8 sm:px-10"
+              >
                 <header className="mx-auto max-w-[820px] text-center">
                   <span className="inline-block rounded-full bg-lime px-3 py-1 font-body text-[11px] font-bold uppercase tracking-[0.12em] text-navy">
                     {form.category || "Beasiswa"}
@@ -980,6 +998,7 @@ export default function NewsPage() {
             )}
             <form
               id="news-editor-form"
+              data-lenis-prevent
               onSubmit={saveArticle}
               className={`flex-1 space-y-6 overflow-y-auto p-6 ${modalTab === "preview" ? "hidden" : ""}`}
             >
@@ -1530,6 +1549,63 @@ export default function NewsPage() {
                                 placeholder="Keterangan / caption di bawah video (opsional)"
                                 className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs outline-none focus:border-navy"
                               />
+                            </div>
+                          )}
+
+                          {block.type === "ad" && (
+                            <div className="space-y-3">
+                              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                <input
+                                  value={block.src || ""}
+                                  onChange={(e) =>
+                                    updateBlock(index, (b) => ({ ...b, src: e.target.value }))
+                                  }
+                                  placeholder="URL gambar iklan atau upload gambar..."
+                                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-navy"
+                                />
+                                <label className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-navy px-3.5 py-2.5 text-[11px] font-bold text-lime hover:opacity-90">
+                                  <ImagePlus size={14} />
+                                  {uploadingTarget === `ad-${index}` ? "Mengunggah..." : "Upload Iklan"}
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={async (e) => {
+                                      const file = e.target.files?.[0];
+                                      e.target.value = "";
+                                      const url = await uploadNewsImage(file, `ad-${index}`);
+                                      if (url) updateBlock(index, (b) => ({ ...b, src: url }));
+                                    }}
+                                  />
+                                </label>
+                              </div>
+                              {block.src && (
+                                <div className="overflow-hidden rounded-xl border border-line bg-white p-2">
+                                  <img
+                                    src={block.src}
+                                    alt={block.alt || "Preview iklan"}
+                                    className="max-h-56 w-full rounded-lg bg-paper object-contain"
+                                  />
+                                </div>
+                              )}
+                              <div className="grid gap-2 sm:grid-cols-2">
+                                <input
+                                  value={block.href || ""}
+                                  onChange={(e) =>
+                                    updateBlock(index, (b) => ({ ...b, href: e.target.value }))
+                                  }
+                                  placeholder="Link tujuan saat iklan diklik (https://...)"
+                                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs outline-none focus:border-navy"
+                                />
+                                <input
+                                  value={block.alt || ""}
+                                  onChange={(e) =>
+                                    updateBlock(index, (b) => ({ ...b, alt: e.target.value }))
+                                  }
+                                  placeholder="Nama / Alt text iklan (opsional)"
+                                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs outline-none focus:border-navy"
+                                />
+                              </div>
                             </div>
                           )}
                         </div>

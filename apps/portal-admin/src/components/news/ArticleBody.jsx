@@ -174,6 +174,35 @@ const BLOCKS = {
       </figure>
     );
   },
+  ad: (b) => {
+    if (!b.src) return null;
+    const img = (
+      <img
+        src={b.src}
+        alt={b.alt || "Iklan"}
+        loading="lazy"
+        className="h-auto w-full object-cover"
+      />
+    );
+    return (
+      <figure className="my-8">
+        {b.href ? (
+          <a
+            href={b.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block overflow-hidden rounded-[24px] border border-line bg-white transition-transform duration-300 hover:-translate-y-0.5"
+          >
+            {img}
+          </a>
+        ) : (
+          <div className="overflow-hidden rounded-[24px] border border-line bg-white">
+            {img}
+          </div>
+        )}
+      </figure>
+    );
+  },
 };
 
 export const ArticleBody = ({ blocks }) => (
