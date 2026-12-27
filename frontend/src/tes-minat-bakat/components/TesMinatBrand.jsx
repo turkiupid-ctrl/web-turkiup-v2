@@ -24,14 +24,14 @@ export function TesMinatBrand({ userName = "" }) {
         <span className="hidden font-body text-[11px] font-medium text-slate2 sm:inline">
           Supported by
         </span>
-        <Link
-          to="/"
+        <a
+          href="https://www.turkiup.id/"
           data-testid="tes-minat-supported-by-turkiup"
           aria-label="Supported by TurkiUp"
           className="inline-flex items-center rounded-lg bg-navy px-1.5 py-1 transition-transform duration-300 hover:-translate-y-0.5 sm:px-2"
         >
           <LogoMark className="h-auto w-[58px] sm:w-[78px]" />
-        </Link>
+        </a>
       </div>
     </div>
   );
