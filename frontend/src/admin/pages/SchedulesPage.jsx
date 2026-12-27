@@ -27,6 +27,10 @@ function ScheduleSelect({ value, onChange, options, ariaLabel, searchable = fals
 }
 
 const DOCUMENT_OPTIONS = [
+  "Ijazah S1",
+  "Transkrip nilai atau SKL S1",
+  "Ijazah S2",
+  "Transkrip nilai atau SKL S2",
   "TR-YÖS",
   "SAT / SAT 1 (Scholastic Aptitude Test)",
   "ACT (American College Testing)",
