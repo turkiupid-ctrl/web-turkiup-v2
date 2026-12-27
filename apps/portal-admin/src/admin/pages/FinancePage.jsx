@@ -33,7 +33,7 @@ function FinancePage() {
     const itemExpenses = items.filter((item) => parseAmount(item.cost) > 0).map((item) => ({ id: `COST-${item.id}`, description: item.detail || "Cost item invoice", type: "Pengeluaran", amount: parseAmount(item.cost), date: item.created_at, status: "Berhasil" }));
     const generalExpenses = expenses.map((expense) => ({ id: expense.expense_number, description: expense.description || expense.category, type: "Pengeluaran", amount: parseAmount(expense.amount), date: expense.expense_date, status: expense.status || "Berhasil" }));
     return [...income, ...invoiceFallback, ...itemExpenses, ...generalExpenses].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0)).slice(0, 10);
-  }, [invoices, items, payments]);
+  }, [invoices, items, payments, expenses]);
   const incomeTotal = (payments.filter((payment) => payment.status === "Terverifikasi").length ? payments.filter((payment) => payment.status === "Terverifikasi") : []).reduce((sum, item) => sum + parseAmount(item.amount), 0);
   const expenseTotal = items.reduce((sum, item) => sum + parseAmount(item.cost), 0) + expenses.reduce((sum, expense) => sum + parseAmount(expense.amount), 0);
   const unpaidCount = invoices.filter((invoice) => invoice.status !== "Lunas").length;

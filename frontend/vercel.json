@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/berita/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|TelegramBot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Discordbot|Slackbot|vkShare|Pinterest|Embedly|SkypeUriPreview).*"
+        }
+      ],
+      "destination": "/api/og-news?slug=:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
