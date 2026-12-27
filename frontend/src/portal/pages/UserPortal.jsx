@@ -16,10 +16,16 @@ import {
 } from "../components/PortalExploreSections";
 import { RIASEC_META } from "../../tes-minat-bakat/data/questions";
 import { computeCityLivingCost } from "../../lib/livingCost";
+import { useSeo } from "../../lib/seo";
 
 const PORTAL_MENU_STORAGE_KEY = "turkiup.portal.activeMenu";
 
 export default function UserPortal() {
+  useSeo({
+    title: "Portal Siswa | TurkiUp",
+    description: "Portal siswa TurkiUp.",
+    noindex: true,
+  });
   const [activeMenu, setActiveMenu] = useState(() => {
     const savedMenu = window.localStorage.getItem(PORTAL_MENU_STORAGE_KEY);
     return savedMenu || "dashboard";

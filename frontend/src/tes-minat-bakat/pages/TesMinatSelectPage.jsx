@@ -13,6 +13,7 @@ import { TesMinatBrand } from "../components/TesMinatBrand";
 import { Eyebrow, Reveal } from "../../components/landing/Reveal";
 import { Squiggle } from "../../components/landing/Learn";
 import { supabase } from "../../lib/supabaseClient";
+import { buildBreadcrumbSchema, useSeo } from "../../lib/seo";
 
 const AVAILABLE_TESTS = [
   {
@@ -55,9 +56,19 @@ const AVAILABLE_TESTS = [
 
 export default function TesMinatSelectPage() {
   const [userName, setUserName] = useState("");
+  useSeo({
+    title: "Pilih Jenis Tes Minat Bakat | TurkiUp",
+    description:
+      "Pilih tes minat bakat RIASEC Holland Code dengan refleksi AI untuk mendapatkan rekomendasi jurusan kuliah yang paling sesuai.",
+    canonicalPath: "/tes-minat-bakat/pilih-tes",
+    structuredData: buildBreadcrumbSchema([
+      { name: "Beranda", path: "/" },
+      { name: "ArahKuliah AI", path: "/tes-minat-bakat" },
+      { name: "Pilih Tes", path: "/tes-minat-bakat/pilih-tes" },
+    ]),
+  });
 
   useEffect(() => {
-    document.title = "Pilih Jenis Tes | TurkiUp";
     if (!supabase) return undefined;
     let active = true;
     supabase.auth.getUser().then(async ({ data }) => {

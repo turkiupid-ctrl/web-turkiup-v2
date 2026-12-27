@@ -13,11 +13,30 @@ import {
 import { TesMinatBrand } from "../components/TesMinatBrand";
 import { Eyebrow, Reveal } from "../../components/landing/Reveal";
 import { Squiggle } from "../../components/landing/Learn";
+import { buildBreadcrumbSchema, SITE_URL, useSeo } from "../../lib/seo";
 
 export default function TesMinatLandingPage() {
-  useEffect(() => {
-    document.title = "Tes Minat Bakat & Rekomendasi Jurusan AI | TurkiUp";
-  }, []);
+  useSeo({
+    title: "Tes Minat Bakat & Rekomendasi Jurusan AI | TurkiUp",
+    description:
+      "Tes minat bakat RIASEC Holland Code yang dipadukan dengan AI Agent untuk membantu calon mahasiswa menentukan jurusan kuliah terbaik di Turki.",
+    canonicalPath: "/tes-minat-bakat",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        name: "ArahKuliah AI — Tes Minat Bakat TurkiUp",
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Web",
+        url: `${SITE_URL}/tes-minat-bakat`,
+        inLanguage: "id",
+      },
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "ArahKuliah AI", path: "/tes-minat-bakat" },
+      ]),
+    ],
+  });
 
   return (
     <div

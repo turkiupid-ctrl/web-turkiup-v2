@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronDown, Search, UserPlus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "./supabaseClient";
+import { useSeo } from "./seo";
 
 const INITIAL_FORM = {
   name: "",
@@ -773,6 +774,11 @@ function RegionField({ label, name, value, onChange, disabled, parentCode }) {
 }
 
 export default function Register() {
+  useSeo({
+    title: "Daftar Akun TurkiUp | TurkiUp",
+    description: "Buat akun gratis TurkiUp untuk menyimpan kampus favorit dan reminder jadwal pendaftaran.",
+    noindex: true,
+  });
   const [form, setForm] = useState(INITIAL_FORM);
   const [submitted, setSubmitted] = useState(false);
   const [registrationLoading, setRegistrationLoading] = useState(false);

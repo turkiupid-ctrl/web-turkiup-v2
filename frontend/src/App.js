@@ -29,6 +29,7 @@ import AdminLoginPage from "./pages/AdminLoginPage";
 import AdminDashboard from "./admin/pages/AdminDashboard";
 import UserPortal from "./portal/pages/UserPortal";
 import { supabase } from "./lib/supabaseClient";
+import { buildOrganizationSchema, buildWebsiteSchema, useSeo } from "./lib/seo";
 import TesMinatLandingPage from "./tes-minat-bakat/pages/TesMinatLandingPage";
 import TesMinatSelectPage from "./tes-minat-bakat/pages/TesMinatSelectPage";
 import TesMinatQuizPage from "./tes-minat-bakat/pages/TesMinatQuizPage";
@@ -51,13 +52,47 @@ const ScrollManager = () => {
 
 const InvoiceVerificationPage = () => {
   const { invoiceId } = useParams();
+  useSeo({
+    title: `Verifikasi Invoice ${invoiceId || ""} | TurkiUp`,
+    description: "Halaman verifikasi invoice resmi TurkiUp.",
+    noindex: true,
+  });
   return <main className="mx-auto max-w-3xl px-5 py-16 text-navy lg:py-24"><div className="rounded-3xl border border-line bg-white p-7 shadow-[0_20px_50px_-32px_rgba(11,13,26,0.55)]"><p className="text-[9px] font-bold uppercase tracking-[0.16em] text-orange">TurkiUp resmi</p><h1 className="mt-2 font-display text-3xl font-bold">Detail invoice</h1><p className="mt-2 text-sm text-slate2">Halaman verifikasi invoice {invoiceId}.</p><div className="mt-8 rounded-2xl bg-[#F8F8F3] p-5 text-sm"><p>Invoice: <strong>{invoiceId}</strong></p><p className="mt-2 text-slate2">Data detail invoice tersedia melalui tautan resmi TurkiUp.</p></div><a href="/" className="mt-6 inline-flex rounded-xl bg-navy px-5 py-3 text-[11px] font-bold text-lime">Kembali ke TurkiUp</a></div></main>;
 };
 
+const NotFoundPage = () => {
+  useSeo({
+    title: "Halaman Tidak Ditemukan | TurkiUp",
+    description: "Halaman yang kamu cari tidak ditemukan di TurkiUp.",
+    noindex: true,
+  });
+  return (
+    <main className="grid min-h-[70vh] place-items-center bg-paper px-5 pt-[110px] text-center text-navy">
+      <div className="max-w-md">
+        <p className="font-body text-xs font-bold uppercase tracking-[0.18em] text-orange">404</p>
+        <h1 className="mt-3 font-display text-4xl font-bold">Halaman tidak ditemukan</h1>
+        <p className="mt-3 font-body text-sm text-slate2">
+          Maaf, halaman yang kamu tuju tidak tersedia atau sudah dipindahkan.
+        </p>
+        <a
+          href="/"
+          className="mt-6 inline-flex rounded-full bg-lime px-6 py-3 font-body text-sm font-bold text-navy"
+        >
+          Kembali ke Beranda
+        </a>
+      </div>
+    </main>
+  );
+};
+
 const Home = () => {
-  useEffect(() => {
-    document.title = "TurkiUp | Teman Kuliah Turki";
-  }, []);
+  useSeo({
+    title: "TurkiUp | Teman Kuliah Turki — Info Universitas, Jurusan & Beasiswa",
+    description:
+      "Platform informasi kuliah di Turki untuk calon mahasiswa Indonesia. Temukan universitas, jurusan, beasiswa Türkiye Bursları, estimasi biaya hidup, dan jadwal pendaftaran.",
+    canonicalPath: "/",
+    structuredData: [buildOrganizationSchema(), buildWebsiteSchema()],
+  });
   return (
     <main>
       <Hero />
@@ -186,7 +221,7 @@ function AppShell() {
         <Route path="/tes-minat-bakat/pilih-tes" element={<TesMinatSelectPage />} />
         <Route path="/tes-minat-bakat/test" element={<ProtectedAssessment><TesMinatQuizPage /></ProtectedAssessment>} />
         <Route path="/tes-minat-bakat/result" element={<ProtectedAssessment><TesMinatResultPage /></ProtectedAssessment>} />
-        <Route path="*" element={<Home />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       {!hideChrome && <Footer />}
       {!hideChrome && <FloatingCta />}

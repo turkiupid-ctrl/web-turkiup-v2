@@ -13,6 +13,7 @@ import { Eyebrow } from "../../components/landing/Reveal";
 import { Squiggle } from "../../components/landing/Learn";
 import { LIKERT_OPTIONS, RIASEC_QUESTIONS } from "../data/questions";
 import { saveAptitudeTestResult } from "../api/testResultsService";
+import { useSeo } from "../../lib/seo";
 
 const QUESTIONS_PER_PAGE = 5;
 const TOTAL_PAGES = Math.ceil(RIASEC_QUESTIONS.length / QUESTIONS_PER_PAGE);
@@ -65,9 +66,11 @@ export default function TesMinatQuizPage() {
   const [validationError, setValidationError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    document.title = "Kuesioner RIASEC & Refleksi | TurkiUp";
-  }, []);
+  useSeo({
+    title: "Kuesioner RIASEC & Refleksi | TurkiUp",
+    description: "Kuesioner tes minat bakat RIASEC dan refleksi AI TurkiUp.",
+    noindex: true,
+  });
 
   const pageQuestions = useMemo(() => {
     const start = currentPage * QUESTIONS_PER_PAGE;

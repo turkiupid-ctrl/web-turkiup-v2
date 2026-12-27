@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { WORKS } from "../data/content";
 import { fetchUniversities, fetchUniversityBySlug } from "./universityData";
 import { supabase } from "./supabaseClient";
+import { buildBreadcrumbSchema, SITE_URL, toAbsoluteUrl, useSeo } from "./seo";
 
 const DETAILS = {
   "ankara-university": {
@@ -116,6 +117,25 @@ function UniversityCard({ university }) {
 }
 
 export function UniversityList() {
+  useSeo({
+    title: "Daftar Universitas di Turki untuk Mahasiswa Indonesia | TurkiUp",
+    description:
+      "Jelajahi daftar universitas negeri dan swasta terbaik di Turki beserta kota, peringkat, jurusan, dan informasi pendaftaran mahasiswa internasional.",
+    canonicalPath: "/universitas",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Daftar Universitas di Turki",
+        url: `${SITE_URL}/universitas`,
+        inLanguage: "id",
+      },
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Universitas", path: "/universitas" },
+      ]),
+    ],
+  });
   const [query, setQuery] = useState("");
   const [universities, setUniversities] = useState([]);
   useEffect(() => {
@@ -198,6 +218,39 @@ export function UniversityDetail() {
     if (!supabase || !detail?.city) return;
     supabase.from("city_living_costs").select("category, value, icon, sort_order, cities!inner(name)").eq("cities.name", detail.city).order("sort_order").then(({ data }) => setLivingCosts(data || []));
   }, [detail?.city]);
+  useSeo({
+    title: detail ? `${detail.title} — Profil, Jurusan & Biaya Kuliah | TurkiUp` : !loading ? "Universitas Tidak Ditemukan | TurkiUp" : "Memuat Universitas | TurkiUp",
+    description: detail
+      ? `${detail.title} di ${detail.city || "Türkiye"}. ${detail.description}`
+      : "Profil universitas di Türkiye untuk calon mahasiswa Indonesia.",
+    canonicalPath: university ? `/universitas/${university.slug || slug}` : `/universitas/${slug || ""}`,
+    ogImage: university?.img,
+    noindex: !loading && !university,
+    structuredData: detail
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "CollegeOrUniversity",
+            name: detail.title,
+            description: detail.description,
+            image: toAbsoluteUrl(university.img),
+            logo: toAbsoluteUrl(university.logo),
+            url: toAbsoluteUrl(`/universitas/${university.slug || slug}`),
+            sameAs: [detail.website, detail.instagram, detail.youtube].filter((u) => u && !u.includes("google.com")),
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: detail.city || "Türkiye",
+              addressCountry: "TR",
+            },
+          },
+          buildBreadcrumbSchema([
+            { name: "Beranda", path: "/" },
+            { name: "Universitas", path: "/universitas" },
+            { name: detail.title, path: `/universitas/${university.slug || slug}` },
+          ]),
+        ]
+      : null,
+  });
   const livingCostCards = ["Apartemen", "Asrama", "Makan", "Transportasi"].map((category) => livingCosts.find((cost) => cost.category.toLowerCase() === category.toLowerCase()) || { category, value: "-", icon: category === "Transportasi" ? "Bus" : category === "Makan" ? "ShoppingBasket" : "Home" });
   if (loading) return <main className="min-h-screen bg-paper px-5 pb-20 pt-28 text-navy"><div className="mx-auto max-w-[1200px]">Memuat data universitas...</div></main>;
   if (!university) return <main className="university-empty-page min-h-screen bg-paper px-5 pb-20 pt-28 text-navy"><div className="mx-auto max-w-[1200px]"><div className="rounded-[28px] border border-line bg-white p-8 text-center shadow-[0_20px_45px_-30px_rgba(11,13,26,0.45)] sm:p-16"><span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-mint text-navy"><SearchX size={34} /></span><p className="mt-7 font-body text-xs font-bold uppercase tracking-[0.18em] text-orange">Halaman tidak tersedia</p><h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-5xl">Universitas tidak ditemukan.</h1><p className="mx-auto mt-4 max-w-lg font-body text-sm leading-relaxed text-slate2">Link yang kamu buka mungkin sudah berubah atau universitas tersebut belum tersedia di database kami.</p><Link to="/universitas" className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 font-body text-sm font-bold text-navy transition-transform duration-300 hover:-translate-y-0.5"><ArrowLeft size={16} /> Kembali ke daftar universitas</Link></div></div></main>;

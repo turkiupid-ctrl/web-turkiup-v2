@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import * as Icons from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "./supabaseClient";
+import { buildBreadcrumbSchema, SITE_URL, useSeo } from "./seo";
 
 const FREE_PACKAGE = {
   id: "gratis",
@@ -22,6 +23,25 @@ const FREE_PACKAGE = {
 };
 
 export default function Services() {
+  useSeo({
+    title: "Layanan Persiapan Kuliah ke Turki | TurkiUp",
+    description:
+      "Layanan pendampingan pendaftaran kuliah di Turki, konsultasi jurusan, persiapan dokumen, hingga reminder deadline pendaftaran.",
+    canonicalPath: "/layanan",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "Layanan TurkiUp",
+        url: `${SITE_URL}/layanan`,
+        inLanguage: "id",
+      },
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Layanan", path: "/layanan" },
+      ]),
+    ],
+  });
   const [services, setServices] = useState([FREE_PACKAGE]);
 
   useEffect(() => {

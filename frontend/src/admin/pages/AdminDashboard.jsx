@@ -18,6 +18,7 @@ import TransactionsPage from "./TransactionsPage";
 import CustomerPage from "./CustomerPage";
 import NewsPage from "./NewsPage";
 import { supabase } from "../../lib/supabaseClient";
+import { useSeo } from "../../lib/seo";
 
 const ICONS = {
   Activity,
@@ -71,6 +72,11 @@ function AdminAuthGate({ onAuthenticated, configError = "" }) {
 }
 
 export default function AdminDashboard() {
+  useSeo({
+    title: "Dashboard Admin | TurkiUp",
+    description: "Dashboard administrasi TurkiUp.",
+    noindex: true,
+  });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [adminSession, setAdminSession] = useState(undefined);
   const [adminAccess, setAdminAccess] = useState("checking");

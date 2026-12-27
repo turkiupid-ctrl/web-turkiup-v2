@@ -15,17 +15,22 @@ import { Eyebrow } from "../../components/landing/Reveal";
 import { Squiggle } from "../../components/landing/Learn";
 import { RIASEC_META } from "../data/questions";
 import { loadAptitudeTestResultById } from "../api/testResultsService";
+import { useSeo } from "../../lib/seo";
 
 const DIMENSION_ORDER = ["R", "I", "A", "S", "E", "C"];
 
 export default function TesMinatResultPage() {
+  useSeo({
+    title: "Hasil Analisis Minat Bakat | TurkiUp",
+    description: "Hasil analisis tes minat bakat RIASEC dan rekomendasi jurusan TurkiUp.",
+    noindex: true,
+  });
   const [searchParams] = useSearchParams();
   const resultId = searchParams.get("id");
   const [result, setResult] = useState(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    document.title = "Hasil Analisis Minat Bakat | TurkiUp";
     let active = true;
 
     const loadResult = async () => {

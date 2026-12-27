@@ -2,17 +2,19 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Lock, Mail } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
+import { useSeo } from "../lib/seo";
 
 export default function AdminLoginPage() {
+  useSeo({
+    title: "Masuk Admin | TurkiUp",
+    description: "Halaman login administrator TurkiUp.",
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    document.title = "Masuk Admin | TurkiUp";
-  }, []);
 
   const submit = async (event) => {
     event.preventDefault();
