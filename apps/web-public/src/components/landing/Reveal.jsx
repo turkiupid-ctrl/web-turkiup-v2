@@ -52,7 +52,9 @@ export const Confetti = ({
 export const Stars = ({ className = "" }) => (
   <span
     className={`inline-flex gap-0.5 text-orange ${className}`}
-    aria-label="5 stars"
+    role="img"
+    aria-label="Peringkat 5 dari 5 bintang"
+    title="Peringkat 5 dari 5 bintang"
   >
     {[0, 1, 2, 3, 4].map((i) => (
       <svg
@@ -61,8 +63,9 @@ export const Stars = ({ className = "" }) => (
         height="13"
         viewBox="0 0 24 24"
         fill="currentColor"
+        aria-hidden="true"
       >
-        <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" />
+        <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" aria-hidden="true" />
       </svg>
     ))}
   </span>
