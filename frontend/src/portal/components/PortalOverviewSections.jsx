@@ -700,7 +700,7 @@ export function AptitudeTestSection({
               Sisa Kuota Tes: <span className="text-lime">{testQuota}x Tersedia</span>
             </h2>
             <p className="mt-2 text-sm text-zinc-300">
-              Kuota gratis otomatis diperbarui setiap 14 hari. Reset berikutnya:{" "}
+              Kuota gratis otomatis diperbarui setiap 14 hari jika sudah terpakai (tidak menumpuk). Reset berikutnya:{" "}
               <strong className="text-paper">{nextResetDate}</strong>.
             </p>
           </div>

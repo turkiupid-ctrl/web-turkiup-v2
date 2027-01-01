@@ -42,6 +42,33 @@ export async function saveAptitudeTestResult({
     return { id: null, savedToDb: false, error: error.message };
   }
 
+  // Deduct 1 test quota when the authenticated user completes a test
+  if (userId) {
+    try {
+      const { data: quotaRow } = await supabase
+        .from("tmb_user_quotas")
+        .select("quota")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (quotaRow) {
+        const nextQuota = Math.max(0, Number(quotaRow.quota || 0) - 1);
+        await supabase
+          .from("tmb_user_quotas")
+          .update({ quota: nextQuota, updated_at: new Date().toISOString() })
+          .eq("user_id", userId);
+      } else {
+        await supabase.from("tmb_user_quotas").insert({
+          user_id: userId,
+          quota: 0,
+          next_reset_at: new Date(Date.now() + 14 * 86400000).toISOString(),
+        });
+      }
+    } catch (quotaErr) {
+      console.warn("[saveAptitudeTestResult] Gagal memperbarui kuota:", quotaErr);
+    }
+  }
+
   return {
     id: data?.id ?? null,
     createdAt: data?.created_at ?? null,

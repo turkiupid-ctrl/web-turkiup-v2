@@ -254,11 +254,12 @@ export default function UserPortal() {
             setNextResetDate(formatResetDate(createdQuota.next_reset_at));
           }
         } else {
-          const resetAtMs = new Date(quotaRow.next_reset_at).getTime();
-          if (Number.isFinite(resetAtMs) && Date.now() >= resetAtMs) {
-            const nextReset = new Date(Date.now() + 14 * 86400000).toISOString();
-            const nextQuotaVal = Math.max(1, quotaRow.quota);
-            const { data: updatedQuota } = await supabase
+        const resetAtMs = new Date(quotaRow.next_reset_at).getTime();
+        if (Number.isFinite(resetAtMs) && Date.now() >= resetAtMs) {
+          const nextReset = new Date(Date.now() + 14 * 86400000).toISOString();
+          // Free quota renews to 1 only if already used (quota <= 0); unused quota does not stack
+          const nextQuotaVal = quotaRow.quota <= 0 ? 1 : quotaRow.quota;
+          const { data: updatedQuota } = await supabase
               .from("tmb_user_quotas")
               .update({
                 quota: nextQuotaVal,
@@ -555,14 +556,6 @@ export default function UserPortal() {
 
   const handleStartAptitudeTest = async () => {
     if (testQuota <= 0) return false;
-    const nextQuota = Math.max(0, testQuota - 1);
-    setTestQuota(nextQuota);
-    if (supabase && authUserId) {
-      await supabase
-        .from("tmb_user_quotas")
-        .update({ quota: nextQuota, updated_at: new Date().toISOString() })
-        .eq("user_id", authUserId);
-    }
     return true;
   };
 
