@@ -157,7 +157,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             className="hover:text-lime"
           >
-            www.turkiup.my.id
+            www.turkiup.id
           </a>
         </div>
       </div>

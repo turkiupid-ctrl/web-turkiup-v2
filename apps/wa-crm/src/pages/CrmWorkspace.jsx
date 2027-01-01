@@ -417,8 +417,12 @@ export default function CrmWorkspace({ staff }) {
   const filteredContacts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return contacts.filter((c) => {
+      const isGroupContact =
+        Boolean(c.is_group) ||
+        String(c.phone || "").endsWith("@g.us") ||
+        String(c.jid || "").endsWith("@g.us");
       if (chatFilter === "unread" && (c.unread_count || 0) === 0) return false;
-      if (chatFilter === "groups" && !c.is_group) return false;
+      if (chatFilter === "groups" && !isGroupContact) return false;
       if (chatFilter === "pinned" && !c.pinned) return false;
       if (labelFilter && !(c.labels || []).includes(labelFilter)) return false;
       if (q) {

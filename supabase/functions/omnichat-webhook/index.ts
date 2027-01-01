@@ -19,7 +19,9 @@ function normalizePhone(rawFrom?: string | null, rawJid?: string | null): {
 } {
   const source = (rawFrom || rawJid || "").trim();
   const isGroup =
-    source.endsWith("@g.us") || (rawJid ? rawJid.endsWith("@g.us") : false);
+    source.endsWith("@g.us") ||
+    (rawJid ? rawJid.endsWith("@g.us") : false) ||
+    source.includes("-");
 
   if (isGroup) {
     const groupId = source.includes("@g.us") ? source : `${source}@g.us`;

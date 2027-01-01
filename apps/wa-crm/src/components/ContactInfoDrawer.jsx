@@ -93,13 +93,13 @@ export default function ContactInfoDrawer({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() =>
               onUpdateContact(contact.id, { pinned: !contact.pinned })
             }
-            className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 font-body text-xs font-bold transition-colors ${
+            className={`flex items-center justify-center gap-1.5 rounded-2xl border px-2.5 py-2.5 font-body text-xs font-bold transition-colors ${
               contact.pinned
                 ? "border-navy bg-navy text-lime"
                 : "border-line bg-paper text-navy hover:bg-lime"
@@ -114,7 +114,7 @@ export default function ContactInfoDrawer({
             onClick={() =>
               onUpdateContact(contact.id, { muted: !contact.muted })
             }
-            className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 font-body text-xs font-bold transition-colors ${
+            className={`flex items-center justify-center gap-1.5 rounded-2xl border px-2.5 py-2.5 font-body text-xs font-bold transition-colors ${
               contact.muted
                 ? "border-orange bg-orange/10 text-orange"
                 : "border-line bg-paper text-navy hover:bg-lime"
@@ -122,6 +122,20 @@ export default function ContactInfoDrawer({
           >
             <BellOff className="h-3.5 w-3.5" />
             {contact.muted ? "Dibisukan" : "Bisukan"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              onUpdateContact(contact.id, { is_group: !contact.is_group })
+            }
+            className={`flex items-center justify-center gap-1.5 rounded-2xl border px-2.5 py-2.5 font-body text-xs font-bold transition-colors ${
+              contact.is_group
+                ? "border-navy bg-lime text-navy"
+                : "border-line bg-paper text-navy hover:bg-lime"
+            }`}
+          >
+            {contact.is_group ? "Grup WA" : "Jadikan Grup"}
           </button>
         </div>
 

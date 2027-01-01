@@ -1,4 +1,4 @@
-export const SITE = "https://www.turkiup.my.id";
+export const SITE = "https://www.turkiup.id/";
 export const WA_URL =
   "https://wa.me/6281222990164?text=Halo%20Kak%20%F0%9F%91%8B%0AMau%20nanya%20nih%20terkait%20persiapan%20kuliah%20di%20T%C3%BCrkiye%3F%20%F0%9F%87%B9%F0%9F%87%B7";
 

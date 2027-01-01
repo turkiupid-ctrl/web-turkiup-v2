@@ -9,4 +9,4 @@ Disallow: /register
 Disallow: /invoice/
 Disallow: /api/
 
-Sitemap: https://www.turkiup.my.id/sitemap.xml
+Sitemap: https://www.turkiup.id/sitemap.xml
