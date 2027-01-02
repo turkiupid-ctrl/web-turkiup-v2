@@ -16,7 +16,7 @@
       "destination": "/api/og-news?slug=:slug"
     },
     {
-      "source": "/(?!api(?:/|$))(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
