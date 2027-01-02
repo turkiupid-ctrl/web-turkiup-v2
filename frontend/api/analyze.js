@@ -1,5 +1,3 @@
-const { analyzeRiasecProfile } = require("../src/tes-minat-bakat/api/analyzeHandler");
-
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -14,6 +12,10 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    const {
+      analyzeRiasecProfile,
+    } = require("../src/tes-minat-bakat/api/analyzeHandler");
+
     let body = req.body;
     if (typeof body === "string") {
       body = JSON.parse(body || "{}");

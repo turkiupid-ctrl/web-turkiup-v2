@@ -1,6 +1,4 @@
-const { google } = require("@ai-sdk/google");
 const { createClient } = require("@supabase/supabase-js");
-const { generateText, Output, stepCountIs, tool } = require("ai");
 const { z } = require("zod");
 const localMajors = require("../data/localMajors.json");
 
@@ -141,6 +139,9 @@ function getLocalMajorsByCodes(riasecCodes) {
 }
 
 async function analyzeRiasecProfile(body) {
+  const [{ google }, { generateText, Output, stepCountIs, tool }] =
+    await Promise.all([import("@ai-sdk/google"), import("ai")]);
+
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   if (!apiKey || apiKey.includes("your-google-generative-ai-api-key")) {
     throw new Error(
