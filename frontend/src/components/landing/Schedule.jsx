@@ -62,8 +62,6 @@ const Row = ({ s, st, i }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
       href={s.href}
-      target="_blank"
-      rel="noopener noreferrer"
       data-testid={`schedule-row-${i}`}
       className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-2xl border border-line bg-white p-4 transition-shadow duration-300 hover:shadow-[0_20px_40px_-28px_rgba(11,13,26,0.45)] sm:grid-cols-[auto_1.4fr_1fr_auto_auto] sm:px-5"
     >
@@ -115,7 +113,8 @@ export default function Schedule() {
         const university = item.universities || {};
         const name = university.title || university.name || "Universitas";
         const initials = name.trim().split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "TU";
-        return { uni: name, city: `${university.city || ""} · ${university.type || ""}`, initials, logo: university.logo_url || "", open: item.start_date, close: item.end_date, href: university.website || `/universitas/${university.slug || ""}` };
+        const slug = university.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+        return { uni: name, city: `${university.city || ""} · ${university.type || ""}`, initials, logo: university.logo_url || "", open: item.start_date, close: item.end_date, href: `/universitas/${slug}` };
       }));
     });
   }, []);
