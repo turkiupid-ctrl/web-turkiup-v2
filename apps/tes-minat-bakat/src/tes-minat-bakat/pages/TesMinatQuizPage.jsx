@@ -150,7 +150,10 @@ export default function TesMinatQuizPage() {
 
     try {
       const { scores, hollandCode } = calculateRiasecScores(answers);
-      const apiBase = process.env.REACT_APP_ANALYZE_API_URL || "";
+      const rawApiBase = (process.env.REACT_APP_ANALYZE_API_URL || "").trim();
+      const apiBase = /^https?:\/\//i.test(rawApiBase)
+        ? rawApiBase.replace(/\/$/, "")
+        : "";
 
       const response = await fetch(`${apiBase}/api/analyze`, {
         method: "POST",
