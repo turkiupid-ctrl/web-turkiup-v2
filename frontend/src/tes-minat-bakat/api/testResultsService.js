@@ -1,5 +1,67 @@
 import { supabase } from "../../lib/supabaseClient";
 
+export async function checkUserTestQuota() {
+  if (!supabase) {
+    return { allowed: true, quota: null, nextResetAt: null, isAuthenticated: false };
+  }
+
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return { allowed: true, quota: null, nextResetAt: null, isAuthenticated: false };
+    }
+
+    const { data: quotaRow, error } = await supabase
+      .from("tmb_user_quotas")
+      .select("quota, next_reset_at")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      return { allowed: true, quota: null, nextResetAt: null, isAuthenticated: true };
+    }
+
+    if (!quotaRow) {
+      const nextReset = new Date(Date.now() + 14 * 86400000).toISOString();
+      await supabase
+        .from("tmb_user_quotas")
+        .insert({ user_id: user.id, quota: 1, next_reset_at: nextReset });
+      return { allowed: true, quota: 1, nextResetAt: nextReset, isAuthenticated: true };
+    }
+
+    const resetAtMs = new Date(quotaRow.next_reset_at).getTime();
+    if (Number.isFinite(resetAtMs) && Date.now() >= resetAtMs) {
+      const nextReset = new Date(Date.now() + 14 * 86400000).toISOString();
+      const renewedQuota = quotaRow.quota <= 0 ? 1 : quotaRow.quota;
+      await supabase
+        .from("tmb_user_quotas")
+        .update({
+          quota: renewedQuota,
+          next_reset_at: nextReset,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", user.id);
+      return {
+        allowed: renewedQuota > 0,
+        quota: renewedQuota,
+        nextResetAt: nextReset,
+        isAuthenticated: true,
+      };
+    }
+
+    return {
+      allowed: Number(quotaRow.quota || 0) > 0,
+      quota: Number(quotaRow.quota || 0),
+      nextResetAt: quotaRow.next_reset_at,
+      isAuthenticated: true,
+    };
+  } catch {
+    return { allowed: true, quota: null, nextResetAt: null, isAuthenticated: false };
+  }
+}
+
 export async function saveAptitudeTestResult({
   scores,
   hollandCode,

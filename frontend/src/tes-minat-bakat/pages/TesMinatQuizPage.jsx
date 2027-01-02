@@ -12,7 +12,10 @@ import { TesMinatBrand } from "../components/TesMinatBrand";
 import { Eyebrow } from "../../components/landing/Reveal";
 import { Squiggle } from "../../components/landing/Learn";
 import { LIKERT_OPTIONS, RIASEC_QUESTIONS } from "../data/questions";
-import { saveAptitudeTestResult } from "../api/testResultsService";
+import {
+  checkUserTestQuota,
+  saveAptitudeTestResult,
+} from "../api/testResultsService";
 import { useSeo } from "../../lib/seo";
 
 const QUESTIONS_PER_PAGE = 5;
@@ -65,6 +68,26 @@ export default function TesMinatQuizPage() {
   });
   const [validationError, setValidationError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [quotaCheck, setQuotaCheck] = useState({
+    loading: true,
+    allowed: true,
+    nextResetAt: null,
+  });
+
+  useEffect(() => {
+    let active = true;
+    checkUserTestQuota().then((res) => {
+      if (!active) return;
+      setQuotaCheck({
+        loading: false,
+        allowed: res.allowed,
+        nextResetAt: res.nextResetAt,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useSeo({
     title: "Kuesioner RIASEC & Refleksi | TurkiUp",
@@ -152,6 +175,17 @@ export default function TesMinatQuizPage() {
     setIsSubmitting(true);
 
     try {
+      const latestQuota = await checkUserTestQuota();
+      if (!latestQuota.allowed) {
+        setQuotaCheck({
+          loading: false,
+          allowed: false,
+          nextResetAt: latestQuota.nextResetAt,
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
       const { scores, hollandCode } = calculateRiasecScores(answers);
       const rawApiBase = (process.env.REACT_APP_ANALYZE_API_URL || "").trim();
       const apiBase = /^https?:\/\//i.test(rawApiBase)
@@ -226,6 +260,61 @@ export default function TesMinatQuizPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (quotaCheck.loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-paper font-body text-sm text-slate2">
+        Memeriksa kuota tes...
+      </div>
+    );
+  }
+
+  if (!quotaCheck.allowed) {
+    const resetLabel = quotaCheck.nextResetAt
+      ? new Date(quotaCheck.nextResetAt).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : "-";
+
+    return (
+      <div
+        className="min-h-screen flex flex-col items-center justify-center bg-paper px-5 text-center font-body text-navy"
+        data-testid="quiz-quota-empty"
+      >
+        <div className="max-w-md rounded-[28px] border border-line bg-white p-8 shadow-sm">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-orange/15 text-orange">
+            <AlertCircle size={28} />
+          </div>
+          <h1 className="font-display text-2xl font-bold text-navy">
+            Kuota Tes Kamu Habis (0x)
+          </h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-slate2">
+            Kuota gratis akan diperbarui otomatis menjadi 1x pada{" "}
+            <strong className="text-navy">{resetLabel}</strong>. Jika ingin langsung
+            mengerjakan tes sekarang, silakan order kuota tambahan (+3x) di Portal
+            Siswa.
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+            <Link
+              to="/portal"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-lime px-6 py-3 text-xs font-bold text-navy transition-transform hover:-translate-y-0.5"
+            >
+              Order Kuota di Portal
+              <ArrowRight size={15} />
+            </Link>
+            <Link
+              to="/tes-minat-bakat"
+              className="inline-flex items-center justify-center rounded-full border border-line bg-paper px-6 py-3 text-xs font-bold text-navy hover:border-navy"
+            >
+              Kembali
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
