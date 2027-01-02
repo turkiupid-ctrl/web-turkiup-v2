@@ -67,7 +67,7 @@ export const WORKS = [
     img: "/images/uni_ankara.webp",
     logo: "/images/logo_ankara.webp",
     founded: "1946",
-    href: `${SITE}/universitas/ankara-university`,
+    href: `${SITE}universitas/ankara-university`,
   },
   {
     title: "METU – Middle East Technical University",
@@ -75,7 +75,7 @@ export const WORKS = [
     img: "/images/uni_metu.webp",
     logo: "/images/logo_metu.webp",
     founded: "1956",
-    href: `${SITE}/universitas/metu-middle-east-technical-university`,
+    href: `${SITE}universitas/middle-east-technical-university`,
   },
   {
     title: "Sakarya University",
@@ -83,7 +83,7 @@ export const WORKS = [
     img: "/images/uni_sakarya.webp",
     logo: "/images/logo_sakarya.webp",
     founded: "1992",
-    href: `${SITE}/universitas/sakarya-university`,
+    href: `${SITE}universitas/sakarya-university`,
   },
   {
     title: "Balıkesir University",
@@ -91,7 +91,7 @@ export const WORKS = [
     img: "/images/uni_balikesir.webp",
     logo: "/images/logo_balikesir.webp",
     founded: "1992",
-    href: `${SITE}/universitas/balkesir-university`,
+    href: `${SITE}universitas/balikesir-university`,
   },
   {
     title: "Eskişehir Osmangazi University",
@@ -99,7 +99,7 @@ export const WORKS = [
     img: "/images/uni_eskisehir.webp",
     logo: "/images/logo_eskisehir.webp",
     founded: "1993",
-    href: `${SITE}/universitas/eskisehir-osmangazi-university`,
+    href: `${SITE}universitas/eskisehir-osmangazi-university`,
   },
   {
     title: "Kastamonu University",
@@ -107,7 +107,7 @@ export const WORKS = [
     img: "/images/uni_kastamonu.webp",
     logo: "/images/logo_kastamonu.webp",
     founded: "2006",
-    href: `${SITE}/universitas/kastamonu-university`,
+    href: `${SITE}universitas/kastamonu-university`,
   },
 ];
 
