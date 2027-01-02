@@ -526,12 +526,23 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
                 <tr key={university.name} className="group">
                   <td className="py-4">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-paper p-1">
-                        <img
-                          src={university.logo}
-                          alt={university.name}
-                          className="h-full w-full object-contain"
-                        />
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-paper p-1">
+                        {university.logo ? (
+                          <img
+                            src={university.logo}
+                            alt={university.name}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <span className="font-display text-xs font-bold uppercase tracking-wide text-navy">
+                            {university.name
+                              .split(/\s+/)
+                              .filter(Boolean)
+                              .slice(0, 2)
+                              .map((w) => w[0])
+                              .join("")}
+                          </span>
+                        )}
                       </span>
                       <span className="font-bold">{university.name}</span>
                     </div>

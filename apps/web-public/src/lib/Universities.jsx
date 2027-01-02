@@ -104,13 +104,53 @@ const getDetail = (university) => DETAILS[slugify(university.title)] || {
   programs: [["Program sarjana", "Fakultas terkait", "Hubungi kami"], ["Program pascasarjana", "Fakultas terkait", "Hubungi kami"], ["Program bahasa", "Fakultas terkait", "Hubungi kami"]],
 };
 
+function getUniversityInitials(title) {
+  return String(title || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+}
+
 function UniversityCard({ university }) {
   const slug = university.slug || university.href?.split("/").pop() || slugify(university.title);
   return (
     <article className="group overflow-hidden rounded-3xl border border-line bg-white shadow-[0_20px_45px_-30px_rgba(11,13,26,0.45)]">
       <Link to={`/universitas/${slug}`} className="block">
-        <div className="relative aspect-[16/10] overflow-hidden bg-navy"><img src={university.img} alt={university.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-navy/70 via-transparent to-transparent" /><span className="absolute bottom-4 left-4 rounded-full bg-lime px-3 py-1 font-body text-xs font-bold text-navy">{university.type.split(" · ").pop()}</span></div>
-        <div className="p-5"><div className="flex items-start gap-3"><div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-line bg-paper p-2"><img src={university.logo} alt={`Logo ${university.title}`} className="max-h-full max-w-full object-contain" /></div><div className="min-w-0"><h2 className="font-display text-xl font-bold text-navy">{university.title}</h2><p className="mt-2 flex items-center gap-1.5 font-body text-sm text-slate2"><MapPin size={15} />{university.type.split(" · ")[0]}</p></div></div><div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4"><p className="font-body text-xs font-bold text-slate2">Berdiri sejak <span className="text-navy">{university.founded}</span></p><span className="inline-flex items-center gap-2 font-body text-sm font-bold text-navy">Profil <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span></div></div>
+        <div className="relative aspect-[16/10] overflow-hidden bg-navy">
+          {university.img ? (
+            <img src={university.img} alt={university.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          ) : (
+            <div className="grid h-full w-full place-items-center bg-gradient-to-br from-navy via-[#171B36] to-[#232952] font-display text-4xl font-bold tracking-wider text-lime/90">
+              {getUniversityInitials(university.title)}
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-navy/70 via-transparent to-transparent" />
+          <span className="absolute bottom-4 left-4 rounded-full bg-lime px-3 py-1 font-body text-xs font-bold text-navy">{university.type.split(" · ").pop()}</span>
+        </div>
+        <div className="p-5">
+          <div className="flex items-start gap-3">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-line bg-paper p-2">
+              {university.logo ? (
+                <img src={university.logo} alt={`Logo ${university.title}`} className="max-h-full max-w-full object-contain" />
+              ) : (
+                <span className="font-display text-sm font-bold uppercase tracking-wide text-navy">
+                  {getUniversityInitials(university.title)}
+                </span>
+              )}
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-display text-xl font-bold text-navy">{university.title}</h2>
+              <p className="mt-2 flex items-center gap-1.5 font-body text-sm text-slate2"><MapPin size={15} />{university.type.split(" · ")[0]}</p>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+            <p className="font-body text-xs font-bold text-slate2">Berdiri sejak <span className="text-navy">{university.founded}</span></p>
+            <span className="inline-flex items-center gap-2 font-body text-sm font-bold text-navy">Profil <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
+          </div>
+        </div>
       </Link>
     </article>
   );
