@@ -1139,7 +1139,7 @@ export default function Register() {
               </div>
             </section>
             <section className="mt-10 border-t border-line pt-8">
-              <h2 className="font-display text-2xl font-bold">Tentang kamu</h2>
+              <h2 className="font-display text-2xl font-bold">Bantu Kami Berkembang</h2>
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <SelectField
                   label="Tau TurkiUp dari mana?"
