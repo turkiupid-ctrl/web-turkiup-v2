@@ -121,13 +121,23 @@ export default function Navbar() {
           })}
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
-          <Link
-            to={isLoggedIn ? "/portal" : "/login"}
-            data-testid="nav-login-btn"
-            className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
-          >
-            {isLoggedIn ? "Portal" : "Masuk"}
-          </Link>
+          {isLoggedIn ? (
+            <a
+              href="https://my.turkiup.id/"
+              data-testid="nav-login-btn"
+              className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
+            >
+              Portal
+            </a>
+          ) : (
+            <Link
+              to="/login"
+              data-testid="nav-login-btn"
+              className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
+            >
+              Masuk
+            </Link>
+          )}
           <Link
             to="/register"
             data-testid="nav-enroll-btn"
@@ -182,14 +192,25 @@ export default function Navbar() {
                 </div>
               ))}
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <Link
-                  to="/login"
-                  onClick={() => setOpen(false)}
-                  data-testid="mobile-login-btn"
-                  className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-3 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
-                >
-                  Masuk
-                </Link>
+                {isLoggedIn ? (
+                  <a
+                    href="https://my.turkiup.id/"
+                    onClick={() => setOpen(false)}
+                    data-testid="mobile-login-btn"
+                    className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-3 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
+                  >
+                    Portal
+                  </a>
+                ) : (
+                  <Link
+                    to="/login"
+                    onClick={() => setOpen(false)}
+                    data-testid="mobile-login-btn"
+                    className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-3 font-body text-xs font-bold text-navy transition-colors duration-300 hover:bg-navy hover:text-lime"
+                  >
+                    Masuk
+                  </Link>
+                )}
                 <Link
                   to="/register"
                   onClick={() => setOpen(false)}
