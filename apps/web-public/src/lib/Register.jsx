@@ -957,7 +957,7 @@ export default function Register() {
             className="rounded-[28px] border border-line bg-white p-5 shadow-[0_20px_60px_-35px_rgba(11,13,26,0.5)] sm:p-8"
           >
             <section>
-              <h2 className="font-display text-2xl font-bold">Data utama</h2>
+              <h2 className="font-display text-2xl font-bold">Tentang Kamu</h2>
               <p className="mt-1 text-sm text-slate2">
                 Informasi kontak dan alamat tempat tinggal.
               </p>
