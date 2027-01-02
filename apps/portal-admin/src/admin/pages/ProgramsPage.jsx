@@ -201,10 +201,12 @@ function ProgramsPage({ search, setSearch, level, setLevel }) {
     const digits = String(value || "").replace(/\D/g, "");
     return digits ? Number(digits).toLocaleString("id-ID") : "";
   };
-  const filtered = programs.filter((program) =>
-    `${program.name} ${program.university} ${program.faculty}`.toLowerCase().includes(search.toLowerCase()) &&
-    (level === "Semua" || program.level === level),
-  );
+  const searchTerms = search.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const filtered = programs.filter((program) => {
+    const searchable = `${program.name} ${program.university} ${program.faculty} ${program.language} ${program.level} ${program.tuitionSemester} ${program.currency}`.toLowerCase();
+    return searchTerms.every((term) => searchable.includes(term)) &&
+      (level === "Semua" || program.level === level);
+  });
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-8 lg:px-8 lg:py-10" data-testid="admin-programs-page">
