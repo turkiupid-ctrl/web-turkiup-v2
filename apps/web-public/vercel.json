@@ -18,6 +18,28 @@
       "destination": "/api/og-news?slug=:slug"
     },
     {
+      "source": "/jadwal",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|TelegramBot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Discordbot|Slackbot|vkShare|Pinterest|Embedly|SkypeUriPreview).*"
+        }
+      ],
+      "destination": "/api/og-jadwal"
+    },
+    {
+      "source": "/universitas/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|TelegramBot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Discordbot|Slackbot|vkShare|Pinterest|Embedly|SkypeUriPreview).*"
+        }
+      ],
+      "destination": "/api/og-university?slug=:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

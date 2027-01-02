@@ -199,6 +199,9 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
       setIsSaving(false);
     }
   };
+  const ITEMS_PER_PAGE = 10;
+  const [currentPage, setCurrentPage] = useState(1);
+
   const filtered = universities.filter(
     (university) =>
       `${university.name} ${university.city}`
@@ -206,6 +209,15 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
         .includes(search.toLowerCase()) &&
       (type === "Semua" || university.type === type),
   );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginated = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, type]);
 
   return (
     <main
@@ -522,8 +534,8 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {filtered.map((university) => (
-                <tr key={university.name} className="group">
+              {paginated.map((university) => (
+                <tr key={university.id || university.slug || university.name} className="group">
                   <td className="py-4">
                     <div className="flex items-center gap-3">
                       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-paper p-1">
@@ -573,7 +585,7 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
                     </button>
                   </td>
                 </tr>
-              ))}{" "}
+              ))}
             </tbody>
           </table>
           {filtered.length === 0 && (
@@ -582,6 +594,72 @@ function UniversitiesPage({ search, setSearch, type, setType }) {
             </p>
           )}
         </div>
+        {filtered.length > ITEMS_PER_PAGE && (
+          <div
+            className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-line pt-4 sm:flex-row"
+            data-testid="admin-university-pagination"
+          >
+            <p className="text-[11px] text-slate2">
+              Menampilkan{" "}
+              <strong className="text-navy">
+                {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filtered.length)}
+              </strong>{" "}
+              dari <strong className="text-navy">{filtered.length}</strong> universitas
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safePage <= 1}
+                className="rounded-full border border-line px-3 py-1.5 text-[10px] font-bold text-navy transition-colors hover:border-navy disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Sebelumnya
+              </button>
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1)
+                .filter(
+                  (page) =>
+                    page === 1 ||
+                    page === totalPages ||
+                    Math.abs(page - safePage) <= 1,
+                )
+                .reduce((acc, page, idx, arr) => {
+                  if (idx > 0 && page - arr[idx - 1] > 1) {
+                    acc.push(`ellipsis-${page}`);
+                  }
+                  acc.push(page);
+                  return acc;
+                }, [])
+                .map((item) =>
+                  typeof item === "string" ? (
+                    <span key={item} className="px-1 text-[10px] text-slate2">
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCurrentPage(item)}
+                      className={`grid h-7 min-w-7 place-items-center rounded-full px-2 text-[10px] font-bold transition-colors ${
+                        item === safePage
+                          ? "bg-navy text-lime"
+                          : "border border-line text-navy hover:border-navy"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ),
+                )}
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage >= totalPages}
+                className="rounded-full border border-line px-3 py-1.5 text-[10px] font-bold text-navy transition-colors hover:border-navy disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Berikutnya
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </main>
   );

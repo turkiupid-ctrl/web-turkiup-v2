@@ -114,7 +114,8 @@ export default function Schedule() {
       setSchedules((data || []).map((item) => {
         const university = item.universities || {};
         const name = university.title || university.name || "Universitas";
-        return { uni: name, city: `${university.city || ""} · ${university.type || ""}`, initials: name.split(/\\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(), logo: university.logo_url || "", open: item.start_date, close: item.end_date, href: university.website || `/universitas/${university.slug || ""}` };
+        const initials = name.trim().split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "TU";
+        return { uni: name, city: `${university.city || ""} · ${university.type || ""}`, initials, logo: university.logo_url || "", open: item.start_date, close: item.end_date, href: university.website || `/universitas/${university.slug || ""}` };
       }));
     });
   }, []);
